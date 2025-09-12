@@ -1,6 +1,6 @@
 <?php
 //load LayoutTrangTrong.php
-$this->layoutPath = "LayoutTrangTrong.php";
+$this->layoutPath = "LayoutTrangTrong2.php";
 ?>
 <style>
   .form-group {

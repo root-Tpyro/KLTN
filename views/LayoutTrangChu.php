@@ -11,24 +11,20 @@
   <meta name="keywords" content="">
   <title>Media Mart</title>
   <link rel="canonical" href="index.html">
-  <link rel="shortcut icon" href="assets/frontend/100/047/633/themes/517833/assets/favicon221b.png" type="image/x-icon" />
-
-  <!-- Font Awesome CDN -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
   <!-- CSS -->
-  <link href="assets/frontend/100/047/633/themes/517833/assets/font-awesome.min221b.css?1481775169361" rel="stylesheet">
-  <link href="assets/frontend/100/047/633/themes/517833/assets/bootstrap.min221b.css?1481775169361" rel="stylesheet">
-  <link href="assets/frontend/100/047/633/themes/517833/assets/owl.carousel221b.css?1481775169361" rel="stylesheet">
-  <link href="assets/frontend/100/047/633/themes/517833/assets/responsive221b.css?1481775169361" rel="stylesheet">
-  <link href="assets/frontend/100/047/633/themes/517833/assets/styles.scss221b.css?1481775169361" rel="stylesheet">
-  <link href="assets/frontend/100/047/633/themes/517833/assets/bw-statistics-style221b.css?1481775169361" rel="stylesheet">
+
 
   <!-- JS -->
-  <script src="assets/frontend/100/047/633/themes/517833/assets/jquery.min221b.js?1481775169361"></script>
-  <script src="assets/frontend/100/047/633/themes/517833/assets/bootstrap.min221b.js?1481775169361"></script>
-  <script src="assets/frontend/assets/themes_support/api.jquerya87f.js?4"></script>
+
+
 </head>
+<style>
+  .container {
+    max-width: 1400px !important;
+
+    width: 100%;
+  }
+</style>
 
 <body class="index">
   <!-- header -->
@@ -234,11 +230,7 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="assets/frontend/100/047/633/themes/517833/assets/owl.carousel.min221b.js?1481775169361"></script>
-  <script src="assets/frontend/100/047/633/themes/517833/assets/responsive-menu221b.js?1481775169361"></script>
-  <script src="assets/frontend/100/047/633/themes/517833/assets/elevate-zoom221b.js?1481775169361"></script>
-  <script src="assets/frontend/100/047/633/themes/517833/assets/main221b.js?1481775169361"></script>
-  <script src="assets/frontend/100/047/633/themes/517833/assets/ajax-cart221b.js?1481775169361"></script>
+
 </body>
 
 </html>

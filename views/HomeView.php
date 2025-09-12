@@ -1,177 +1,254 @@
 <?php
-//load LayoutTrangChu.php
-$this->layoutPath = "LayoutTrangChu.php";
+// load LayoutTrangMoi.php
+$this->layoutPath = "LayoutTrangMoi.php";
 ?>
+<style>
+  /* ===== Reset ===== */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  /* ===== Container ===== */
+  .special-collection {
+    margin: 40px 0;
+  }
+
+  .tabs-container h2 {
+    font-size: 22px;
+    margin-bottom: 15px;
+  }
+
+  /* ===== Product Grid ===== */
+  .product-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+  }
+
+  .product-item {
+    position: relative;
+  }
+
+  .product-grid {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+    transition: transform 0.3s ease;
+    height: 350px;
+  }
+
+  .product-grid:hover {
+    transform: translateY(-5px);
+  }
+
+  /* Ảnh */
+  .product-grid .image img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  /* Info */
+  .product-grid .info {
+    padding: 10px;
+  }
+
+  .product-grid .name {
+    font-size: 14px;
+    margin: 5px 0;
+  }
+
+  .product-grid .price-box {
+    font-size: 14px;
+  }
+
+  .old-price {
+    text-decoration: line-through;
+    color: #888;
+  }
+
+  .new-price {
+    font-weight: bold;
+    color: #d0021b;
+  }
+
+  /* Wishlist */
+  .wishlist-btn {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+  }
+
+  .wishlist-btn a {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    background: red;
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 36px;
+    font-size: 16px;
+  }
+
+  /* Discount Badge */
+  .discount-badge {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: black;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 30px;
+    font-size: 12px;
+  }
+
+  /* Nút thêm giỏ */
+  .action-btn .button {
+    display: inline-block;
+    background: #28a745;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+
+  .action-btn .button:hover {
+    background: #218838;
+  }
+
+  /* Banner */
+  .widebanner img {
+    width: 100%;
+    margin: 20px 0;
+  }
+</style>
+<!-- Sản phẩm hot -->
 <div class="special-collection">
   <div class="tabs-container">
-    <div class="row" style="margin-top:10px;">
-      <div class="col-lg-10">
-        <h2>SẢN PHẨM HOT</h2>
-      </div>
-      <div class="clearfix"></div>
-    </div>
+    <h2>SẢN PHẨM HOT</h2>
   </div>
-  <div class="tabs-content row">
-    <div id="content-tabb1" class="content-tab content-tab-proindex" style="display:none">
-      <div class="clearfix">
-        <?php
-        $products = $this->modelHotProducts();
-        ?>
-        <?php foreach ($products as $rows): ?>
-          <!-- box product -->
-          <div class="col-xs-6 col-md-2 col-sm-6 " style="position: relative;">
-            <div style="position: absolute; width: 30px; line-height: 30px; border-radius: 30px; background: black; color:white; text-align: center;"><?php echo $rows->discount; ?>%</div>
-            <div style="position: absolute; right: 10px; top: 60px;">
-              <a href="index.php?controller=wishlist&action=create&id=<?php echo $rows->id; ?>"
-                style="display: inline-block; width: 36px; height: 36px; background-color: red; color: white; border-radius: 50%; text-align: center; line-height: 36px; font-size: 18px;">
-                <i class="fas fa-heart"></i>
+  <div class="product-list">
+    <?php
+    $products = $this->modelHotProducts();
+    foreach ($products as $rows):
+    ?>
+      <div class="product-item">
+        <div class="discount-badge"><?php echo $rows->discount; ?>%</div>
+        <div class="wishlist-btn">
+          <a href="index.php?controller=wishlist&action=create&id=<?php echo $rows->id; ?>">
+            <i class="fas fa-heart"></i>
+          </a>
+        </div>
+        <div class="product-grid">
+          <div class="image">
+            <a href="#">
+              <img src="assets/upload/products/<?php echo $rows->photo; ?>" alt="<?php echo $rows->name; ?>">
+            </a>
+          </div>
+          <div class="info">
+            <h3 class="name">
+              <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
+                <?php echo $rows->name; ?>
               </a>
-            </div>
-
-            <div class="product-grid" id="product-1168979" style="height: 350px; overflow: hidden;">
-              <div class="image"> <a href="#"><img src="assets/upload/products/<?php echo $rows->photo; ?>" title="<?php echo $rows->name; ?>" alt="<?php echo $rows->name; ?>" class="img-responsive"></a> </div>
-              <div class="info">
-                <h3 class="name"><a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>"><?php echo $rows->name; ?></a></h3>
-                <p class="price-box"> <span class="special-price"> <span style="text-decoration:line-through;"> <?php echo number_format($rows->price); ?></span> ₫ </span> </p>
-                <p class="price-box"> <span class="special-priceg"> <span class="price product-priceg"> <?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?> </span>₫ </span> </p>
-                <p class="price-box"> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=1"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=2"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=3"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=4"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=5"><img src="assets/frontend/images/star.jpg"></a> </p>
-                <div class="action-btn">
-                  <form>
-                    <a href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>" class="button">Thêm vào giỏ hàng</a>
-                  </form>
-                </div>
-              </div>
+            </h3>
+            <p class="price-box">
+              <span class="old-price"><?php echo number_format($rows->price); ?>₫</span>
+            </p>
+            <p class="price-box">
+              <span class="new-price"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</span>
+            </p>
+            <p class="rating">
+              <?php for ($i = 1; $i <= 5; $i++): ?>
+                <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=<?php echo $i; ?>">
+                  <img src="assets/frontend/images/star.jpg">
+                </a>
+              <?php endfor; ?>
+            </p>
+            <div class="action-btn">
+              <a href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>" class="button">Thêm vào giỏ hàng</a>
             </div>
           </div>
-          <!-- end box product -->
-        <?php endforeach; ?>
-
+        </div>
       </div>
-    </div>
+    <?php endforeach; ?>
   </div>
 </div>
-<div class="row">
-  <div class="col-xs-12 col-md-12"> <img src="assets/frontend/images/banner5.png" class="img-thumbnail"> </div>
+
+<!-- Banner -->
+<div class="widebanner">
+  <img src="assets/frontend/images/banner5.png" alt="Banner">
 </div>
+
+<!-- Danh mục sản phẩm -->
 <?php
 $categories = $this->modelGetCategories();
+foreach ($categories as $rowsCategories):
 ?>
-<?php foreach ($categories as $rowsCategories): ?>
-  <!-- category product -->
   <div class="special-collection">
     <div class="tabs-container">
-      <div class="row" style="margin-top:10px;">
-        <div class="head-tabs head-tab1 col-lg-11">
-          <h2><?php echo $rowsCategories->name; ?></h2>
-        </div>
-        <div class="clearfix"></div>
-      </div>
+      <h2><?php echo $rowsCategories->name; ?></h2>
     </div>
-    <div class="tabs-content row">
-      <div id="content-taba4" class="content-tab content-tab-proindex">
-
-        <?php
-        $products = $this->modelGetProducts($rowsCategories->id);
-        ?>
-        <?php foreach ($products as $rows): ?>
-          <!-- box product -->
-          <div class="col-xs-6 col-md-2 col-sm-6 ">
-            <div style="position: absolute; width: 30px; line-height: 30px; border-radius: 30px; background: black; color:white; text-align: center;"><?php echo $rows->discount; ?>%</div>
-            <div style="position: absolute; right: 10px; top: 60px;">
-              <a href="index.php?controller=wishlist&action=create&id=<?php echo $rows->id; ?>"
-                style="display: inline-block; width: 36px; height: 36px; background-color: red; color: white; border-radius: 50%; text-align: center; line-height: 36px; font-size: 18px;">
-                <i class="fas fa-heart"></i>
+    <div class="product-list">
+      <?php
+      $products = $this->modelGetProducts($rowsCategories->id);
+      foreach ($products as $rows):
+      ?>
+        <div class="product-item">
+          <div class="discount-badge"><?php echo $rows->discount; ?>%</div>
+          <div class="wishlist-btn">
+            <a href="index.php?controller=wishlist&action=create&id=<?php echo $rows->id; ?>">
+              <i class="fas fa-heart"></i>
+            </a>
+          </div>
+          <div class="product-grid">
+            <div class="image">
+              <a href="#">
+                <img src="assets/upload/products/<?php echo $rows->photo; ?>" alt="<?php echo $rows->name; ?>">
               </a>
             </div>
-
-            <div class="product-grid" id="product-1168979" style="height: 350px; overflow: hidden;">
-              <div class="image"> <a href="#"><img src="assets/upload/products/<?php echo $rows->photo; ?>" title="<?php echo $rows->name; ?>" alt="<?php echo $rows->name; ?>" class="img-responsive"></a> </div>
-              <div class="info">
-                <h3 class="name"><a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>"><?php echo $rows->name; ?></a></h3>
-                <p class="price-box"> <span class="special-price"> <span style="text-decoration:line-through;"> <?php echo number_format($rows->price); ?></span> ₫ </span> </p>
-                <p class="price-box"> <span class="special-priceg"> <span class="price product-priceg"> <?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?> </span>₫ </span> </p>
-                <p class="price-box"> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=1"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=2"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=3"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=4"><img src="assets/frontend/images/star.jpg"></a> <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=5"><img src="assets/frontend/images/star.jpg"></a> </p>
-                <div class="action-btn">
-                  <form>
-                    <a href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>" class="button">Thêm vào giỏ hàng</a>
-                  </form>
-                </div>
+            <div class="info">
+              <h3 class="name">
+                <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
+                  <?php echo $rows->name; ?>
+                </a>
+              </h3>
+              <p class="price-box">
+                <span class="old-price"><?php echo number_format($rows->price); ?>₫</span>
+              </p>
+              <p class="price-box">
+                <span class="new-price"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</span>
+              </p>
+              <p class="rating">
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+                  <a href="index.php?controller=products&action=rating&id=<?php echo $rows->id; ?>&star=<?php echo $i; ?>">
+                    <img src="assets/frontend/images/star.jpg">
+                  </a>
+                <?php endfor; ?>
+              </p>
+              <div class="action-btn">
+                <a href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>" class="button">Thêm vào giỏ hàng</a>
               </div>
             </div>
           </div>
-          <!-- end box product -->
-        <?php endforeach; ?>
-
-      </div>
+        </div>
+      <?php endforeach; ?>
     </div>
   </div>
-  <!-- /category product -->
 <?php endforeach; ?>
 
-<!-- adv -->
-<div class="widebanner"> <a href="#"><img src="assets\frontend\images\banner8.png" alt="#" class="img-responsive"></a> </div>
-<!-- end adv -->
-
-<!-- hot news -->
-<div class="home-blog">
-  <h2 class="title"> <span>Tin tức</span></h2>
-  <div class="row">
-    <div class="owl-home-blog owl-home-blog-bottompage">
-      <?php
-      $hotNews = $this->modelGetHotNews();
-      ?>
-      <?php foreach ($hotNews as $rows): ?>
-        <!-- new item -->
-        <div class="item">
-          <div class="article"> <a href="index.php?controller=news&action=detail&id=<?php echo $id; ?>" class="image"> <img src="assets/upload/news/<?php echo $rows->photo; ?>" alt="<?php echo $rows->name; ?>" title="<?php echo $rows->name; ?>" class="img-responsive"> </a>
-            <div class="info">
-              <h3><a class="text3line" href="index.php?controller=news&action=detail&id=<?php echo $rows->id; ?>" style="font-weight: bold;"><?php echo $rows->name; ?></a></h3>
-              <p class="desc"><?php echo $rows->description; ?></p>
-            </div>
-          </div>
-        </div>
-        <!-- /news item -->
-      <?php endforeach; ?>
-
-
-    </div>
-  </div>
+<!-- Banner 2 -->
+<div class="widebanner">
+  <img src="assets/frontend/images/banner8.png" alt="Banner">
 </div>
-
-
-<footer>
-
-</footer>
-
-</footer>
-
-
-
-<?php
-// Lấy từ session
-$toastMessage = $_SESSION['toast_message'] ?? null;
-unset($_SESSION['toast_message']);
-?>
-
-<!-- Gán toastMessage từ PHP -->
-<script>
-  window.toastMessage = <?= json_encode($toastMessage); ?>;
-</script>
-
-
-<!-- Div mount React -->
-<div id="toast-root"></div>
-
-<!-- Nhúng đúng file React đã build -->
-<script type="module" src="/vite-project/dist/assets/index-B0ersNw9.js"></script>
-
-
-<?php if (isset($_SESSION["customer_name"])): ?>
-  <div style="padding:10px; background:#d4edda; color:#155724; border:1px solid #c3e6cb; border-radius:5px; margin-bottom:10px;">
-    👋 Xin chào, <strong><?= htmlspecialchars($_SESSION["customer_name"]) ?></strong>! Bạn đã đăng nhập thành công.
-  </div>
-<?php else: ?>
-  <div style="padding:10px; background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; border-radius:5px; margin-bottom:10px;">
-    ❌ Bạn chưa đăng nhập.
-  </div>
-<?php endif; ?>

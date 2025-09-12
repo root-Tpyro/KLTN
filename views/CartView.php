@@ -1,103 +1,103 @@
 <?php
 //load LayoutTrangChu.php
-$this->layoutPath = "LayoutTrangTrong.php";
+$this->layoutPath = "LayoutTrangGio.php";
 ?>
 
-<div class="template-cart">
-    <form action="index.php?controller=cart&action=update" method="post">
-        <div class="table-responsive">
-            <table class="table table-cart">
-                <thead>
-                    <tr>
-                        <th class="image">Ảnh sản phẩm</th>
-                        <th class="name">Tên sản phẩm</th>
-                        <th class="price">Giá bán lẻ</th>
-                        <th class="quantity">Số lượng</th>
-                        <th class="price">Thành tiền</th>
-                        <th>Xóa</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (!empty($_SESSION["cart"])): ?>
-                        <?php foreach ($_SESSION["cart"] as $product): ?>
-                            <tr>
-                                <td><img src="assets/upload/products/<?php echo $product['photo']; ?>" class="img-responsive" /></td>
-                                <td><a href="index.php?controller=products&action=detail&id=<?php echo $product['id']; ?>"><?php echo $product['name']; ?></a></td>
-                                <td><?php echo number_format($product['price']); ?>₫</td>
-                                <td>
-                                    <input type="number" id="quantity" min="1" class="input-control"
-                                        value="<?php echo $product['number']; ?>"
-                                        name="product_<?php echo $product['id']; ?>"
-                                        required="Không thể để trống">
-                                </td>
-                                <td><b><?php echo number_format($product['number'] * $product['price']); ?>₫</b></td>
-                                <td>
-                                    <a href="index.php?controller=cart&action=delete&id=<?php echo $product['id']; ?>">
-                                        <i class="fa fa-trash"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="6" style="color: red; text-align: center;">Giỏ hàng của bạn đang trống.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-
-                <?php if ($this->cartNumber() > 0): ?>
-                    <tfoot>
-                        <tr>
-                            <td colspan="6">
-                                <a href="index.php?controller=cart&action=destroy" class="button pull-left">Xóa toàn bộ</a>
-                                <a href="index.php" class="button pull-right black">Tiếp tục mua hàng</a>
-                                <input type="submit" class="button pull-right" value="Cập nhật">
-                            </td>
-                        </tr>
-                    </tfoot>
-                <?php endif; ?>
-            </table>
+<div class="template-cart" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-top:20px;">
+    <!-- Cột trái: danh sách sản phẩm -->
+    <div class="cart-left">
+        <div class="breadcrumb" style="margin: 20px 0; font-size: 16px;">
+            <a href="index.php" style="text-decoration:none; color:#333;">Trang chủ</a>
+            <span style="margin: 0 8px;">›</span>
+            <span style="font-weight: bold; color:#000;">
+                Giỏ hàng (<?php echo $this->cartNumber(); ?> sản phẩm)
+            </span>
         </div>
-    </form>
 
-    <?php if ($this->cartNumber() > 0): ?>
-        <div class="total-cart">
-            Tổng tiền thanh toán: <?php echo number_format($this->cartTotal()); ?>₫
-            <br>
+        <?php if (!empty($_SESSION["cart"])): ?>
+            <!-- Tiêu đề cột -->
+            <div class="cart-header" style="display:flex; font-weight:bold; border-bottom:2px solid #ddd; padding:10px 0;">
+                <div style="flex:1;">Sản phẩm</div>
+                <div style="width:150px; text-align:center;">Giá tiền</div>
+                <div style="width:120px; text-align:center;">Số lượng</div>
+                <div style="width:150px; text-align:center;">Thành tiền</div>
+                <div style="width:60px; text-align:center;"></div>
+            </div>
 
+            <!-- Danh sách sản phẩm -->
+            <?php foreach ($_SESSION["cart"] as $product): ?>
+                <div class="cart-item" style="display:flex; align-items:center; border-bottom:1px solid #eee; padding:15px 0;">
+                    <!-- Ảnh + tên -->
+                    <div style="flex:1; display:flex; align-items:center;">
+                        <div style="width:80px; flex-shrink:0;">
+                            <img src="assets/upload/products/<?php echo $product['photo']; ?>" style="width:100%; border-radius:4px;" />
+                        </div>
+                        <div style="padding-left:15px;">
+                            <a href="index.php?controller=products&action=detail&id=<?php echo $product['id']; ?>"
+                                style="font-weight:bold; font-size:15px; color:#000; text-decoration:none;">
+                                <?php echo $product['name']; ?>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Giá -->
+                    <div style="width:150px; text-align:center; color:red;">
+                        <?php echo number_format($product['price']); ?>₫
+                    </div>
+                    <!-- Số lượng -->
+                    <div style="width:120px; text-align:center;">
+                        <input type="number" min="1" value="<?php echo $product['number']; ?>"
+                            name="product_<?php echo $product['id']; ?>"
+                            style="width:60px; padding:4px; text-align:center;" readonly>
+                    </div>
+                    <!-- Thành tiền -->
+                    <div style="width:150px; text-align:center; font-weight:bold;">
+                        <?php echo number_format($product['number'] * $product['price']); ?>₫
+                    </div>
+                    <!-- Xóa -->
+                    <div style="width:60px; text-align:center;">
+                        <a href="index.php?controller=cart&action=delete&id=<?php echo $product['id']; ?>"
+                            style="color:red; font-size:18px;">✕</a>
+                    </div>
+                </div>
+            <?php endforeach; ?>
 
-            <div style="text-align: center; margin-top: 30px;">
-                <a href="index.php?controller=cart&action=selectPayment"
-                    style="display: inline-block;
-                 background-color:#F8E21C;
-                 color: white;
-                 font-size: 20px;
-                 font-weight: bold;
-                 padding: 15px 40px;
-                 border-radius: 8px;
-                 text-decoration: none;
-                 box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-                 transition: 0.3s ease;">
-                    Thanh toán
+            <!-- Nút tiếp tục mua hàng -->
+            <div style="margin-top:15px; text-align:right;">
+                <a href="index.php" style="text-decoration:none; font-weight:bold; color:#333;">
+                    ← Tiếp tục mua hàng
                 </a>
             </div>
+        <?php else: ?>
+            <div style="color: red; text-align: center; padding:20px;">Giỏ hàng của bạn đang trống.</div>
+        <?php endif; ?>
+    </div>
+
+    <!-- Cột phải: hóa đơn -->
+    <?php if ($this->cartNumber() > 0): ?>
+        <div class="cart-right" style="border:1px solid #ddd; border-radius:6px; padding:20px; background:#f9f9f9;">
+            <h3 style="margin-bottom:20px; font-size:18px; border-bottom:1px solid #ddd; padding-bottom:10px;">
+                Hóa đơn của bạn
+            </h3>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span>Tạm tính:</span>
+                <span><?php echo number_format($this->cartTotal()); ?>₫</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span>Giảm giá:</span>
+                <span>0₫</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; color:red; font-size:18px; margin-top:15px;">
+                <span>Tổng cộng:</span>
+                <span><?php echo number_format($this->cartTotal()); ?>₫</span>
+            </div>
+            <p style="font-size:12px; color:#666; margin-top:5px;">(Đã bao gồm VAT)</p>
+
+            <a href="index.php?controller=cart&action=selectPayment"
+                style="display:block; background:#FF6600; color:#fff; text-align:center; 
+                      padding:12px 0; border-radius:6px; font-weight:bold; margin-top:20px; 
+                      text-decoration:none; font-size:16px;">
+                Tiến hành đặt hàng
+            </a>
         </div>
     <?php endif; ?>
 </div>
-<?php
-// Lấy từ session
-$toastMessage = $_SESSION['toast_message'] ?? null;
-unset($_SESSION['toast_message']);
-?>
-
-<!-- Gán toastMessage từ PHP -->
-<script>
-    window.toastMessage = <?= json_encode($toastMessage); ?>;
-</script>
-
-
-<!-- Div mount React -->
-<div id="toast-root"></div>
-
-<!-- Nhúng đúng file React đã build -->
-<script type="module" src="/MediaMart/vite-project/dist/assets/index-B0ersNw9.js"></script>
