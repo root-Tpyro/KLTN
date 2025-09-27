@@ -73,7 +73,7 @@
     background-color: #080808;
     /* nền đen phủ full */
     width: 100%;
-    height: 150px;
+    height: 140px;
 
   }
 
@@ -179,7 +179,7 @@
     align-items: center;
     gap: 25px;
     position: relative;
-    right: 250px;
+    left: -100px;
     top: -30px;
     /* dịch qua trái */
   }

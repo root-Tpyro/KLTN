@@ -1,19 +1,11 @@
 <?php
 // load LayoutTrangMoi.php
-$this->layoutPath = "LayoutTrangMoi.php";
+$this->layoutPath = "LayoutTChu.php";
 ?>
 <style>
   /* ===== Reset ===== */
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
 
-  img {
-    max-width: 100%;
-    display: block;
-  }
+
 
   /* ===== Container ===== */
   .special-collection {

@@ -14,6 +14,7 @@
         body {
             margin: 0;
             font-family: Arial, sans-serif;
+
         }
 
         .container {
@@ -88,6 +89,11 @@
             background: #ddd;
             margin-top: 20px;
         }
+
+        html {
+            overflow-y: scroll;
+            /* luôn chừa chỗ cho scrollbar dọc */
+        }
     </style>
 </head>
 
@@ -99,28 +105,28 @@
     $obj->index();
     ?>
     <!-- end header -->
-
-    <div class="content">
-        <div class="container">
-            <!-- slide -->
-            <div class="carousel">
-                <div class="carousel-inner">
-                    <div class="carousel-item"><img src="assets/frontend/images/banner2.png" alt="Ảnh 1"></div>
-                    <div class="carousel-item"><img src="assets/frontend/images/banner3.png" alt="Ảnh 2"></div>
-                    <div class="carousel-item"><img src="assets/frontend/images/banner4.png" alt="Ảnh 3"></div>
-                </div>
+    <!-- Content -->
+    <div class="container">
+        <!-- slide -->
+        <div class="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item"><img src="assets/frontend/images/banner2.png" alt="Ảnh 1"></div>
+                <div class="carousel-item"><img src="assets/frontend/images/banner3.png" alt="Ảnh 2"></div>
+                <div class="carousel-item"><img src="assets/frontend/images/banner4.png" alt="Ảnh 3"></div>
             </div>
-            <!-- end slide -->
-
-            <!-- main -->
-            <div class="main">
-                <?php if (isset($this) && property_exists($this, 'view')) {
-                    echo $this->view;
-                } ?>
-            </div>
-            <!-- end main -->
         </div>
+        <!-- end slide -->
+
+        <!-- main -->
+        <div class="main">
+            <?php if (isset($this) && property_exists($this, 'view')) {
+                echo $this->view;
+            } ?>
+        </div>
+        <!-- end main -->
     </div>
+    <!-- End Content -->
+
 
     <!-- Services -->
     <div class="privacy">
