@@ -2,6 +2,42 @@
 include "models/CartModel.php";
 class CartController extends Controller
 {
+
+    public function updateQty()
+    {
+        $id = isset($_POST["id"]) ? (int)$_POST["id"] : 0;
+        $qty = isset($_POST["qty"]) ? max(1, (int)$_POST["qty"]) : 1;
+
+        if ($id <= 0 || !isset($_SESSION["cart"][$id])) {
+            header("Content-Type: application/json");
+            echo json_encode([
+                "status" => "error",
+                "message" => "Sản phẩm không tồn tại trong giỏ hàng."
+            ]);
+            exit();
+        }
+
+        // cập nhật giỏ
+        $this->cartUpdate($id, $qty);
+
+        $lineTotal = $_SESSION["cart"][$id]["price"] * $_SESSION["cart"][$id]["number"];
+        $cartTotal = $this->cartTotal();
+
+        header("Content-Type: application/json");
+        echo json_encode([
+            "status" => "success",
+            "id" => $id,
+            "qty" => $_SESSION["cart"][$id]["number"],
+            "lineTotal" => number_format($lineTotal),   // hoặc để raw nếu muốn JS format
+            "cartTotal" => number_format($cartTotal),
+            "cartNumber" => $this->cartNumber()  // <<< thêm dòng này
+
+        ]);
+        exit();
+    }
+
+
+
     public function confirmPayment()
     {
         $method = $_GET["method"] ?? "";
