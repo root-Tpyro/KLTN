@@ -1,8 +1,11 @@
 <?php
 //load file model
+
+// ...existing code...
 include "models/AccountModel.php";
 class AccountController extends Controller
 {
+
 	//ke thua class model
 	use AccountModel;
 	public function register()

@@ -9,4 +9,11 @@ trait OrderModel
         $query->execute([":id" => $customer_id]);
         return $query->fetch();
     }
+    public function getCart()
+    {
+        if (isset($_SESSION["cart"]) && count($_SESSION["cart"]) > 0) {
+            return $_SESSION["cart"];
+        }
+        return [];
+    }
 }

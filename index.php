@@ -7,11 +7,13 @@
 
 
 
+
+
+// Thiết lập thời gian sống của session (ví dụ: 7 ngày)
+ini_set('session.gc_maxlifetime', 604800); // 604800 giây = 7 ngày
+session_set_cookie_params(604800); // Cookie session cũng sống 7 ngày
 session_start();
-
-
-
-
+// ...existing code..
 //load file Connection.php
 include "application/Connection.php";
 //load file controller

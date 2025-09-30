@@ -10,6 +10,14 @@ class OrderController extends Controller
         if (isset($_SESSION["customer_id"])) {
             $customer = $this->getCustomerInfo($_SESSION["customer_id"]);
         }
-        $this->loadView("OrderView.php", ["customer" => $customer]);
+
+        // lấy giỏ hàng
+        $cart = $this->getCart();
+
+        // load view và truyền cả customer + cart
+        $this->loadView("OrderView.php", [
+            "customer" => $customer,
+            "cart" => $cart
+        ]);
     }
 }
