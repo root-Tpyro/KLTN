@@ -1,4 +1,7 @@
-<?php $this->layoutPath = "LayoutTrangTrong.php"; ?>
+<?php
+// load LayoutTrangTrong.php
+$this->layoutPath = "LayoutTTrong.php";
+?>
 
 <style>
     .container {

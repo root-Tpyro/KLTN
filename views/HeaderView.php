@@ -371,10 +371,12 @@
 
           <!-- Kiểm tra đơn -->
           <div class="item">
-            <a href="index.php?controller=orders" class="yellow-text">
+            <a href="index.php?controller=orderhistory" class="yellow-text">
               <i class="fa fa-clipboard-list"></i>
               <span>Kiểm tra<br>đơn hàng</span>
             </a>
+
+
           </div>
         </div>
 

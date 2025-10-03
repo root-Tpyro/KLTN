@@ -1,8 +1,8 @@
 <?php
 $host = 'localhost';
-$user = 'xmartiov_cnmoi';
-$pass = 'ngiang12';
-$db = 'xmartiov_datawebsite';
+$user = 'root';       // đổi sang root
+$pass = '';           // mật khẩu root (nếu có thì điền vào, thường XAMPP mặc định rỗng)
+$db   = 'datawebsite'; // tên database bạn muốn kết nối
 
 $conn = new mysqli($host, $user, $pass, $db);
 

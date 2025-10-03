@@ -118,38 +118,30 @@ class ProductsController extends Controller
 	}
 	public function addComment()
 	{
-		$productId = isset($_POST['product_id']) ? $_POST['product_id'] : 0;
-		$comment = isset($_POST['comment']) ? $_POST['comment'] : '';
-		$rating = isset($_POST['rating']) ? $_POST['rating'] : 0;
+		$productId = isset($_POST['product_id']) ? (int)$_POST['product_id'] : 0;
+		$comment   = isset($_POST['comment']) ? trim($_POST['comment']) : '';
+		$rating    = isset($_POST['rating']) ? (int)$_POST['rating'] : 0;
 
 		// Kiểm tra nếu khách hàng đã đăng nhập
 		if (isset($_SESSION['customer_id']) && $_SESSION['customer_id'] > 0) {
 			$customerId = $_SESSION['customer_id'];
 
 			// Thêm bình luận vào CSDL
-			if ($productId > 0 && !empty($comment)) {
+			if ($productId > 0 && $comment !== '') {
 				$this->modelAddComment($productId, $comment, $rating, $customerId);
+				$_SESSION['toast_message'] = 'Gửi bình luận thành công';
 			}
-			$_SESSION['toast_message'] = ' Gửi bình luận thành công';
 
-
-
-			// Lấy chi tiết sản phẩm
-			$record = $this->modelGetRecord($productId);
-			// Lấy các bình luận của sản phẩm
-			$comments = $this->modelGetComments($productId);
-
-			// Truyền dữ liệu vào view
-			$this->loadView("ProductsDetailView.php", [
-				'record' => $record,
-				'comments' => $comments
-			]);
+			// 🔑 Redirect để tránh gửi lại form khi refresh
+			header("Location: index.php?controller=products&action=detail&id=$productId");
+			exit();
 		} else {
-			// Nếu chưa đăng nhập, chuyển hướng về trang đăng nhập hoặc thông báo
+			// Nếu chưa đăng nhập, chuyển hướng về trang đăng nhập
 			header("Location: index.php?controller=account&action=login");
 			exit();
 		}
 	}
+
 
 
 	// Giả sử bạn có một phương thức trong controller để lấy tên khách hàng từ ID
