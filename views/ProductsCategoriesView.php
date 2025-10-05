@@ -1,6 +1,6 @@
 <?php
 //load LayoutTrangChu.php
-$this->layoutPath = "LayoutTrangTrong.php";
+$this->layoutPath = "LayoutTTrong.php";
 $category_id = isset($_GET["category_id"]) && is_numeric($_GET["category_id"]) ? $_GET["category_id"] : 0;
 ?>
 <div class="special-collection">
