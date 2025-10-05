@@ -9,10 +9,6 @@ trait SearchModel
 		//lay tu ban ghi nao
 		$from = $page * $recordPerPage;
 		//---
-		//////tétttttt
-		//ham tinh tong so ban ghi
-		///////////rtrtrtrtrtr
-		////////ftrfgrtrtrt
 		$fromPrice = isset($_GET["fromPrice"]) ? $_GET["fromPrice"] : "";
 		$toPrice = isset($_GET["toPrice"]) ? $_GET["toPrice"] : "";
 		//lay bien ket noi
@@ -23,10 +19,20 @@ trait SearchModel
 		//---
 		return $result;
 	}
+	//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
+	//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve//lay tat ca ket qua tra ve
 	//////tétttttt
 	//ham tinh tong so ban ghi
-	///////////rtrtrtrtrtr
-	////////ftrfgrtrtrt
 	public function modelTotal()
 	{
 		$fromPrice = isset($_GET["fromPrice"]) ? $_GET["fromPrice"] : "";
