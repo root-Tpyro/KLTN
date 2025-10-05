@@ -86,13 +86,22 @@ $this->layoutPath = "LayoutTTrong.php";
 
     }
 
+    .order-summary .product-name {
+        font-size: 16px;
+        font-weight: 500;
+        /* vừa phải thôi */
+        color: #111;
+        text-shadow: 0 0 0.8px #000;
+        /* tạo viền mảnh để chữ nhìn đậm hơn */
+    }
+
     .checkout-box input[type="text"],
     .checkout-box input[type="email"],
     .checkout-box input[type="tel"] {
         font-weight: 500;
         /* Đậm hơn */
         color: #111;
-        text-shadow: 0 0 0.5px #000;
+        text-shadow: 0 0 0.7px #000;
         /* Đậm màu hơn */
     }
 
@@ -129,7 +138,7 @@ $this->layoutPath = "LayoutTTrong.php";
         margin-top: 15px;
         padding-top: 10px;
         font-weight: bold;
-        color: #008000;
+        color: #111 !important;/
     }
 
     .discount-code {
@@ -224,29 +233,29 @@ $this->layoutPath = "LayoutTTrong.php";
             <div>
                 <div class="checkout-box shipping-box">
                     <h3>Thông tin vận chuyển</h3>
-                    <form>
-                        <label>Họ và tên *</label>
-                        <input type="text" name="fullname" readonly
-                            value="<?php echo isset($customer->name) ? $customer->name : ''; ?>">
 
-                        <label>Email *</label>
-                        <input type="email" name="email" readonly
-                            value="<?php echo isset($customer->email) ? $customer->email : ''; ?>">
+                    <label>Họ và tên *</label>
+                    <input type="text" name="fullname" readonly
+                        value="<?php echo isset($customer->name) ? $customer->name : ''; ?>">
 
-                        <label>Điện thoại *</label>
-                        <input type="tel" name="phone" readonly
-                            value="<?php echo isset($customer->phone) ? $customer->phone : ''; ?>">
+                    <label>Email *</label>
+                    <input type="email" name="email" readonly
+                        value="<?php echo isset($customer->email) ? $customer->email : ''; ?>">
 
-                        <label>Địa chỉ giao hàng *</label>
-                        <input type="text" name="address" readonly
-                            value="<?php echo isset($customer->address) ? $customer->address : ''; ?>">
-                        <div style="display:flex; justify-content:flex-end; margin-top:10px;">
-                            <button type="button" id="editBtn"
-                                style="background:#0f9d58; color:#fff; padding:8px 15px; border:none; border-radius:6px; cursor:pointer;">
-                                Chỉnh sửa
-                            </button>
-                        </div>
-                    </form>
+                    <label>Điện thoại *</label>
+                    <input type="tel" name="phone" readonly
+                        value="<?php echo isset($customer->phone) ? $customer->phone : ''; ?>">
+
+                    <label>Địa chỉ giao hàng *</label>
+                    <input type="text" name="address" readonly
+                        value="<?php echo isset($customer->address) ? $customer->address : ''; ?>">
+                    <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+                        <button type="button" id="editBtn"
+                            style="background:#0f9d58; color:#fff; padding:8px 15px; border:none; border-radius:6px; cursor:pointer;">
+                            Chỉnh sửa
+                        </button>
+                    </div>
+
                 </div>
 
                 <style>
@@ -406,13 +415,8 @@ $this->layoutPath = "LayoutTTrong.php";
 
                 <div class="checkout-box order-summary">
                     <h3>Đơn hàng của bạn</h3>
-                    <?php
-                    $total = 0;
-                    if (isset($cart) && count($cart) > 0):
-                        foreach ($cart as $product):
-                            $subtotal = $product['price'] * $product['number'];
-                            $total += $subtotal;
-                    ?>
+                    <?php if (isset($cart) && count($cart) > 0): ?>
+                        <?php foreach ($cart as $product): ?>
                             <div class="product">
                                 <img src="assets/upload/products/<?php echo $product['photo']; ?>"
                                     style="width:50px; height:50px; object-fit:cover; border-radius:6px; margin-right:10px;">
@@ -426,9 +430,8 @@ $this->layoutPath = "LayoutTTrong.php";
                                     <div style="color:#666; font-size:14px;">x<?php echo $product['number']; ?></div>
                                 </div>
                             </div>
-
-                    <?php endforeach;
-                    endif; ?>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
 
                     <!-- Khung cho tạm tính, thuế, phí vận chuyển -->
                     <div style="background:#f6f6f6; border-radius:8px; border:1px solid #eee; padding:16px 18px; margin-bottom:10px;">
@@ -445,10 +448,12 @@ $this->layoutPath = "LayoutTTrong.php";
                             <span>0đ</span>
                         </div>
                         <hr style="border:0; border-top:1.5px solid #e0e0e0; margin:14px 0 8px 0;">
-                        <div class="total" style="display:flex; justify-content:space-between; font-weight:700; font-size:18px; color:#d35400;">
+                        <div class="total"
+                            style="display:flex; justify-content:space-between; font-weight:700; font-size:18px; color:#d35400;">
                             <span>Tổng cộng:</span>
                             <span style="color:#e50000;"><?php echo number_format($total, 0, ",", "."); ?>đ</span>
                         </div>
+
                     </div>
                     <style>
                         .discount-code-box {
@@ -501,14 +506,14 @@ $this->layoutPath = "LayoutTTrong.php";
                         }
 
                         .discount-input-row button {
-                            background: #0f9d58;
+                            background: #e15346ff;
                             color: #fff;
                             border: none;
                             border-radius: 6px;
-                            padding: 8px 18px;
+                            padding: 6px 12px;
                             font-weight: 600;
                             cursor: pointer;
-                            font-size: 16px;
+                            font-size: 15px;
                         }
 
                         .discount-note {
@@ -536,3 +541,14 @@ $this->layoutPath = "LayoutTTrong.php";
             </div>
     </form>
 </div>
+<script>
+    document.querySelector("form").addEventListener("submit", function(e) {
+        const selected = document.querySelector('input[name="payment_method"]:checked').value;
+
+        // Nếu chọn QR thì chuyển sang trang tạo link PayOS
+        if (selected === "QR") {
+            e.preventDefault(); // Ngăn form gửi mặc định
+            window.location.href = "qr/checkout.php"; // chuyển hướng sang trang checkout QR
+        }
+    });
+</script>

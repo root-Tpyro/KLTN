@@ -10,7 +10,7 @@ $CHECKSUM_KEY = '65505ebf42b5365da6e5597bb03d76a3c4aa79c170edea6ded21f80f71ef456
 $payOS = new PayOS($CLIENT_ID, $API_KEY, $CHECKSUM_KEY);
 
 // URL webhook của bạn, ví dụ: http://localhost/payos-demo/webhook.php
-$webhookUrl = "https://xmart.io.vn/qr/webhook.php";
+$webhookUrl = "https://lyda-rudish-gabriele.ngrok-free.dev/KLTN/qr/webhook.php";
 
 try {
     $payOS->confirmWebhook($webhookUrl);

@@ -73,7 +73,7 @@
     background-color: #080808;
     /* nền đen phủ full */
     width: 100%;
-    height: 140px;
+    min-height: 130px;
 
   }
 
@@ -89,7 +89,8 @@
   .mid-header-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    /* dồn tất cả về bên trái */
     gap: 20px;
   }
 
@@ -179,10 +180,11 @@
     align-items: center;
     gap: 25px;
     position: relative;
-    left: -100px;
+    left: -150px;
     top: -30px;
-    /* dịch qua trái */
+
   }
+
 
   .header-right-vertical .item a {
     display: flex;
@@ -230,7 +232,8 @@
   }
 
   .yellow-text i {
-    color: #FFD700;
+    color: transparent;
+    -webkit-text-stroke: 1px #FFD700;
     /* Màu vàng */
     opacity: 0.8;
     /* Nhạt giống chữ */
@@ -287,28 +290,13 @@
     /* đẩy icon xuống một chút cho cân */
   }
 
-  .account-text {
-    display: flex;
-    flex-direction: column;
-    font-size: 13px;
+  .header-right-vertical .item a span,
+  .account-text,
+  .account-text strong {
+    font-size: 16px;
+    /* hoặc 15-16px nếu muốn to hơn */
     line-height: 1.3;
-    text-align: left;
-  }
-
-
-  .header-right-vertical .item a .vertical-text {
-    display: flex;
-    flex-direction: column;
-    /* xếp dọc */
-    justify-content: center;
-    /* canh giữa theo chiều dọc so với icon */
-    line-height: 1.05;
-    font-size: 13px;
-    /* điều chỉnh cho vừa */
-    text-align: left;
-    /* căn trái trong khung text */
-    white-space: normal;
-    /* cho phép xuống dòng */
+    font-weight: normal;
   }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -336,7 +324,6 @@
             </button>
           </div>
         </div>
-
 
         <?php
         $numberProduct = 0;
@@ -382,6 +369,60 @@
 
 
 
+      </div>
+      <style>
+        .header-benefit-row {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 20px;
+          margin-top: -50px;
+
+          margin-right: 260px;
+        }
+
+        .benefit-item i {
+          color: transparent;
+          /* xóa màu bên trong icon */
+          -webkit-text-stroke: 1px #FFD700;
+          /* viền vàng */
+          background-color: #000;
+          /* nền đen (nếu nền header đen thì hoà vào luôn) */
+          font-size: 18px;
+          font-weight: bold;
+          margin-right: 5px;
+          vertical-align: middle;
+          transition: all 0.2s ease;
+          position: relative;
+
+        }
+
+        .benefit-item {
+          color: #FFD700;
+          /* chữ vàng */
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .benefit-item:hover i {
+          -webkit-text-stroke: 2px #FFD700;
+          /* hover nét vàng đậm hơn */
+        }
+      </style>
+      <div class="header-benefit-row">
+        <div class="benefit-item">
+          <i class="fa fa-award"></i>
+          Đảm bảo chất lượng
+        </div>
+        <div class="benefit-item">
+          <i class="fa fa-truck"></i>
+          Miễn phí vận chuyển
+        </div>
+        <div class="benefit-item">
+          <i class="fa fa-check-circle"></i>
+          Mở hộp kiểm tra nhận hàng
+        </div>
       </div>
     </div>
   </div>

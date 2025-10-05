@@ -13,11 +13,13 @@ class OrderController extends Controller
 
         // lấy giỏ hàng
         $cart = $this->getCart();
+        $total = $this->cartTotal();
 
         // load view và truyền cả customer + cart
         $this->loadView("OrderView.php", [
             "customer" => $customer,
-            "cart" => $cart
+            "cart" => $cart,
+            "total" => $total
         ]);
     }
     public function checkout()

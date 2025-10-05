@@ -1,8 +1,8 @@
 <?php
 $host = 'localhost';
-$user = 'root';       // đổi sang root
-$pass = '';           // mật khẩu root (nếu có thì điền vào, thường XAMPP mặc định rỗng)
-$db   = 'datawebsite'; // tên database bạn muốn kết nối
+$user = 'root'; // tài khoản mặc định của XAMPP
+$pass = '';     // mặc định root trong XAMPP không có mật khẩu
+$db   = 'datawebsite'; // tên cơ sở dữ liệu mới
 
 $conn = new mysqli($host, $user, $pass, $db);
 
