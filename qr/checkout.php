@@ -11,7 +11,7 @@ $CHECKSUM_KEY = '65505ebf42b5365da6e5597bb03d76a3c4aa79c170edea6ded21f80f71ef456
 $payOS = new PayOS($CLIENT_ID, $API_KEY, $CHECKSUM_KEY);
 
 // ✅ Kiểm tra giỏ hàng
-if (!isset($_SESSION['cart']) || count($_SESSION['cart']) === 0) {
+if (empty($_SESSION['cart'])) {
     die("❌ Giỏ hàng trống!");
 }
 
@@ -37,20 +37,28 @@ foreach ($_SESSION["cart"] as $item) {
 
 $orderCode = (int)($next_id . rand(10, 99));
 
-// ✅ Gửi metadata JSON để webhook dùng lại
-$metadata = [
+// ✅ Lưu dữ liệu tạm để webhook đọc lại
+$tmpDir = __DIR__ . "/../qr/tmp";
+
+if (!is_dir($tmpDir)) {
+    mkdir($tmpDir, 0777, true);
+}
+
+$cartData = [
     "customer_id" => $_SESSION['customer_id'] ?? null,
     "cart"        => $_SESSION['cart'],
     "total"       => $totalAmount
 ];
+file_put_contents("$tmpDir/cart_$orderCode.json", json_encode($cartData));
 
+// ✅ Gửi dữ liệu sang PayOS
 $data = [
     "orderCode"   => $orderCode,
     "amount"      => (int)$totalAmount,
-    "description" => json_encode($metadata, JSON_UNESCAPED_UNICODE),
-    "returnUrl"   => "http://localhost/KLTN/index.php?controller=order&action=success",
+    "description" => "Thanh toán đơn hàng",
+    "returnUrl"   => "https://lyda-rudish-gabriele.ngrok-free.dev/KLTN/index.php?controller=order&action=success",
     "cancelUrl"   => "http://localhost/KLTN/index.php?controller=order",
-    "items"       => $items
+    "items"       => $items,
 ];
 
 try {
