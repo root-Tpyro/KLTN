@@ -143,4 +143,15 @@ trait ProductsModel
 		$stmt->execute();
 		return $stmt->fetchAll(PDO::FETCH_OBJ);  // Đảm bảo trả về mảng đối tượng
 	}
+
+	public function modelGetBrands($category_id = 0) {
+    $conn = Connection::getInstance(); // ✅ Lấy kết nối đúng cách
+    $sql = "SELECT DISTINCT brand FROM products WHERE brand IS NOT NULL AND brand <> ''";
+    if ($category_id > 0) {
+        $sql .= " AND category_id IN (SELECT id FROM categories WHERE id = $category_id OR parent_id = $category_id)";
+    }
+    $query = $conn->query($sql);
+    return $query->fetchAll(PDO::FETCH_OBJ);
+	}
+
 }
