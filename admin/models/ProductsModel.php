@@ -2,25 +2,35 @@
 	trait ProductsModel{
 		//lay danh sach cac ban ghi, co phan trang
 		public function modelRead($recordPerPage){			
-			//lay bien page truyen tu url
-			$page = isset($_GET["page"])&&is_numeric($_GET["page"])&&$_GET["page"]>0 ? $_GET["page"]-1 : 0;
-			//lay tu ban ghi nao
+			// lấy từ khóa tìm kiếm (nếu có)
+			$key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
+			// xác định trang hiện tại
+			$page = isset($_GET["page"]) && is_numeric($_GET["page"]) && $_GET["page"] > 0 ? $_GET["page"] - 1 : 0;
 			$from = $page * $recordPerPage;
-			//---
-			//lay bien ket noi
+
+			// kết nối DB
 			$conn = Connection::getInstance();
-			$query = $conn->query("select * from products order by id desc limit $from,$recordPerPage");
-			//lay tat ca ket qua tra ve
-			$result = $query->fetchAll();
-			//---
-			return $result;
+
+			// nếu có từ khóa thì lọc theo tên
+			if($key != ""){
+			$query = $conn->prepare("select * from products where name like :key order by id desc limit $from, $recordPerPage");
+			$query->execute([":key" => "%$key%"]);
+			} else {
+			$query = $conn->query("select * from products order by id desc limit $from, $recordPerPage");
+			}
+
+			return $query->fetchAll();
 		}
 		//ham tinh tong so ban ghi
 		public function modelTotal(){
-			//lay bien ket noi
+			$key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 			$conn = Connection::getInstance();
+			if($key != ""){
+			$query = $conn->prepare("select id from products where name like :key");
+			$query->execute([":key" => "%$key%"]);
+			} else {
 			$query = $conn->query("select id from products");
-			//ham rowCount: dem so ket qua tra ve
+			}
 			return $query->rowCount();
 		}
 		//lay mot ban ghi tuong ung voi id truyen vao

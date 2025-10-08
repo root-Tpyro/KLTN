@@ -1,54 +1,241 @@
-<?php 
-    $this->layoutPath = "Layout.php";
+<?php  
+  // Load layout
+  $this->layoutPath = "Layout.php";
 ?>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+  --primary: #F8E21C;
+  --primary-hover: #e0cb12;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --bg: #F9FAFB;
+  --surface: #FFFFFF;
+  --border: #E5E7EB;
+  --text: #1E293B;
+  --muted: #6B7280;
+  --radius: 12px;
+  --shadow: 0 4px 12px rgba(0,0,0,0.05);
+  --transition: all 0.25s ease;
+}
+
+body {
+  font-family: "Quicksand", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Panel container */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: var(--transition);
+  margin-top: 20px;
+}
+
+.panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* Panel header */
+.panel-heading {
+  background: var(--primary);
+  color: #111;
+  font-weight: 700;
+  padding: 14px 20px;
+  font-size: 18px;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-heading i {
+  font-size: 18px;
+}
+
+/* Panel body */
+.panel-body {
+  padding: 24px;
+}
+
+/* Form controls */
+.form-control, input[type="email"], input[type="password"], input[type="text"], input[type="tel"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  transition: var(--transition);
+  font-size: 15px;
+}
+
+.form-control:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="text"]:focus, input[type="tel"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(248,226,28,0.3);
+  transform: scale(1.01);
+}
+
+/* Label columns */
+.row .col-md-2 {
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+}
+
+/* Buttons */
+.btn-primary, .btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  height: 42px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #111;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-back {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-back:hover {
+  background: var(--danger-hover);
+  transform: translateY(-1px);
+}
+
+/* Spacing */
+.row {
+  margin-bottom: 18px;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .row {
+    flex-direction: column;
+  }
+  .col-md-2, .col-md-10 {
+    width: 100%;
+  }
+}
+</style>
+
 <div class="col-md-12">  
-    <div class="panel panel-primary">
-        <div class="panel-heading">Add / Edit Customer</div>
-        <div class="panel-body">
-            <form method="post" action="<?php echo $action; ?>">
-                <!-- rows: Name -->
-                <div class="row" style="margin-top:5px;">
-                    <div class="col-md-2">Name</div>
-                    <div class="col-md-10">
-                        <input type="text" value="<?php echo isset($record->name) ? $record->name : ""; ?>" name="name" class="form-control" required>
-                    </div>
-                </div>
-                <!-- rows: Email -->
-                <div class="row" style="margin-top:5px;">
-                    <div class="col-md-2">Email</div>
-                    <div class="col-md-10">
-                        <input type="email" value="<?php echo isset($record->email) ? $record->email : ""; ?>" <?php if(isset($record->email)): ?> disabled <?php endif; ?> name="email" class="form-control" required>
-                    </div>
-                </div>
-                <!-- rows: Address -->
-                <div class="row" style="margin-top:5px;">
-                    <div class="col-md-2">Address</div>
-                    <div class="col-md-10">
-                        <input type="text" value="<?php echo isset($record->address) ? $record->address : ""; ?>" name="address" class="form-control" required>
-                    </div>
-                </div>
-                <!-- rows: Phone -->
-                <div class="row" style="margin-top:5px;">
-                    <div class="col-md-2">Phone</div>
-                    <div class="col-md-10">
-                        <input type="text" value="<?php echo isset($record->phone) ? $record->phone : ""; ?>" name="phone" class="form-control" required>
-                    </div>
-                </div>
-                <!-- rows: Password -->
-                <div class="row" style="margin-top:5px;">
-                    <div class="col-md-2">Password</div>
-                    <div class="col-md-10">
-                        <input type="password" <?php if(isset($record->password)): ?> placeholder="Nếu không đổi password thì không nhập" <?php else: ?> required <?php endif; ?> name="password" class="form-control">
-                    </div>
-                </div>
-                <!-- rows: Submit -->
-                <div class="row" style="margin-top:5px;">
-                    <div class="col-md-2"></div>
-                    <div class="col-md-10">
-                        <input type="submit" value="Process" class="btn btn-primary">
-                    </div>
-                </div>
-            </form>
+  <div class="panel">
+    <div class="panel-heading"><i class="fa fa-user-group"></i> Thêm / Sửa Khách Hàng</div>
+    <div class="panel-body">
+      <form method="post" action="<?php echo $action; ?>">
+
+        <!-- Họ và tên -->
+        <div class="row">
+          <div class="col-md-2" style="padding-bottom:5px;">Họ và tên</div>
+          <div class="col-md-10">
+            <input type="text" 
+                   value="<?php echo isset($record->name)?$record->name:''; ?>" 
+                   name="name" 
+                   class="form-control" 
+                   placeholder="Nhập họ và tên khách hàng..." 
+                   required>
+          </div>
         </div>
+
+        <!-- Email -->
+        <div class="row">
+          <div class="col-md-2" style="padding-bottom:5px;">Email</div>
+          <div class="col-md-10">
+            <input type="email" 
+                   value="<?php echo isset($record->email)?$record->email:''; ?>" 
+                   name="email" 
+                   class="form-control" 
+                   placeholder="Nhập email khách hàng..." 
+                   <?php if(isset($record->email)): ?> disabled <?php endif; ?> 
+                   required>
+          </div>
+        </div>
+
+        <!-- Địa chỉ -->
+        <div class="row">
+          <div class="col-md-2" style="padding-bottom:5px;">Địa chỉ</div>
+          <div class="col-md-10">
+            <input type="text" 
+                   value="<?php echo isset($record->address)?$record->address:''; ?>" 
+                   name="address" 
+                   class="form-control" 
+                   placeholder="Nhập địa chỉ khách hàng..." 
+                   required>
+          </div>
+        </div>
+
+        <!-- Số điện thoại -->
+        <div class="row">
+          <div class="col-md-2" style="padding-bottom:5px;">Số điện thoại</div>
+          <div class="col-md-10">
+            <input type="tel" 
+                   value="<?php echo isset($record->phone)?$record->phone:''; ?>" 
+                   name="phone" 
+                   class="form-control" 
+                   placeholder="Nhập số điện thoại khách hàng..." 
+                   required>
+          </div>
+        </div>
+
+        <!-- Mật khẩu -->
+        <div class="row">
+          <div class="col-md-2" style="padding-bottom:5px;">Mật khẩu</div>
+          <div class="col-md-10">
+            <input type="password" 
+                   name="password" 
+                   class="form-control"
+                   <?php if(isset($record->password)): ?> 
+                      placeholder="Không nhập nếu không muốn đổi mật khẩu"
+                   <?php else: ?> 
+                      required 
+                      placeholder="Nhập mật khẩu khách hàng..."
+                   <?php endif; ?>>
+          </div>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="row" style="margin-top:25px;">
+          <div class="col-md-2"></div>
+          <div class="col-md-10" style="display:flex; align-items:center; gap:12px;">
+            <a href="javascript:history.back()" class="btn-back">
+              <i class="fa fa-arrow-left"></i> Quay lại
+            </a>
+            <button type="submit" class="btn-primary">
+              <i class="fa fa-save"></i> Lưu khách hàng
+            </button>
+          </div>
+        </div>
+
+      </form>
     </div>
+  </div>
 </div>

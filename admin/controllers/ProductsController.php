@@ -6,15 +6,11 @@
 		use ProductsModel;
 		//liet ke so ban ghi
 		public function index(){
-			//quy dinh so ban ghi mot trang
 			$recordPerPage = 20;
-			//tinh so trang
-			//ham ceil la ham lay tran. VD: ceil(2.1) = 3
-			$numPage = ceil($this->modelTotal()/$recordPerPage);
-			//lay danh sach cac ban ghi co phan trang
+			$numPage = ceil($this->modelTotal() / $recordPerPage);
 			$data = $this->modelRead($recordPerPage);
-			//goi view, truyen du lieu ra view
-			$this->loadView("ProductsView.php",["data"=>$data,"numPage"=>$numPage]);
+			$key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
+			$this->loadView("ProductsView.php",["data"=>$data,"numPage"=>$numPage,"key"=>$key]);
 		}
 		//update
 		public function update(){

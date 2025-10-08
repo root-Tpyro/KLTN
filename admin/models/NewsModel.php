@@ -1,26 +1,37 @@
 <?php 
 	trait NewsModel{
 		//lay danh sach cac ban ghi, co phan trang
-		public function modelRead($recordPerPage){			
-			//lay bien page truyen tu url
-			$page = isset($_GET["page"])&&is_numeric($_GET["page"])&&$_GET["page"]>0 ? $_GET["page"]-1 : 0;
-			//lay tu ban ghi nao
+		public function modelRead($recordPerPage){
+			$key = isset($_GET["key"]) ? $_GET["key"] : "";
+			$page = isset($_GET["page"]) && is_numeric($_GET["page"]) && $_GET["page"]>0 ? $_GET["page"]-1 : 0;
 			$from = $page * $recordPerPage;
-			//---
-			//lay bien ket noi
 			$conn = Connection::getInstance();
-			$query = $conn->query("select * from news order by id desc limit $from,$recordPerPage");
-			//lay tat ca ket qua tra ve
-			$result = $query->fetchAll();
-			//---
-			return $result;
+
+			// Nếu có từ khóa tìm kiếm
+			if ($key != "") {
+				$query = $conn->prepare("SELECT * FROM news 
+										WHERE name LIKE :_key OR description LIKE :_key 
+										ORDER BY id DESC 
+										LIMIT $from, $recordPerPage");
+				$query->execute([":_key" => "%$key%"]);
+			} else {
+				$query = $conn->query("SELECT * FROM news ORDER BY id DESC LIMIT $from,$recordPerPage");
+			}
+
+			return $query->fetchAll();
 		}
 		//ham tinh tong so ban ghi
 		public function modelTotal(){
-			//lay bien ket noi
+			$key = isset($_GET["key"]) ? $_GET["key"] : "";
 			$conn = Connection::getInstance();
-			$query = $conn->query("select id from news");
-			//ham rowCount: dem so ket qua tra ve
+
+			if ($key != "") {
+				$query = $conn->prepare("SELECT id FROM news WHERE name LIKE :_key OR description LIKE :_key");
+				$query->execute([":_key" => "%$key%"]);
+			} else {
+				$query = $conn->query("SELECT id FROM news");
+			}
+
 			return $query->rowCount();
 		}
 		//lay mot ban ghi tuong ung voi id truyen vao

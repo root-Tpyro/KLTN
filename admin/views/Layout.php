@@ -1,180 +1,226 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="vi">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Quản trị hệ thống</title>
-    <!-- Tell the browser to be responsive to screen width -->
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-    <!-- Bootstrap 3.3.7 -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị hệ thống</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="../assets/admin/layout1/css/bootstrap.min.css">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="../assets/admin/layout1/css/font-awesome.min.css">
-    <link rel="stylesheet" href="../assets/admin/layout1/css/AdminLTE.min.css">
-    <!-- AdminLTE Skins. Choose a skin from the css/skins
-         folder instead of downloading all of them to reduce the load. -->
-    <link rel="stylesheet" href="../assets/admin/layout1/css/_all-skins.min.css">
-    <link rel="shortcut icon" href="../assets/frontend/100/047/633/themes/517833/assets/favicon221b.png" type="image/x-icon" />
-    <!-- Google Font -->
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
-    <!-- load file ckeditor.js vao day de hien thi editor o text area -->
-    <script type="text/javascript" src="../assets/ckeditor/ckeditor.js"></script>
+  <style>
+    :root {
+      --primary: #F8E21C;
+      --accent: #F8E21C;
+      --bg: #F9FAFB;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --radius: 14px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.05);
+      --transition: all 0.25s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Quicksand", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 250px;
+      background: var(--surface);
+      border-right: 1px solid #E5E7EB;
+      display: flex;
+      flex-direction: column;
+      padding-top: 24px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .sidebar h3 {
+      text-align: center;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+      font-size: 20px;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      transition: var(--transition);
+      font-weight: 500;
+    }
+
+    .sidebar a:hover {
+      background: #EFF6FF;
+      color: var(--primary);
+    }
+
+    .sidebar a.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .sidebar a i {
+      font-size: 18px;
+    }
+
+    .sidebar a.logout-link {
+      margin-top: auto;
+      border-top: 1px solid #E5E7EB;
+      padding-top: 15px;
+      color: #EF4444;
+      font-weight: 600;
+    }
+
+    .sidebar a.logout-link:hover {
+      background: #FEF2F2;
+    }
+
+    /* MAIN */
+    .main-content {
+      margin-left: 250px;
+      padding: 32px;
+      flex: 1;
+      min-height: 100vh;
+      transition: var(--transition);
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--surface);
+      padding: 16px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    .topbar:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      transform: translateY(-2px);
+    }
+
+    .topbar h5 {
+      margin: 0;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .admin-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* CONTENT */
+    .content {
+      margin-top: 28px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 25px 30px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .content:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #94a3b8;
+    }
+  </style>
 </head>
 
-<body class="hold-transition skin-blue sidebar-mini">
-    <div class="wrapper">
+<body>
+  <div class="sidebar">
+    <h3>QUẢN TRỊ</h3>
+    
+    <a href="index.php" class="<?php echo (!isset($_GET['controller'])) ? 'active' : ''; ?>">
+      <i class="bi bi-bar-chart-line"></i> Thống kê
+    </a>
 
-        <header class="main-header">
-            <!-- Logo -->
-            <a href="index.php" class="logo">
-                <!-- mini logo for sidebar mini 50x50 pixels -->
-                <span class="logo-mini"><b>QTHT</b></span>
-                <!-- logo for regular state and mobile devices -->
-                <span href="index.php" class="logo-lg"><b>Quản trị hệ thống</b></span>
-            </a>
-            <!-- Header Navbar: style can be found in header.less -->
-            <nav class="navbar navbar-static-top">
-                <!-- Sidebar toggle button-->
-                <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
-                    <span class="sr-only">Toggle navigation</span>
-                </a>
+    <a href="index.php?controller=categories" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='categories') ? 'active' : ''; ?>">
+      <i class="bi bi-list-ul"></i> Danh mục sản phẩm
+    </a>
+    <a href="index.php?controller=products" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='products') ? 'active' : ''; ?>">
+      <i class="bi bi-box-seam"></i> Sản phẩm
+    </a>
+    <a href="index.php?controller=news" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='news') ? 'active' : ''; ?>">
+      <i class="bi bi-newspaper"></i> Tin tức
+    </a>
+    <a href="index.php?controller=orders" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='orders') ? 'active' : ''; ?>">
+      <i class="bi bi-cart"></i> Đơn hàng
+    </a>
+    <a href="index.php?controller=trans" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='trans') ? 'active' : ''; ?>">
+      <i class="bi bi-qr-code"></i> Giao dịch QR
+    </a>
+    <a href="index.php?controller=comments" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='comments') ? 'active' : ''; ?>">
+      <i class="bi bi-chat-dots"></i> Bình luận
+    </a>
+    <a href="index.php?controller=users" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='users') ? 'active' : ''; ?>">
+      <i class="bi bi-people"></i> Quản lý User
+    </a>
+    <a href="index.php?controller=customers" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='customers') ? 'active' : ''; ?>">
+      <i class="bi bi-person-badge"></i> Thành viên
+    </a>
+    <a href="index.php?controller=chat" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='chat') ? 'active' : ''; ?>">
+      <i class="bi bi-chat-left-text"></i> Chat trực tuyến
+    </a>
 
-                <div class="navbar-custom-menu">
-                    <ul class="nav navbar-nav">
-                        <!-- User Account: style can be found in dropdown.less -->
-                        <li class="dropdown user user-menu">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                                <img src="../assets/admin/layout1/images/user2-160x160.jpg" class="user-image" alt="User Image">
-                                <span class="hidden-xs">Admin</span>
-                            </a>
-                            <ul class="dropdown-menu">
-                                <!-- User image -->
-                                <li class="user-header">
-                                    <img src="../assets/admin/layout1/images/user2-160x160.jpg" class="img-circle" alt="User Image">
+    <a href="index.php?controller=login&action=logout" class="logout-link">
+      <i class="bi bi-box-arrow-left"></i> Đăng xuất
+    </a>
+  </div>
 
-                                    <p style="color: black">
-                                        Admin
-                                        <small style="color: black">Quản trị viên</small>
-                                    </p>
-                                </li>
-                                <!-- Menu Footer-->
-
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
-
-
-            </nav>
-        </header>
-        <!-- Left side column. contains the logo and sidebar -->
-        <aside class="main-sidebar">
-            <!-- sidebar: style can be found in sidebar.less -->
-            <section class="sidebar">
-                <!-- Sidebar user panel -->
-                <div class="user-panel">
-                    <div class="pull-left image">
-                        <img src="../assets/admin/layout1/images/user2-160x160.jpg" class="img-circle" alt="User Image">
-                    </div>
-                    <div class="pull-left info">
-                        <p>Admin</p>
-                        <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
-                    </div>
-                </div>
-                <!-- sidebar menu: : style can be found in sidebar.less -->
-                <ul class="sidebar-menu" data-widget="tree">
-                    <li class="header">DANH MỤC</li>
-
-                    <li>
-                        <a href="index.php?controller=categories">
-                            <i class="fa fa-th"></i> <span>Danh mục sản phẩm</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="index.php?controller=products">
-                            <i class="fa fa-th"></i> <span>Sản phẩm</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="index.php?controller=news">
-                            <i class="fa fa-th"></i> <span>Tin tức</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="index.php?controller=orders">
-                            <i class="fa fa-th"></i> <span>Đơn hàng</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="index.php?controller=trans">
-                            <i class="fa fa-th"></i> <span>Quản lý giao dịch QR
-                    </li>
-                    <li>
-                        <a href="index.php?controller=comments">
-                            <i class="fa fa-comments"></i> <span>Quản lý bình luận</span>
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="index.php?controller=users">
-                            <i class="fa fa-code"></i> <span>Quản lý user</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="index.php?controller=customers">
-                            <i class="fa fa-code"></i> <span>Quản lý thành viên</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="index.php?controller=chat">
-                            <i class="fa fa-comments"></i> <span>Chat trực tuyến</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="index.php?controller=login&action=logout">
-                            <i class="fa fa-code"></i> <span>Đăng xuất</span>
-                        </a>
-                    </li>
-                </ul>
-            </section>
-            <!-- /.sidebar -->
-        </aside>
-
-        <!-- Content Wrapper. Contains page content -->
-        <div class="content-wrapper">
-
-            <!-- Main content -->
-            <section class="content">
-                <?php echo $this->view; ?>
-
-            </section>
-            <!-- /.content -->
-        </div>
-        <!-- /.content-wrapper -->
-        <footer class="main-footer">
-            <div class="pull-right hidden-xs">
-                <b>Version</b> 2.4.13-pre
-            </div>
-            <strong>Copyright &copy; 2021-2022 <a href="https://adminlte.io"></a>.</strong> All rights
-            reserved.
-        </footer>
-        <!-- Add the sidebar's background. This div must be placed
-         immediately after the control sidebar -->
-        <div class="control-sidebar-bg"></div>
+  <div class="main-content">
+    <div class="topbar">
+      <h5>Bảng điều khiển</h5>
+      <div class="admin-info"><i class="bi bi-person-circle"></i> Admin</div>
     </div>
-    <!-- ./wrapper -->
 
-    <!-- jQuery 3 -->
-    <script src="../assets/admin/layout1/js/jquery.min.js"></script>
-    <!-- jQuery UI 1.11.4 -->
-    <script src="../assets/admin/layout1/js/jquery-ui.min.js"></script>
-    <!-- Bootstrap 3.3.7 -->
-    <script src="../assets/admin/layout1/js/bootstrap.min.js"></script>
-    <!-- AdminLTE App -->
-    <script src="../assets/admin/layout1/js/adminlte.min.js"></script>
+    <div class="content">
+      <?php echo $this->view; ?>
+    </div>
+  </div>
 </body>
-
 </html>
