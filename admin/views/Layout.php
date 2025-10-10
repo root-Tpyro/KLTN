@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +17,7 @@
       --text: #1E293B;
       --muted: #64748B;
       --radius: 14px;
-      --shadow: 0 4px 12px rgba(0,0,0,0.05);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
       --transition: all 0.25s ease;
     }
 
@@ -42,14 +43,35 @@
       left: 0;
       height: 100vh;
       width: 250px;
-      background: var(--surface);
-      border-right: 1px solid #E5E7EB;
+      background: #111;
+      /* 👈 Màu đen */
+      border-right: 1px solid #333;
+      /* Đậm vừa để không lộ ranh giới */
       display: flex;
       flex-direction: column;
       padding-top: 24px;
       box-shadow: var(--shadow);
       transition: var(--transition);
+      color: #fff;
+      /* 👈 Chữ trắng */
     }
+
+    .sidebar a {
+      color: #ccc;
+      text-decoration: none;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #1f1f1f;
+      color: #fff;
+    }
+
 
     .sidebar h3 {
       text-align: center;
@@ -65,7 +87,8 @@
       align-items: center;
       gap: 12px;
       padding: 12px 20px;
-      color: var(--muted);
+      color: #fff;
+      /* 👈 chữ trắng */
       text-decoration: none;
       border-radius: 0 var(--radius) var(--radius) 0;
       transition: var(--transition);
@@ -73,15 +96,19 @@
     }
 
     .sidebar a:hover {
-      background: #EFF6FF;
+      background: #222;
+      /* hover xám đậm nhẹ */
       color: var(--primary);
+      /* chữ vàng nổi bật khi hover */
     }
 
     .sidebar a.active {
       background: var(--primary);
-      color: #fff;
+      color: #111;
+      /* chữ đen trên nền vàng */
       font-weight: 600;
     }
+
 
     .sidebar a i {
       font-size: 18px;
@@ -121,7 +148,7 @@
     }
 
     .topbar:hover {
-      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
       transform: translateY(-2px);
     }
 
@@ -152,7 +179,7 @@
 
     .content:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
     }
 
     /* SCROLLBAR */
@@ -174,36 +201,43 @@
 <body>
   <div class="sidebar">
     <h3>QUẢN TRỊ</h3>
-    
+
     <a href="index.php" class="<?php echo (!isset($_GET['controller'])) ? 'active' : ''; ?>">
       <i class="bi bi-bar-chart-line"></i> Thống kê
     </a>
 
-    <a href="index.php?controller=categories" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='categories') ? 'active' : ''; ?>">
+    <a href="index.php?controller=categories" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'categories') ? 'active' : ''; ?>">
       <i class="bi bi-list-ul"></i> Danh mục sản phẩm
     </a>
-    <a href="index.php?controller=products" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='products') ? 'active' : ''; ?>">
+
+
+
+    <a href="index.php?controller=products" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'products') ? 'active' : ''; ?>">
       <i class="bi bi-box-seam"></i> Sản phẩm
     </a>
-    <a href="index.php?controller=news" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='news') ? 'active' : ''; ?>">
-      <i class="bi bi-newspaper"></i> Tin tức
-    </a>
-    <a href="index.php?controller=orders" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='orders') ? 'active' : ''; ?>">
+
+    <a href="index.php?controller=orders" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'orders') ? 'active' : ''; ?>">
       <i class="bi bi-cart"></i> Đơn hàng
     </a>
-    <a href="index.php?controller=trans" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='trans') ? 'active' : ''; ?>">
-      <i class="bi bi-qr-code"></i> Giao dịch QR
-    </a>
-    <a href="index.php?controller=comments" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='comments') ? 'active' : ''; ?>">
+
+    <a href="index.php?controller=comments" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'comments') ? 'active' : ''; ?>">
       <i class="bi bi-chat-dots"></i> Bình luận
     </a>
-    <a href="index.php?controller=users" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='users') ? 'active' : ''; ?>">
+    <a href="index.php?controller=coupons"
+      class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'coupons') ? 'active' : ''; ?>">
+      <i class="bi bi-ticket-perforated"></i> Mã giảm giá
+    </a>
+
+    <a href="index.php?controller=news" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'news') ? 'active' : ''; ?>">
+      <i class="bi bi-newspaper"></i> Tin tức
+    </a>
+    <a href="index.php?controller=users" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'users') ? 'active' : ''; ?>">
       <i class="bi bi-people"></i> Quản lý User
     </a>
-    <a href="index.php?controller=customers" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='customers') ? 'active' : ''; ?>">
+    <a href="index.php?controller=customers" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'customers') ? 'active' : ''; ?>">
       <i class="bi bi-person-badge"></i> Thành viên
     </a>
-    <a href="index.php?controller=chat" class="<?php echo (isset($_GET['controller']) && $_GET['controller']=='chat') ? 'active' : ''; ?>">
+    <a href="index.php?controller=chat" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'chat') ? 'active' : ''; ?>">
       <i class="bi bi-chat-left-text"></i> Chat trực tuyến
     </a>
 
@@ -223,4 +257,5 @@
     </div>
   </div>
 </body>
+
 </html>

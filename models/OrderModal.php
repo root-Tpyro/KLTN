@@ -18,27 +18,47 @@ trait OrderModel
         }
         return [];
     }
+
+    // Tính tổng tiền trong giỏ hàng
     public function cartTotal()
     {
         $total = 0;
-        foreach ($_SESSION['cart'] as $product) {
-            $total += $product['price'] * $product['number'];
+        if (isset($_SESSION['cart'])) {
+            foreach ($_SESSION['cart'] as $product) {
+                $total += $product['price'] * $product['number'];
+            }
         }
         return $total;
     }
 
-    // Tạo đơn hàng mới
+    // Tạo đơn hàng mới (có áp dụng mã giảm giá)
     public function createOrder($customer_id, $payment_method, $cart)
     {
         $conn = Connection::getInstance();
 
-        // Tính tổng tiền từ giỏ hàng
+        // 1. Tính tổng tiền gốc
         $total_price = 0;
         foreach ($cart as $item) {
             $total_price += $item["number"] * $item["price"];
         }
 
-        // Insert vào bảng orders
+        // 2. Kiểm tra nếu có mã giảm giá trong session
+        if (isset($_SESSION["coupon"])) {
+            $coupon = $_SESSION["coupon"];
+
+            // Tính số tiền giảm
+            $discount = ($total_price * $coupon["percent"]) / 100;
+            $total_price -= $discount;
+
+            // Cập nhật lượt sử dụng trong bảng coupons
+            $query = $conn->prepare("UPDATE coupons SET used_count = used_count + 1 WHERE id = :id");
+            $query->execute([":id" => $coupon["id"]]);
+
+            // Xóa coupon khỏi session sau khi dùng xong
+            unset($_SESSION["coupon"]);
+        }
+
+        // 3. Lưu đơn hàng
         $query = $conn->prepare("INSERT INTO orders (customer_id, total_price, create_at, status, payment_method, payment_status) 
                                  VALUES (:customer_id, :total_price, NOW(), 'pending', :payment_method, 'unpaid')");
         $query->execute([
@@ -47,10 +67,10 @@ trait OrderModel
             ":payment_method" => $payment_method
         ]);
 
-        // Lấy id đơn hàng vừa tạo
+        // 4. Lấy id đơn hàng vừa tạo
         $order_id = $conn->lastInsertId();
 
-        // Lưu chi tiết đơn hàng
+        // 5. Lưu chi tiết sản phẩm của đơn hàng
         foreach ($cart as $product) {
             $this->createOrderDetail($order_id, $product["id"], $product["number"], $product["price"]);
         }

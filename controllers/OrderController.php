@@ -44,6 +44,46 @@ class OrderController extends Controller
         // Nếu fail thì về lại trang giỏ hàng
         header("Location: index.php?controller=cart");
     }
+
+    public function applyCoupon()
+    {
+        $code = isset($_POST["coupon_code"]) ? trim($_POST["coupon_code"]) : "";
+
+        if ($code == "") {
+            $_SESSION["coupon_message"] = "Vui lòng nhập mã giảm giá!";
+            header("Location: index.php?controller=order");
+            exit;
+        }
+
+        $conn = Connection::getInstance();
+        $query = $conn->prepare("SELECT * FROM coupons WHERE code = :code AND active = 1");
+        $query->execute([":code" => $code]);
+        $coupon = $query->fetch();
+
+        if ($coupon) {
+            $now = date("Y-m-d H:i:s");
+            if ($coupon->start_at && $now < $coupon->start_at) {
+                $_SESSION["coupon_message"] = "Mã này chưa bắt đầu hiệu lực.";
+            } elseif ($coupon->end_at && $now > $coupon->end_at) {
+                $_SESSION["coupon_message"] = "Mã này đã hết hạn.";
+            } elseif ($coupon->total_uses > 0 && $coupon->used_count >= $coupon->total_uses) {
+                $_SESSION["coupon_message"] = "Mã này đã được dùng hết lượt.";
+            } else {
+                // Áp dụng mã, KHÔNG tạo thông báo thành công
+                $_SESSION["coupon"] = [
+                    "id" => $coupon->id,
+                    "code" => $coupon->code,
+                    "percent" => $coupon->discount_percent
+                ];
+            }
+        } else {
+            $_SESSION["coupon_message"] = "Mã không tồn tại hoặc đã bị vô hiệu hóa.";
+        }
+
+        header("Location: index.php?controller=order");
+    }
+
+
     public function success()
     {
         // Lấy id đơn hàng từ URL
@@ -53,5 +93,10 @@ class OrderController extends Controller
         $this->loadView("SuccessView.php", [
             "order_id" => $order_id
         ]);
+    }
+    public function removeCoupon()
+    {
+        unset($_SESSION["coupon"]);
+        header("Location: index.php?controller=order");
     }
 }

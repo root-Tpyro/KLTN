@@ -336,25 +336,142 @@
         <div class="header-right-vertical">
           <!-- Tài khoản -->
           <!-- Tài khoản -->
+          <style>
+            .account-link {
+              display: flex;
+              position: relative;
+
+              gap: 10px;
+              align-items: center;
+            }
+
+            /* menu xổ xuống */
+            .account-dropdown {
+              display: none;
+              position: absolute;
+              top: 100%;
+              left: 0;
+              background-color: #111;
+              border: 1px solid #333;
+              border-radius: 4px;
+              min-width: 160px;
+              z-index: 999;
+            }
+
+            .account-link:hover .account-dropdown {
+              display: block;
+            }
+
+            .account-dropdown a {
+              display: block;
+              padding: 8px 12px;
+              color: #FFD700;
+              text-decoration: none;
+              font-size: 14px;
+            }
+
+            .account-dropdown a:hover {
+              background-color: #222;
+              color: #fff;
+            }
+          </style>
+
           <div class="item">
-            <a href="index.php?controller=account&action=login" class="yellow-text account-link">
-              <i class="fa fa-user"></i>
-              <span class="account-text">
-                Đăng nhập / Đăng ký<br>
-                <strong>Tài khoản của tôi</strong>
-              </span>
-            </a>
+            <?php if (isset($_SESSION['customer_name'])): ?>
+              <div class="yellow-text account-link" style="color:#FFD700;">
+                <i class="fa fa-user"></i>
+                <span class="account-text">
+                  Tài khoản của<br>
+                  <strong><?php echo htmlspecialchars($_SESSION['customer_name']); ?></strong>
+                  <i class="fa fa-caret-down" style="margin-left: 5px;"></i>
+                </span>
+
+                <!-- ✅ Thêm menu xổ xuống -->
+                <div class="account-dropdown">
+                  <a href="index.php?controller=account&action=profile">
+                    <i class="fa fa-user-circle"></i> Tài khoản của tôi
+                  </a>
+                  <a href="index.php?controller=account&action=logout">
+                    <i class="fa fa-sign-out"></i> Đăng xuất
+                  </a>
+                </div>
+              </div>
+            <?php else: ?>
+              <a href="index.php?controller=account&action=login" class="yellow-text account-link" style="display:flex; align-items:center; gap:5px;">
+                <i class="fa fa-user"></i>
+                <span class="account-text">
+                  Đăng nhập / Đăng ký<br>
+                  <strong>Tài khoản của tôi</strong>
+                </span>
+              </a>
+            <?php endif; ?>
           </div>
 
+
+          <style>
+            .item {
+              position: relative;
+            }
+
+            .item a {
+              display: flex;
+              align-items: center;
+              gap: 5px;
+              color: #FFD700;
+              text-decoration: none;
+              position: relative;
+            }
+
+            .item a i {
+              font-size: 20px;
+              position: relative;
+            }
+
+            /* Huy hiệu đỏ hiển thị số lượng sản phẩm */
+            .cart-count {
+              position: absolute;
+              top: -11px;
+              left: 10px;
+              background-color: red;
+              color: white;
+              font-weight: bold;
+              border-radius: 50%;
+              width: 10px;
+              height: 15px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              text-align: center;
+            }
+
+            /* 👇 Chỉ thu nhỏ phần chữ số bên trong */
+            .cart-count .cart-number {
+              transform: scale(0.7);
+              /* 👈 chỉ nhỏ chữ, không ảnh hưởng khung */
+              display: inline-block;
+            }
+
+
+            .item a:hover {
+              color: #fff;
+              font-size: 5px;
+            }
+          </style>
 
           <!-- Giỏ hàng -->
           <div class="item">
             <a href="index.php?controller=cart" class="yellow-text">
               <i class="fa fa-shopping-cart"></i>
               <span>Giỏ<br>hàng</span>
-              <span class="cart-count"><?php echo $numberProduct; ?></span>
+
+              <!-- Huy hiệu số lượng -->
+              <span class="cart-count">
+                <span class="cart-number"><?php echo $numberProduct ?? 0; ?></span>
+              </span>
+
             </a>
           </div>
+
 
           <!-- Kiểm tra đơn -->
           <div class="item">
