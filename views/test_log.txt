@@ -1,0 +1,293 @@
+==== 2025-10-14 04:36:17 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:18 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:18 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:19 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:19 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:24 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:26 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:26 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:27 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:27 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:28 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:28 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:28 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:28 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:29 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:29 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:38 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:38 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:39 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:39 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:39 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:39 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:40 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:40 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:48 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:48 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:49 ====
+METHOD: GET
+GET: Array
+(
+    [toast] => 1
+)
+
+POST: Array
+(
+)
+
+==== 2025-10-14 04:36:49 ====
+METHOD: GET
+GET: Array
+(
+)
+
+POST: Array
+(
+)
+

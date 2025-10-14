@@ -1,38 +1,77 @@
 <?php
-include "models/OrdersModel.php";
+include "models/OrdersModel.php"; // ✅ Quan trọng: nạp model
 
 class OrdersController extends Controller
 {
     use OrdersModel;
 
-    // Trang danh sách đơn hàng
+    // ✅ Trang danh sách đơn hàng
     public function index()
     {
-        $recordPerPage = 25; // số bản ghi/trang
-        $numPage = ceil($this->modelTotal() / $recordPerPage);
-        $listRecord = $this->modelRead($recordPerPage);
-        $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
+        // --- Số lượng hiển thị mỗi trang ---
+        $recordPerPage = 15;
 
+        // --- Lấy tham số tìm kiếm & trạng thái ---
+        $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
+        $status = isset($_GET["status"]) ? $_GET["status"] : "all";
+
+        // --- Lấy danh sách đơn hàng theo trang ---
+        $listRecord = $this->modelRead($recordPerPage, $status);
+
+        // --- Tính tổng số trang ---
+        $numPage = ceil($this->modelTotal($status) / $recordPerPage);
+
+        // --- Danh sách trạng thái ---
+        $statuses = ["all", "pending", "processing", "shipping", "completed", "canceled", "returned"];
+
+        // --- Đếm số lượng đơn theo trạng thái ---
+        $statusCounts = [];
+        foreach ($statuses as $st) {
+            $statusCounts[$st] = $this->modelCountOrdersByStatus($st);
+        }
+
+        // --- Gửi dữ liệu sang view ---
         $this->loadView("OrdersView.php", [
             "listRecord" => $listRecord,
             "numPage" => $numPage,
-            "key" => $key
+            "key" => $key,
+            "status" => $status,
+            "statusCounts" => $statusCounts
         ]);
     }
 
-    // Xác nhận đã giao hàng
-    public function delivery()
+    // ✅ Cập nhật trạng thái đơn hàng (qua AJAX hoặc form)
+    public function updateStatus()
     {
-        $id = isset($_GET["id"]) ? $_GET["id"] : 0;
-        $this->modelDelivery($id);
-        echo "<script>location.href='index.php?controller=orders';</script>";
+        $id = isset($_POST["id"]) ? (int)$_POST["id"] : 0;
+        $status = isset($_POST["status"]) ? $_POST["status"] : "";
+
+        if ($id > 0 && $status != "") {
+            $this->modelUpdateStatus($id, $status);
+        }
+
+        // Reload lại trang đơn hàng
+        header("Location: index.php?controller=orders");
     }
 
-    // Chi tiết đơn hàng
+    // ✅ Đánh dấu đã giao hàng
+    public function delivery()
+    {
+        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+        if ($id > 0) {
+            $this->modelDelivery($id);
+        }
+        header("Location: index.php?controller=orders");
+    }
+
+    // ✅ Trang chi tiết đơn hàng
     public function detail()
     {
-        $id = isset($_GET["id"]) ? $_GET["id"] : 0;
+        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
         $data = $this->modelListOrderDetails($id);
-        $this->loadView("OrderDetailView.php", ["data" => $data, "id" => $id]);
+        $this->loadView("OrderDetailView.php", [
+            "data" => $data,
+            "id" => $id
+        ]);
     }
 }

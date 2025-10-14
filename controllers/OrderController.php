@@ -44,14 +44,15 @@ class OrderController extends Controller
         // Nếu fail thì về lại trang giỏ hàng
         header("Location: index.php?controller=cart");
     }
-
     public function applyCoupon()
     {
+        header('Content-Type: application/json; charset=utf-8');
+
         $code = isset($_POST["coupon_code"]) ? trim($_POST["coupon_code"]) : "";
 
         if ($code == "") {
-            $_SESSION["coupon_message"] = "Vui lòng nhập mã giảm giá!";
-            header("Location: index.php?controller=order");
+            echo json_encode(["success" => false, "message" => "Vui lòng nhập mã giảm giá!"]);
+            session_write_close();
             exit;
         }
 
@@ -63,25 +64,46 @@ class OrderController extends Controller
         if ($coupon) {
             $now = date("Y-m-d H:i:s");
             if ($coupon->start_at && $now < $coupon->start_at) {
-                $_SESSION["coupon_message"] = "Mã này chưa bắt đầu hiệu lực.";
+                echo json_encode(["success" => false, "message" => "Mã này chưa bắt đầu hiệu lực."]);
+                session_write_close();
+                exit;
             } elseif ($coupon->end_at && $now > $coupon->end_at) {
-                $_SESSION["coupon_message"] = "Mã này đã hết hạn.";
+                echo json_encode(["success" => false, "message" => "Mã này đã hết hạn."]);
+                session_write_close();
+                exit;
             } elseif ($coupon->total_uses > 0 && $coupon->used_count >= $coupon->total_uses) {
-                $_SESSION["coupon_message"] = "Mã này đã được dùng hết lượt.";
+                echo json_encode(["success" => false, "message" => "Mã này đã được dùng hết lượt."]);
+                session_write_close();
+                exit;
             } else {
-                // Áp dụng mã, KHÔNG tạo thông báo thành công
                 $_SESSION["coupon"] = [
                     "id" => $coupon->id,
                     "code" => $coupon->code,
                     "percent" => $coupon->discount_percent
                 ];
+                $_SESSION["coupon_once"] = true;
+
+                // ✅ Mở khóa session ngay sau khi ghi xong
+                session_write_close();
+
+                echo json_encode([
+                    "success" => true,
+                    "message" => "Áp dụng mã giảm giá thành công!",
+                    "code" => $coupon->code,
+                    "discount_percent" => $coupon->discount_percent,
+                    "discount_amount" => 0 // JS sẽ tự tính lại nếu cần
+                ]);
+
+                exit;
             }
         } else {
-            $_SESSION["coupon_message"] = "Mã không tồn tại hoặc đã bị vô hiệu hóa.";
+            echo json_encode(["success" => false, "message" => "Mã không tồn tại hoặc đã bị vô hiệu hóa."]);
+            session_write_close();
+            exit;
         }
-
-        header("Location: index.php?controller=order");
     }
+
+
 
 
     public function success()
@@ -97,6 +119,8 @@ class OrderController extends Controller
     public function removeCoupon()
     {
         unset($_SESSION["coupon"]);
+        unset($_SESSION["coupon_message"]); // xóa luôn thông báo nếu có
         header("Location: index.php?controller=order");
+        exit;
     }
 }

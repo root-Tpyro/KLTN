@@ -42,41 +42,54 @@ trait OrderModel
             $total_price += $item["number"] * $item["price"];
         }
 
-        // 2. Kiểm tra nếu có mã giảm giá trong session
+        // Mặc định nếu không có mã giảm
+        $coupon_id = null;
+        $discount_percent = 0;
+
+        // 2. Kiểm tra mã giảm giá
         if (isset($_SESSION["coupon"])) {
             $coupon = $_SESSION["coupon"];
+            $coupon_id = $coupon["id"];
+            $discount_percent = $coupon["percent"];
 
-            // Tính số tiền giảm
-            $discount = ($total_price * $coupon["percent"]) / 100;
+            // Tính giảm giá
+            $discount = ($total_price * $discount_percent) / 100;
             $total_price -= $discount;
 
-            // Cập nhật lượt sử dụng trong bảng coupons
+            // Cập nhật lượt dùng
             $query = $conn->prepare("UPDATE coupons SET used_count = used_count + 1 WHERE id = :id");
-            $query->execute([":id" => $coupon["id"]]);
+            $query->execute([":id" => $coupon_id]);
 
-            // Xóa coupon khỏi session sau khi dùng xong
             unset($_SESSION["coupon"]);
         }
 
-        // 3. Lưu đơn hàng
-        $query = $conn->prepare("INSERT INTO orders (customer_id, total_price, create_at, status, payment_method, payment_status) 
-                                 VALUES (:customer_id, :total_price, NOW(), 'pending', :payment_method, 'unpaid')");
+        // 3. Lưu đơn hàng (có coupon_id + discount)
+        $query = $conn->prepare("
+    INSERT INTO orders (
+        customer_id, total_price, create_at, status, payment_method, payment_status, coupon_id
+    ) VALUES (
+        :customer_id, :total_price, NOW(), 'pending', :payment_method, 'unpaid', :coupon_id
+    )
+");
+
         $query->execute([
             ":customer_id" => $customer_id,
             ":total_price" => $total_price,
-            ":payment_method" => $payment_method
+            ":payment_method" => $payment_method,
+            ":coupon_id" => $coupon_id // lấy từ session ở trên
         ]);
 
-        // 4. Lấy id đơn hàng vừa tạo
+        // 4. Lấy id đơn hàng
         $order_id = $conn->lastInsertId();
 
-        // 5. Lưu chi tiết sản phẩm của đơn hàng
+        // 5. Lưu chi tiết sản phẩm
         foreach ($cart as $product) {
             $this->createOrderDetail($order_id, $product["id"], $product["number"], $product["price"]);
         }
 
         return $order_id;
     }
+
 
     // Tạo chi tiết đơn hàng
     public function createOrderDetail($order_id, $product_id, $quantity, $price)

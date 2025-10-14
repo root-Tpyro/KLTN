@@ -133,13 +133,53 @@ $this->layoutPath = "LayoutTTrong.php";
         margin-bottom: 10px;
     }
 
+    /* Tăng kích thước và làm nổi bật phần Tổng cộng */
     .order-summary .total {
-        border-top: 1px solid #ddd;
-        margin-top: 15px;
-        padding-top: 10px;
-        font-weight: bold;
-        color: #111 !important;/
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 2px solid #ddd;
+        margin-top: 18px;
+        padding-top: 14px;
+        font-weight: 700;
+        font-size: 20px;
+        /* chữ “Tổng cộng:” lớn hơn */
+        color: #222;
     }
+
+    .order-summary .total span:first-child {
+        font-size: 21px;
+        color: #222;
+        font-weight: 700;
+    }
+
+    .order-summary .total span:last-child {
+        font-size: 24px;
+        /* tiền to hơn rõ rệt */
+        color: #e53935;
+        /* đỏ đậm để nổi bật */
+        font-weight: 600;
+        text-shadow: 0 0 1px rgba(229, 57, 53, 0.4);
+        transition: all 0.25s ease;
+    }
+
+    /* Khi tổng tiền thay đổi (vd: áp dụng mã giảm giá) */
+    .order-summary .total span:last-child.updated {
+        animation: totalHighlight 0.6s ease;
+    }
+
+    @keyframes totalHighlight {
+        0% {
+            transform: scale(1.05);
+            color: #ff1744;
+        }
+
+        100% {
+            transform: scale(1);
+            color: #e53935;
+        }
+    }
+
 
     .discount-code {
         margin-top: 15px;
@@ -222,147 +262,6 @@ $this->layoutPath = "LayoutTTrong.php";
         /* thêm khoảng cách bên trong */
     }
 </style>
-<style>
-    .discount-code-box {
-        background: #fff;
-        border-radius: 8px;
-        border: 1px solid #eee;
-        padding: 14px 16px;
-        margin-top: 18px;
-    }
-
-    .discount-title {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-weight: 500;
-        font-size: 16px;
-        margin-bottom: 8px;
-    }
-
-    .discount-icon {
-        color: #ffc107;
-        margin-right: 7px;
-        font-size: 18px;
-    }
-
-    .discount-link {
-        color: #2196f3;
-        font-size: 15px;
-        text-decoration: none;
-        cursor: pointer;
-        margin-left: auto;
-    }
-
-    .discount-link:hover {
-        text-decoration: underline;
-    }
-
-    .discount-input-row {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 6px;
-    }
-
-    .discount-input-row input[type="text"] {
-        flex: 1;
-        padding: 8px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        font-size: 16px;
-    }
-
-    .discount-input-row button {
-        background: #e15346ff;
-        color: #fff;
-        border: none;
-        border-radius: 6px;
-        padding: 6px 12px;
-        font-weight: 600;
-        cursor: pointer;
-        font-size: 15px;
-    }
-
-    .discount-note {
-        font-size: 13px;
-        color: #888;
-        margin-top: 2px;
-    }
-</style>
-<style>
-    .checkout-box.payment-box {
-        padding: 0 20px 20px;
-        /* bỏ padding-top vì h3 đã có nền */
-    }
-
-    .payment-box h3 {
-        color: #0f9d58;
-        /* xanh giống thông tin vận chuyển */
-        font-size: 21px;
-        font-weight: 600;
-    }
-
-    .payment-methods {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .payment-methods label {
-        display: flex;
-        align-items: center;
-        font-size: 16px;
-        gap: 8px;
-        cursor: pointer;
-    }
-
-    .payment-methods label {
-        display: flex;
-        align-items: center;
-        font-size: 16px;
-        gap: 8px;
-        cursor: pointer;
-    }
-
-    /* --- MoMo logo --- */
-    .momo-logo {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        font-family: Arial, sans-serif;
-        color: #fff;
-        background: linear-gradient(135deg, #A50064, #D82D8B);
-    }
-
-    /* --- QR logo --- */
-    .qr-logo {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 700;
-        font-family: Arial, sans-serif;
-        color: #fff;
-        background: #000;
-        /* nền đen trắng QR */
-    }
-
-
-    .payment-methods i {
-        font-size: 20px;
-        color: #0f9d58;
-        width: 22px;
-        text-align: center;
-    }
-</style>
 <div class="checkout-wrapper">
     <h2 class="checkout-title">
         Vui lòng kiểm tra thông tin và hoàn tất đơn hàng của bạn
@@ -399,7 +298,80 @@ $this->layoutPath = "LayoutTTrong.php";
 
                 </div>
 
+                <style>
+                    .checkout-box.payment-box {
+                        padding: 0 20px 20px;
+                        /* bỏ padding-top vì h3 đã có nền */
+                    }
 
+                    .payment-box h3 {
+                        color: #0f9d58;
+                        /* xanh giống thông tin vận chuyển */
+                        font-size: 21px;
+                        font-weight: 600;
+                    }
+
+                    .payment-methods {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 10px;
+                    }
+
+                    .payment-methods label {
+                        display: flex;
+                        align-items: center;
+                        font-size: 16px;
+                        gap: 8px;
+                        cursor: pointer;
+                    }
+
+                    .payment-methods label {
+                        display: flex;
+                        align-items: center;
+                        font-size: 16px;
+                        gap: 8px;
+                        cursor: pointer;
+                    }
+
+                    /* --- MoMo logo --- */
+                    .momo-logo {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 8px;
+                        font-size: 12px;
+                        font-weight: 700;
+                        font-family: Arial, sans-serif;
+                        color: #fff;
+                        background: linear-gradient(135deg, #A50064, #D82D8B);
+                    }
+
+                    /* --- QR logo --- */
+                    .qr-logo {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 6px;
+                        font-size: 12px;
+                        font-weight: 700;
+                        font-family: Arial, sans-serif;
+                        color: #fff;
+                        background: #000;
+                        /* nền đen trắng QR */
+                    }
+
+
+                    .payment-methods i {
+                        font-size: 20px;
+                        color: #0f9d58;
+                        width: 22px;
+                        text-align: center;
+                    }
+                </style>
                 <div class="checkout-box payment-box">
                     <h3>Phương thức thanh toán</h3>
                     <div class="payment-methods">
@@ -446,12 +418,7 @@ $this->layoutPath = "LayoutTTrong.php";
                     }
                 </style>
                 <!-- Nút hành động dưới cùng -->
-                <div class="checkout-actions">
-                    <a href="index.php?controller=cart" class="btn-back">
-                        <i class="fa fa-shopping-cart"></i> Về giỏ hàng
-                    </a>
 
-                </div>
             </div>
 
             <!-- Cột phải: Đơn hàng -->
@@ -478,152 +445,383 @@ $this->layoutPath = "LayoutTTrong.php";
                 }
             </style>
             <div>
+
+                <div class="checkout-box order-summary">
+                    <h3>Đơn hàng của bạn</h3>
+                    <?php if (isset($cart) && count($cart) > 0): ?>
+                        <?php foreach ($cart as $product): ?>
+                            <div class="product">
+                                <img src="assets/upload/products/<?php echo $product['photo']; ?>"
+                                    style="width:50px; height:50px; object-fit:cover; border-radius:6px; margin-right:10px;">
+                                <div style="flex:1;">
+                                    <div class="product-name"><?php echo $product['name']; ?></div>
+                                </div>
+                                <div style="display:flex; flex-direction:column; align-items:flex-end;">
+                                    <div class="product-price">
+                                        <?php echo number_format($product['price'], 0, ",", "."); ?>đ
+                                    </div>
+                                    <div style="color:#666; font-size:14px;">x<?php echo $product['number']; ?></div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+
+                    <!-- Khung cho tạm tính, thuế, phí vận chuyển -->
+                    <div style="background:#f6f6f6; border-radius:8px; border:1px solid #eee; padding:16px 18px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                            <span>Tạm tính:</span>
+                            <span><?php echo number_format($total, 0, ",", "."); ?>đ</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                            <span>Thuế (VAT):</span>
+                            <span>0đ</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span>Phí vận chuyển:</span>
+                            <span>0đ</span>
+                        </div>
+                        <!-- Chỗ hiển thị mã giảm giá đã áp dụng -->
+                        <div id="discountAppliedArea" style="display:none;"></div>
+
+                        <hr style="border:0; border-top:1.5px solid #e0e0e0; margin:14px 0 8px 0;">
+                        <div class="total"
+                            style="display:flex; justify-content:space-between; font-weight:700; font-size:18px; color:#d35400;">
+                            <span>Tổng cộng:</span>
+                            <span style="color:#e50000;"><?php echo number_format($total, 0, ",", "."); ?>đ</span>
+                        </div>
+
+                    </div>
+                    <style>
+                        .discount-code-box {
+                            background: #fff;
+                            border-radius: 8px;
+                            border: 1px solid #eee;
+                            padding: 14px 16px;
+                            margin-top: 18px;
+                        }
+
+                        .discount-title {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-weight: 500;
+                            font-size: 16px;
+                            margin-bottom: 8px;
+                        }
+
+                        .discount-icon {
+                            color: #ffc107;
+                            margin-right: 7px;
+                            font-size: 18px;
+                        }
+
+                        .discount-link {
+                            color: #2196f3;
+                            font-size: 15px;
+                            text-decoration: none;
+                            cursor: pointer;
+                            margin-left: auto;
+                        }
+
+                        .discount-link:hover {
+                            text-decoration: underline;
+                        }
+
+                        .discount-input-row {
+                            display: flex;
+                            gap: 10px;
+                            margin-bottom: 6px;
+                        }
+
+                        .discount-input-row input[type="text"] {
+                            flex: 1;
+                            padding: 8px;
+                            border: 1px solid #ccc;
+                            border-radius: 6px;
+                            font-size: 16px;
+                        }
+
+                        .discount-input-row button {
+                            background: #db6464ff;
+                            /* đỏ gạch nhạt đậm hơn */
+                            color: #fff;
+                            border: none;
+                            border-radius: 6px;
+                            padding: 8px 14px;
+                            font-weight: 600;
+                            font-size: 15px;
+                            transition: all 0.25s ease;
+                            box-shadow: 0 2px 4px rgba(239, 154, 154, 0.3);
+                            opacity: 0.9;
+                            cursor: not-allowed;
+                            /* chưa nhập thì ko click được */
+                        }
+
+                        /* Khi người dùng nhập mã → đậm dần */
+                        .discount-input-row button.active {
+                            background: #c62828;
+                            /* đỏ gạch chuẩn */
+                            box-shadow: 0 3px 8px rgba(198, 40, 40, 0.4);
+                            cursor: pointer;
+                            opacity: 1;
+                            transform: translateY(-1px);
+                        }
+
+                        /* Hover khi đã nhập mã */
+                        .discount-input-row button.active:hover {
+                            background: #b71c1c;
+                            box-shadow: 0 4px 10px rgba(183, 28, 28, 0.5);
+                        }
+
+
+                        .discount-note {
+                            font-size: 13px;
+                            color: #888;
+                            margin-top: 2px;
+                        }
+                    </style>
+                    <div class="discount-code-box" id="discountSection">
+                        <div class="discount-title">
+                            <span class="discount-icon"><i class="fa-solid fa-tag"></i></span>
+                            Bạn có mã giảm giá?
+                            <a href="#" class="discount-link">Xem mã có sẵn</a>
+                        </div>
+
+                        <div id="discountInputArea">
+                            <div class="discount-input-row">
+                                <input type="text" id="coupon_code" placeholder="Nhập mã giảm giá...">
+                                <button type="button" id="applyCouponBtn">Áp dụng</button>
+                            </div>
+                            <div id="coupon_message" class="discount-note">
+                                Nhập mã giảm giá để được ưu đãi tốt nhất
+                            </div>
+                        </div>
+
+                        <!-- Chỗ hiển thị mã giảm giá đã áp dụng -->
+
+                    </div>
+
+                    <!-- Nút hành động dưới đơn hàng -->
+                    <style>
+                        .checkout-actions {
+                            display: flex;
+                            justify-content: space-between;
+                            /* giỏ hàng trái, thanh toán phải */
+                            align-items: center;
+                            margin-top: 25px;
+                            padding-top: 15px;
+                            border-top: 1.5px solid #eee;
+                        }
+
+                        .checkout-actions a,
+                        .checkout-actions button {
+                            padding: 12px 22px;
+                            border: none;
+                            border-radius: 8px;
+                            font-size: 16px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            transition: all 0.25s ease;
+                        }
+
+                        /* Nút về giỏ hàng */
+                        .checkout-actions .btn-back {
+                            background: #f1f1f1;
+                            color: #333;
+                            border: 1px solid #ddd;
+                        }
+
+                        .checkout-actions .btn-back:hover {
+                            background: #e6e6e6;
+                            transform: translateY(-1px);
+                        }
+
+                        /* Nút thanh toán đỏ */
+                        .checkout-actions .btn-submit {
+                            background: #e53935;
+                            color: #fff;
+                            box-shadow: 0 2px 6px rgba(229, 57, 53, 0.3);
+                        }
+
+                        .checkout-actions .btn-submit:hover {
+                            background: #d32f2f;
+                            transform: translateY(-1px);
+                            box-shadow: 0 4px 10px rgba(229, 57, 53, 0.4);
+                        }
+                    </style>
+
+                    <div class="checkout-actions">
+                        <a href="index.php?controller=cart" class="btn-back">
+                            <i class="fa fa-shopping-cart"></i> Về giỏ hàng
+                        </a>
+                        <button type="submit" class="btn-submit">
+                            Thanh toán
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
     </form>
-    <div class="checkout-box order-summary">
-        <h3>Đơn hàng của bạn</h3>
-        <?php if (isset($cart) && count($cart) > 0): ?>
-            <?php foreach ($cart as $product): ?>
-                <div class="product">
-                    <img src="assets/upload/products/<?php echo $product['photo']; ?>"
-                        style="width:50px; height:50px; object-fit:cover; border-radius:6px; margin-right:10px;">
-                    <div style="flex:1;">
-                        <div class="product-name"><?php echo $product['name']; ?></div>
-                    </div>
-                    <div style="display:flex; flex-direction:column; align-items:flex-end;">
-                        <div class="product-price">
-                            <?php echo number_format($product['price'], 0, ",", "."); ?>đ
-                        </div>
-                        <div style="color:#666; font-size:14px;">x<?php echo $product['number']; ?></div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        <?php endif; ?>
-
-        <!-- Khung cho tạm tính, thuế, phí vận chuyển -->
-        <div style="background:#f6f6f6; border-radius:8px; border:1px solid #eee; padding:16px 18px; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                <span>Tạm tính:</span>
-                <span><?php echo number_format($total, 0, ",", "."); ?>đ</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                <span>Thuế (VAT):</span>
-                <span>0đ</span>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-                <span>Phí vận chuyển:</span>
-                <span>0đ</span>
-            </div>
-            <hr style="border:0; border-top:1.5px solid #e0e0e0; margin:14px 0 8px 0;">
-
-            <?php if (isset($_SESSION['coupon'])):
-                $coupon = $_SESSION['coupon'];
-                $discount = round($total * ($coupon['percent'] / 100));
-                $newTotal = $total - $discount;
-            ?>
-                <!-- Ô hiển thị mã giảm giá -->
-                <!-- Khung hiển thị mã giảm giá -->
-                <div style="
-    background:#ffecec;           
-    border:1.5px solid #f5b5b5;   
-    border-radius:8px;
-    padding:10px 12px;
-    margin-bottom:8px;
-">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <i class='fa-solid fa-tag' style='color:#d63031;'></i>
-                            <strong><?= htmlspecialchars($coupon['code']) ?></strong>
-                            <span style="background:#f5b5b5;color:#b00000;padding:2px 6px;border-radius:4px;font-size:13px;">
-                                -<?= $coupon['percent'] ?>%
-                            </span>
-                        </div>
-                        <a href="index.php?controller=order&action=removeCoupon"
-                            style="color:#c0392b;font-size:18px;font-weight:bold;text-decoration:none;">&times;</a>
-                    </div>
-                </div>
-
-                <!-- Giảm giá nằm ngoài khung đỏ -->
-                <div style="
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:10px;
-    color:#e50000;
-    font-size:15px;
-">
-                    <span>Giảm giá (<?= $coupon['code'] ?>):</span>
-                    <span>-<?= number_format($discount, 0, ",", ".") ?>đ</span>
-                </div>
-
-
-
-
-
-                <!-- Tổng cộng sau giảm -->
-                <div class="total" style="display:flex;justify-content:space-between;font-weight:700;font-size:18px;">
-                    <span>Tổng cộng:</span>
-                    <span style="color:#e50000;"><?= number_format($newTotal, 0, ",", "."); ?>đ</span>
-                </div>
-            <?php else: ?>
-                <!-- Tổng cộng bình thường -->
-                <div class="total"
-                    style="display:flex; justify-content:space-between; font-weight:700; font-size:18px; color:#d35400;">
-                    <span>Tổng cộng:</span>
-                    <span style="color:#e50000;"><?php echo number_format($total, 0, ",", "."); ?>đ</span>
-                </div>
-            <?php endif; ?>
-
-
-        </div>
-
-        <!-- MÃ GIẢM GIÁ -->
-        <div class="discount-code-box">
-            <?php if (isset($_SESSION["coupon"])):
-                $coupon = $_SESSION["coupon"];
-            ?>
-                <!-- Khi mã đã áp dụng -->
-
-            <?php else: ?>
-                <!-- Khi chưa nhập mã -->
-                <div class="discount-title">
-                    <span class="discount-icon"><i class="fa-solid fa-tag"></i></span>
-                    Bạn có mã giảm giá?
-                </div>
-
-                <form method="post" action="index.php?controller=order&action=applyCoupon" style="margin-top:10px;">
-                    <div class="discount-input-row">
-                        <input type="text" name="coupon_code" placeholder="Nhập mã giảm giá..." required>
-                        <button type="submit">Áp dụng</button>
-                    </div>
-                </form>
-
-                <div class="discount-note">
-                    Nhập mã giảm giá để được ưu đãi tốt nhất
-                </div>
-                <?php if (isset($_SESSION['coupon_message'])): ?>
-                    <div style="margin-top:8px;color:red;font-weight:500;">
-                        <?= $_SESSION['coupon_message'];
-                        unset($_SESSION['coupon_message']); ?>
-                    </div>
-                <?php endif; ?>
-            <?php endif; ?>
-        </div>
-
-        <script>
-            function showAvailableCoupons(e) {
-                e.preventDefault();
-                alert("Mã hiện có:\n123 - Giảm 12%");
-            }
-        </script>
-
-
-    </div>
-    <div class="checkout-actions">
-        <button type="submit" class="btn-submit"> Thanh toán </button>
-    </div>
 </div>
-</form>
-</div>
+<div id="toast-root"></div>
+<script type="module" src="/KLTN/vite-project/dist/assets/index-B2cgOkHw.js"></script>
+
+<script>
+    document.getElementById("applyCouponBtn").addEventListener("click", function() {
+        const code = document.getElementById("coupon_code").value.trim();
+        const msg = document.getElementById("coupon_message");
+
+        if (code === "") {
+            msg.textContent = "⚠️ Vui lòng nhập mã giảm giá!";
+            msg.style.color = "red";
+            return;
+        }
+
+        fetch("index.php?controller=order&action=applyCoupon", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: "coupon_code=" + encodeURIComponent(code),
+            })
+            .then((res) => res.json())
+            .then((data) => {
+                if (data.success) {
+                    window.toastMessage = `Áp dụng mã ${data.code} thành công `;
+                    window.toastType = "success";
+                    window.dispatchEvent(new Event("toast-update"));
+                    // Ẩn khu nhập mã + tiêu đề
+                    document.getElementById("discountInputArea").style.display = "none";
+                    const title = document.querySelector(".discount-title");
+                    if (title) title.style.display = "none";
+
+                    // Tính giảm giá
+                    const totalSpan = document.querySelector(".total span:last-child");
+                    let discountAmount = 0;
+                    if (totalSpan) {
+                        const oldTotal = parseFloat(totalSpan.textContent.replace(/[^\d]/g, ""));
+                        discountAmount = Math.round(oldTotal * (data.discount_percent / 100));
+                        const newTotal = oldTotal - discountAmount;
+                        totalSpan.textContent = newTotal.toLocaleString("vi-VN") + "đ";
+                    }
+
+                    // Hiển thị thông tin mã giảm giá
+                    const appliedHTML = `
+                    <style>
+                        .discount-applied-box {
+                           
+
+                            background: #fff5f5;
+                            border: 1.5px solid #f8caca;
+                            border-radius: 10px;
+                            padding: 12px 14px;
+                            margin-top: 15px; /* 👈 cách phí vận chuyển */
+                            margin-bottom: 12px;
+                            box-shadow: 0 2px 5px rgba(255, 0, 0, 0.05);
+                            font-family: 'Inter', sans-serif;
+                            transition: all 0.3s ease;
+                            padding-left: 7px;
+                        }
+                        .discount-applied-box:hover {
+                            transform: translateY(-1px);
+                            box-shadow: 0 3px 8px rgba(255, 0, 0, 0.12);
+                        }
+                        .discount-applied-header {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                        }
+                        .discount-left {
+                            display: flex;
+                            align-items: center;
+                            gap: 6px;
+                        }
+                        .discount-applied-header i {
+                            color: #e74c3c;
+                            font-size: 18px;
+                        }
+                        .discount-applied-header .code {
+                            font-weight: 600;
+                            color: #b71c1c;
+                            background: #ffe4e4;
+                            padding: 3px 8px;
+                            border-radius: 6px;
+                            font-size: 14px;
+                        }
+                        .discount-applied-header .percent {
+                            background: #e53935;
+                            color: #fff;
+                            font-size: 13px;
+                            padding: 2px 6px;
+                            border-radius: 6px;
+                        }
+                        .discount-applied-header .remove {
+                            color: #d63031;
+                            font-size: 18px;
+                            font-weight: bold;
+                            text-decoration: none;
+                            transition: color 0.2s;
+                        }
+                        .discount-applied-header .remove:hover {
+                            color: #b71c1c;
+                        }
+                        .discount-applied-footer {
+                            margin-top: 8px;
+                            font-size: 14px;
+                            color: #555;
+                        }
+                        .discount-applied-footer .amount {
+                            color: #d32f2f;
+                            font-weight: 600;
+                            margin-left: 4px;
+                        }
+                    </style>
+
+                    <div class="discount-applied-box">
+                        <div class="discount-applied-header">
+                            <div class="discount-left">
+                                <i class="fa-solid fa-tag"></i>
+                                <span class="code">${data.code}</span>
+                                <span class="percent">-${data.discount_percent}%</span>
+                            </div>
+                            <a href="index.php?controller=order&action=removeCoupon" class="remove">&times;</a>
+                        </div>
+                        <div class="discount-applied-footer">
+                 Bạn vừa tiết kiệm được <span class="amount">-${discountAmount.toLocaleString("vi-VN")}đ</span> với mã này 💝
+                        </div>
+                    </div>
+
+                    <div style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 10px;
+                        color: #e50000;
+                        font-size: 16px;
+                        font-weight: 500;
+                    ">
+                        <span>Giảm giá (${data.code}):</span>
+                        <span style="font-weight: 600;">-${discountAmount.toLocaleString("vi-VN")}đ</span>
+                    </div>
+                `;
+
+                    const appliedArea = document.getElementById("discountAppliedArea");
+                    appliedArea.innerHTML = appliedHTML;
+                    appliedArea.style.display = "block";
+                } else {
+                    msg.textContent = data.message || "❌ Mã không hợp lệ!";
+                    msg.style.color = "red";
+                }
+            })
+            .catch(() => {
+                msg.textContent = "Lỗi hệ thống. Vui lòng thử lại!";
+                msg.style.color = "red";
+            });
+    });
+</script>
+
+
 <script>
     document.querySelector("form").addEventListener("submit", function(e) {
         const selected = document.querySelector('input[name="payment_method"]:checked').value;
@@ -631,7 +829,22 @@ $this->layoutPath = "LayoutTTrong.php";
         // Nếu chọn QR thì chuyển sang trang tạo link PayOS
         if (selected === "QR") {
             e.preventDefault(); // Ngăn form gửi mặc định
-            window.location.href = "qr/checkout.php"; // chuyển hướng sang trang checkout QR
+            window.location.href = "http://localhost/KLTN/qr/checkout.php";
+
+        }
+    });
+</script>
+<script>
+    // Hiệu ứng đổi màu nút Áp dụng khi người dùng nhập mã
+    const couponInput = document.getElementById("coupon_code");
+    const applyBtn = document.getElementById("applyCouponBtn");
+
+    couponInput.addEventListener("input", () => {
+        const value = couponInput.value.trim();
+        if (value.length > 0) {
+            applyBtn.classList.add("active");
+        } else {
+            applyBtn.classList.remove("active");
         }
     });
 </script>

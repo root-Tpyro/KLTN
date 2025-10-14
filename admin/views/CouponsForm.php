@@ -179,19 +179,28 @@ $this->layoutPath = "Layout.php";
                 </div>
 
                 <!-- Ngày bắt đầu -->
-                <?php if (isset($record->id)) : ?>
-                    <!-- Ngày bắt đầu -->
-                    <div class="row">
-                        <div class="col-md-2">Ngày bắt đầu</div>
-                        <div class="col-md-10">
-                            <input type="date"
-                                name="start_at"
-                                value="<?php echo isset($record->start_at) ? date('Y-m-d', strtotime($record->start_at)) : ''; ?>"
-                                class="form-control"
-                                required>
-                        </div>
+                <!-- Ngày bắt đầu (hiển thị cả thêm và sửa) -->
+                <!-- Ngày bắt đầu -->
+                <div class="row">
+                    <div class="col-md-2">Ngày bắt đầu</div>
+                    <div class="col-md-10">
+                        <input type="date"
+                            name="start_at"
+                            class="form-control"
+                            required
+                            value="<?php
+                                    // Nếu có ngày trong DB (khi sửa)
+                                    if (isset($record->start_at) && !empty($record->start_at)) {
+                                        echo date('Y-m-d', strtotime($record->start_at));
+                                    } else {
+                                        // Nếu thêm mới -> mặc định hôm nay, nhưng vẫn chỉnh được
+                                        echo date('Y-m-d');
+                                    }
+                                    ?>">
                     </div>
-                <?php endif; ?>
+                </div>
+
+
 
 
                 <!-- Ngày hết hạn -->

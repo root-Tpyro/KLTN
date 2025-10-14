@@ -2,64 +2,102 @@
 trait OrdersModel
 {
     // Lấy danh sách đơn hàng, phân trang + tìm kiếm theo tên khách hàng
-    public function modelRead($recordPerPage)
+    public function modelRead($recordPerPage, $status = 'all')
     {
         $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
-        $page = isset($_GET["p"]) && $_GET["p"] > 0 ? $_GET["p"] - 1 : 0;
+        $page = isset($_GET["page"]) && $_GET["page"] > 0 ? $_GET["page"] - 1 : 0;
         $from = $page * $recordPerPage;
-
         $conn = Connection::getInstance();
 
-        if ($key != "") {
-            $stmt = $conn->prepare("
-                SELECT orders.* 
-                FROM orders
-                INNER JOIN customers ON orders.customer_id = customers.id
-                WHERE customers.name LIKE :key
-                ORDER BY orders.id DESC
-                LIMIT :from, :recordPerPage
-            ");
-            $searchKey = "%$key%";
-            $stmt->bindParam(':key', $searchKey, PDO::PARAM_STR);
-            $stmt->bindParam(':from', $from, PDO::PARAM_INT);
-            $stmt->bindParam(':recordPerPage', $recordPerPage, PDO::PARAM_INT);
-            $stmt->execute();
-            return $stmt->fetchAll(PDO::FETCH_OBJ);
-        } else {
-            $stmt = $conn->prepare("
-                SELECT * FROM orders
-                ORDER BY id DESC
-                LIMIT :from, :recordPerPage
-            ");
-            $stmt->bindParam(':from', $from, PDO::PARAM_INT);
-            $stmt->bindParam(':recordPerPage', $recordPerPage, PDO::PARAM_INT);
-            $stmt->execute();
-            return $stmt->fetchAll(PDO::FETCH_OBJ);
+        $sql = "SELECT 
+                orders.*, 
+                customers.name AS customer_name, 
+                coupons.code AS coupon_code,
+                coupons.discount_percent
+            FROM orders
+            INNER JOIN customers ON orders.customer_id = customers.id
+            LEFT JOIN coupons ON coupons.id = orders.coupon_id
+            WHERE customers.name LIKE :key";
+
+        if ($status != 'all') {
+            $sql .= " AND orders.status = :status";
         }
+
+        $sql .= " ORDER BY orders.id DESC LIMIT :from, :recordPerPage";
+
+        $stmt = $conn->prepare($sql);
+        $searchKey = "%$key%";
+        $stmt->bindParam(':key', $searchKey, PDO::PARAM_STR);
+        if ($status != 'all') {
+            $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+        }
+
+        // ✅ ép kiểu int trước khi bind
+        $stmt->bindValue(':from', (int)$from, PDO::PARAM_INT);
+        $stmt->bindValue(':recordPerPage', (int)$recordPerPage, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
 
-    // Tính tổng số đơn hàng (dùng cho phân trang)
-    public function modelTotal()
+
+
+    public function modelTotal($status = 'all')
     {
         $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
         $conn = Connection::getInstance();
 
-        if ($key != "") {
-            $stmt = $conn->prepare("
-                SELECT orders.id 
-                FROM orders
-                INNER JOIN customers ON orders.customer_id = customers.id
-                WHERE customers.name LIKE :key
-            ");
-            $searchKey = "%$key%";
-            $stmt->bindParam(':key', $searchKey, PDO::PARAM_STR);
-            $stmt->execute();
-            return $stmt->rowCount();
-        } else {
-            $stmt = $conn->prepare("SELECT id FROM orders");
-            $stmt->execute();
-            return $stmt->rowCount();
+        $sql = "SELECT orders.*, 
+               customers.name AS customer_name, 
+               coupons.code AS coupon_code, 
+               coupons.discount_percent AS discount_percent
+        FROM orders
+        INNER JOIN customers ON orders.customer_id = customers.id
+        LEFT JOIN coupons ON coupons.id = orders.coupon_id
+        WHERE customers.name LIKE :key";
+
+
+        if ($status != 'all') {
+            $sql .= " AND orders.status = :status";
         }
+
+        $stmt = $conn->prepare($sql);
+        $searchKey = "%$key%";
+        $stmt->bindParam(':key', $searchKey, PDO::PARAM_STR);
+        if ($status != 'all') {
+            $stmt->bindParam(':status', $status, PDO::PARAM_STR); // ⚠️ cũng là chuỗi
+        }
+        $stmt->execute();
+
+        return $stmt->rowCount();
+    }
+
+    public function modelUpdateStatus($id, $status)
+    {
+        $conn = Connection::getInstance();
+        $stmt = $conn->prepare("UPDATE orders SET status = :status WHERE id = :id");
+        $stmt->bindParam(":status", $status, PDO::PARAM_STR);
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+
+    public function modelCountOrdersByStatus($status)
+    {
+        $conn = Connection::getInstance();
+
+        // Nếu muốn đếm tất cả thì trả về tổng số đơn hàng
+        if ($status == 'all') {
+            $stmt = $conn->prepare("SELECT COUNT(*) AS count FROM orders");
+        } else {
+            $stmt = $conn->prepare("SELECT COUNT(*) AS count FROM orders WHERE status = :status");
+            $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_OBJ);
+        return $result ? $result->count : 0;
     }
 
     // Lấy 1 đơn hàng
@@ -110,11 +148,11 @@ trait OrdersModel
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
-	public function modelTotalOrder($order_id)
-	{
-		$conn = Connection::getInstance();
-		$query = $conn->query("SELECT SUM(price * number) AS total FROM orderdetails WHERE order_id = $order_id");
-		$result = $query->fetch();
-		return isset($result->total) ? $result->total : 0;
-	}
+    public function modelTotalOrder($order_id)
+    {
+        $conn = Connection::getInstance();
+        $query = $conn->query("SELECT SUM(price * number) AS total FROM orderdetails WHERE order_id = $order_id");
+        $result = $query->fetch();
+        return isset($result->total) ? $result->total : 0;
+    }
 }

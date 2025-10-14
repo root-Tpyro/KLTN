@@ -217,5 +217,5 @@ unset($_SESSION['toast_message'], $_SESSION['toast_type']);
 </script>
 
 <div id="toast-root"></div>
-<script type="module" src="/MediaMart/vite-project/dist/assets/index-BnlVD72Y.js"></script>
+<script type="module" src="/KLTN/vite-project/dist/assets/index-A1WuuYQ5.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

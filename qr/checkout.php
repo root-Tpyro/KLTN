@@ -15,13 +15,31 @@ if (empty($_SESSION['cart'])) {
     die("❌ Giỏ hàng trống!");
 }
 
-// ✅ Chuẩn bị dữ liệu
+/* ===============================
+   ✅ Xử lý mã giảm giá hợp lý
+   =============================== */
+// Nếu KHÔNG có flag `coupon_once` (tức là không vừa apply mã giảm giá),
+// thì xóa coupon cũ để tránh giữ giá trị khi quay lại thanh toán
+if (!isset($_SESSION['coupon_once']) && isset($_SESSION['coupon'])) {
+    unset($_SESSION['coupon']);
+}
+
+// Dù sao cũng reset flag (đảm bảo chỉ dùng 1 lần)
+unset($_SESSION['coupon_once']);
+
+/* ===============================
+   ✅ Lấy ID đơn hàng sắp tới
+   =============================== */
 $stmt = $pdo->query("SHOW TABLE STATUS LIKE 'orders'");
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 $next_id = $row['Auto_increment'];
 
+/* ===============================
+   ✅ Tính tổng giỏ hàng
+   =============================== */
 $totalAmount = 0;
 $items = [];
+
 foreach ($_SESSION["cart"] as $item) {
     $quantity = (int)$item["number"];
     $price = (int)$item["price"];
@@ -35,11 +53,27 @@ foreach ($_SESSION["cart"] as $item) {
     ];
 }
 
+/* ===============================
+   ✅ Áp dụng mã giảm giá (nếu có)
+   =============================== */
+$discount = 0;
+if (isset($_SESSION['coupon'])) {
+    $coupon = $_SESSION['coupon'];
+    if (!empty($coupon['percent'])) {
+        $discount = $totalAmount * ($coupon['percent'] / 100);
+    }
+    $totalAmount = max(0, $totalAmount - $discount);
+}
+
+/* ===============================
+   ✅ Tạo mã đơn hàng ngẫu nhiên
+   =============================== */
 $orderCode = (int)($next_id . rand(10, 99));
 
-// ✅ Lưu dữ liệu tạm để webhook đọc lại
+/* ===============================
+   ✅ Lưu dữ liệu tạm để webhook đọc lại
+   =============================== */
 $tmpDir = __DIR__ . "/../qr/tmp";
-
 if (!is_dir($tmpDir)) {
     mkdir($tmpDir, 0777, true);
 }
@@ -47,15 +81,19 @@ if (!is_dir($tmpDir)) {
 $cartData = [
     "customer_id" => $_SESSION['customer_id'] ?? null,
     "cart"        => $_SESSION['cart'],
-    "total"       => $totalAmount
+    "total"       => $totalAmount,
+    "discount"    => $discount,
+    "coupon"      => $_SESSION['coupon']['code'] ?? null
 ];
 file_put_contents("$tmpDir/cart_$orderCode.json", json_encode($cartData));
 
-// ✅ Gửi dữ liệu sang PayOS
+/* ===============================
+   ✅ Gửi dữ liệu sang PayOS
+   =============================== */
 $data = [
     "orderCode"   => $orderCode,
-    "amount"      => (int)$totalAmount,
-    "description" => "Thanh toán đơn hàng",
+    "amount"      => (int)$totalAmount, // Tổng sau giảm
+    "description" => "Thanh toán đơn hàng #" . $orderCode,
     "returnUrl"   => "https://lyda-rudish-gabriele.ngrok-free.dev/KLTN/index.php?controller=order&action=success",
     "cancelUrl"   => "http://localhost/KLTN/index.php?controller=order",
     "items"       => $items,

@@ -30,7 +30,7 @@ class AccountController extends Controller
 		$result = $this->modelLogin();
 
 		if ($result === true) {
-			$_SESSION['toast_message'] = ' Đăng nhập thành công!';
+			$_SESSION['toast_message'] = ' Đăng nhập thành công!123';
 			$_SESSION['toast_type'] = 'success'; // ← thêm dòng này
 			header("location:index.php");
 			exit;

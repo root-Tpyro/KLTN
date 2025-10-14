@@ -4,26 +4,29 @@ import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
   useEffect(() => {
-    const message = window.toastMessage;
-    let type = window.toastType || 'info';
+    const showToast = () => {
+      const message = window.toastMessage;
+      let type = window.toastType || 'info';
 
-    if (typeof type === 'string') {
-      type = type.trim().toLowerCase();
-    }
+      if (typeof type === 'string') type = type.trim().toLowerCase();
 
-    if (message) {
-      if (type === 'success') toast.success(message);
-      else if (type === 'error') toast.error(message);
-      else if (type === 'warn' || type === 'warning') toast.warn(message);
-      else toast.info(message);
-    }
+      if (message) {
+        if (type === 'success') toast.success(message);
+        else if (type === 'error') toast.error(message);
+        else if (type === 'warn' || type === 'warning') toast.warn(message);
+        else toast.info(message);
+      }
+    };
+
+    // Lần đầu mount
+    showToast();
+
+    // Lắng nghe event từ PHP/JS
+    window.addEventListener('toast-update', showToast);
+    return () => window.removeEventListener('toast-update', showToast);
   }, []);
 
-  return (
-    <>
-      <ToastContainer />
-    </>
-  );
+  return <ToastContainer position="top-right" autoClose={3000} />;
 }
 
 export default App;
