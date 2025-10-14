@@ -1,11 +1,31 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 <?php
-// --- Safety defaults to avoid "undefined variable" notices ---
+// --- Safety defaults ---
 if (!isset($comments) || (!is_array($comments) && !($comments instanceof Countable))) {
     $comments = [];
 }
 
-// Nếu controller chưa truyền averageRating, tính từ $comments
+// 🔹 Lọc chỉ lấy bình luận đang hiển thị
+$comments = array_filter($comments, function($c) {
+    // Lấy giá trị visible, ép về chuỗi và cắt khoảng trắng
+    $visible = null;
+
+    if (is_object($c)) {
+        $visible = property_exists($c, 'visible') ? trim((string)$c->visible) : null;
+    } elseif (is_array($c)) {
+        $visible = isset($c['visible']) ? trim((string)$c['visible']) : null;
+    }
+
+    // Nếu có cột visible => chỉ hiển thị khi nó là '1' hoặc 1 (chuỗi hoặc số)
+    if ($visible !== null) {
+        return $visible === '1' || $visible === 1;
+    }
+
+    // Nếu không có cột visible => cho hiển thị
+    return true;
+});
+
+// 🔹 Nếu controller chưa truyền averageRating, tự tính lại từ $comments
 if (!isset($averageRating)) {
     $sum = 0; $cnt = 0;
     foreach ($comments as $c) {
@@ -15,12 +35,12 @@ if (!isset($averageRating)) {
     $averageRating = $cnt ? ($sum / $cnt) : 0;
 }
 
-// Nếu controller chưa truyền totalReviews, tính từ $comments
+// 🔹 Nếu controller chưa truyền totalReviews, tính từ $comments (đã lọc)
 if (!isset($totalReviews)) {
     $totalReviews = is_array($comments) || ($comments instanceof Countable) ? count($comments) : 0;
 }
 
-// Nếu chưa có ratingCounts, đếm từ $comments
+// 🔹 Nếu chưa có ratingCounts, tính lại
 if (!isset($ratingCounts)) {
     $ratingCounts = [1=>0,2=>0,3=>0,4=>0,5=>0];
     foreach ($comments as $c) {
@@ -29,7 +49,7 @@ if (!isset($ratingCounts)) {
     }
 }
 
-// helper lấy giá trị an toàn từ object/array
+// helper an toàn
 function cv($item, $key, $default = '') {
     if (is_object($item)) return isset($item->$key) ? $item->$key : $default;
     if (is_array($item)) return isset($item[$key]) ? $item[$key] : $default;
@@ -81,7 +101,6 @@ function cv($item, $key, $default = '') {
     </div>
 </div>
 
-
         <!-- Bộ lọc số sao -->
        <div class="rating-filters">
             <button class="btn-filter active" data-rating="0">
@@ -124,14 +143,19 @@ function cv($item, $key, $default = '') {
                     </div>
 
                     <?php if(!empty($comment->admin_reply)): ?>
-                        <div class="review-reply">
-                            <strong>Admin phản hồi:</strong>
-                            <p><?php echo nl2br(htmlspecialchars($comment->admin_reply)); ?></p>
+                        <div class="admin-reply-box">
+                            <div class="admin-reply-content">
+                                <div class="admin-reply-header">
+                                    <strong class="admin-name">AB Beauty World</strong>
+                                    <span class="reply-label">Chính thức</span>
+                                </div>
+                                <p class="admin-reply-text">
+                                    <?php echo nl2br(htmlspecialchars($comment->admin_reply)); ?>
+                                </p>
+                            </div>
                         </div>
                     <?php endif; ?>
                 </div>
-
-
             <?php endforeach; ?>
         <?php else: ?>
             <p>Chưa có đánh giá nào cho sản phẩm này.</p>
@@ -141,33 +165,34 @@ function cv($item, $key, $default = '') {
     <!-- Form viết đánh giá -->
     <button id="btn-show-review" class="btn-submit" type="button">Viết đánh giá</button>
 
-<!-- Form viết đánh giá (ẩn mặc định) -->
     <div class="review-form" id="review-form" style="display:none; margin-top:15px;">
-    <h4>Chia sẻ nhận xét của bạn về sản phẩm này</h4>
-    <form method="post" action="index.php?controller=products&action=addComment">
-        <input type="hidden" name="product_id" value="<?php echo $record->id; ?>">
+        <h4>Chia sẻ nhận xét của bạn về sản phẩm này</h4>
+        <form method="post" action="index.php?controller=products&action=addComment">
+            <input type="hidden" name="product_id" value="<?php echo $record->id; ?>">
 
-        <!-- Rating bằng ngôi sao -->
-        <div class="form-group rating-stars">
-            <label>Đánh giá sao:</label>
-            <div class="stars" id="star-select">
-                <?php for($i=1; $i<=5; $i++): ?>
-                    <i class="fa fa-star-o" data-value="<?php echo $i; ?>"></i>
-                <?php endfor; ?>
+            <div class="form-group rating-stars">
+                <label>Đánh giá sao:</label>
+                <div class="stars" id="star-select">
+                    <?php for($i=1; $i<=5; $i++): ?>
+                        <i class="fa fa-star-o" data-value="<?php echo $i; ?>"></i>
+                    <?php endfor; ?>
+                </div>
+                <input type="hidden" name="rating" id="rating-value" value="0" required>
             </div>
-            <input type="hidden" name="rating" id="rating-value" value="0" required>
-        </div>
 
-        <div class="form-group">
-            <label>Bình luận của bạn:</label>
-            <textarea name="comment" required></textarea>
-        </div>
-        <button type="submit" class="btn-submit">Gửi đánh giá</button>
-    </form>
+            <div class="form-group">
+                <label>Bình luận của bạn:</label>
+                <textarea name="comment" required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Gửi đánh giá</button>
+        </form>
     </div>
 </div>
 <br>
 </div>
+
+<!-- Giữ nguyên phần CSS + JS cũ -->
+
 
 
 
@@ -420,6 +445,73 @@ function cv($item, $key, $default = '') {
 .rating-breakdown {
     max-width: 400px;
 }
+
+/* --- Giao diện phản hồi của Admin --- */
+.admin-reply-box {
+    display: flex;
+    align-items: flex-start;
+    background: #fdfdfd;
+    border: 1px solid #eee;
+    border-left: 4px solid #F8E21C;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    animation: fadeIn 0.4s ease;
+}
+
+.admin-avatar {
+    width: 40px;
+    height: 40px;
+    background: #000;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    margin-right: 12px;
+}
+
+.admin-reply-content {
+    flex: 1;
+}
+
+.admin-reply-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.admin-name {
+    color: #000;
+    font-weight: 600;
+}
+
+.reply-label {
+    background: #F8E21C;
+    color: #000;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.admin-reply-text {
+    margin: 0;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.5;
+}
+
+/* hiệu ứng mượt khi hiện ra */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 
 
 </style>

@@ -20,6 +20,8 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     --transition: all 0.25s ease;
     --edit: #3B82F6;
+    --hide: #F87171;
+    --show: #22C55E;
   }
 
   body {
@@ -28,14 +30,12 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     color: var(--text);
   }
 
-  /* Heading */
   h2 {
     font-weight: 700;
     color: var(--text);
     margin-bottom: 20px;
   }
 
-  /* Search bar */
   .search-bar {
     display: flex;
     gap: 10px;
@@ -65,7 +65,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     box-shadow: 0 0 0 3px rgba(248, 226, 28, 0.2);
   }
 
-  /* Icon buttons */
   .icon-btn {
     height: 42px;
     width: 42px;
@@ -87,11 +86,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     border-color: var(--primary);
   }
 
-  .icon-btn i {
-    pointer-events: none;
-  }
-
-  /* Nút tìm kiếm màu vàng */
   .search-bar button.icon-btn {
     background: var(--primary);
     color: #111;
@@ -103,7 +97,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     transform: translateY(-1px);
   }
 
-  /* Table */
   .table {
     width: 100%;
     border-collapse: collapse;
@@ -131,7 +124,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     background: #FFFDE7;
   }
 
-  /* Phản hồi Admin */
   textarea {
     width: 100%;
     border-radius: var(--radius);
@@ -165,7 +157,36 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     transform: translateY(-1px);
   }
 
-  /* Pagination */
+  .btn-hide, .btn-show {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 6px 12px;
+    font-weight: 600;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+    text-align: center;
+  }
+
+  .btn-hide {
+    background: var(--hide);
+    color: #fff;
+  }
+
+  .btn-hide:hover {
+    background: #dc2626;
+  }
+
+  .btn-show {
+    background: var(--show);
+    color: #fff;
+  }
+
+  .btn-show:hover {
+    background: #16a34a;
+  }
+
   .pagination {
     display: flex;
     gap: 6px;
@@ -207,10 +228,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
   a {
     text-decoration: none;
   }
-
-  a:hover {
-    text-decoration: none;
-  }
 </style>
 
 <div class="col-md-12">
@@ -234,13 +251,14 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
   <!-- Bảng bình luận -->
   <table class="table">
     <tr>
-      <th style="width: 60px;">Mã ID</th>
-      <th style="width: 160px;">Tên sản phẩm</th>
-      <th style="width: 160px;">Tên khách hàng</th>
+      <th style="width: 60px;">ID</th>
+      <th style="width: 160px;">Sản phẩm</th>
+      <th style="width: 160px;">Khách hàng</th>
       <th>Bình luận</th>
       <th style="width: 90px; text-align:center;">Đánh giá</th>
       <th style="width: 160px;">Thời gian</th>
       <th style="width: 220px;">Phản hồi Admin</th>
+      <th style="width: 120px; text-align:center;">Trạng thái</th>
     </tr>
 
     <?php if (!empty($data)): ?>
@@ -255,15 +273,28 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
           <td>
             <form method="post" action="index.php?controller=comments&action=reply" style="margin:0;">
               <input type="hidden" name="id" value="<?php echo $rows->id; ?>">
-              <textarea name="admin_reply" rows="2"><?php echo htmlspecialchars($rows->admin_reply); ?></textarea>
+              <textarea name="admin_reply" rows="2"><?php echo htmlspecialchars($rows->admin_reply ?: ''); ?></textarea>
               <button type="submit" class="btn-send">Gửi</button>
             </form>
+          </td>
+          <td style="text-align:center;">
+            <?php if ($rows->visible == 1): ?>
+              <a href="index.php?controller=comments&action=hide&id=<?php echo $rows->id; ?>" 
+                 class="btn-hide" onclick="return confirm('Ẩn bình luận này?')">
+                 Ẩn
+              </a>
+            <?php else: ?>
+              <a href="index.php?controller=comments&action=show&id=<?php echo $rows->id; ?>" 
+                 class="btn-show" onclick="return confirm('Hiển thị lại bình luận này?')">
+                 Hiển thị
+              </a>
+            <?php endif; ?>
           </td>
         </tr>
       <?php endforeach; ?>
     <?php else: ?>
       <tr>
-        <td colspan="7" style="text-align:center; color:var(--muted);">Không tìm thấy bình luận nào.</td>
+        <td colspan="8" style="text-align:center; color:var(--muted);">Không tìm thấy bình luận nào.</td>
       </tr>
     <?php endif; ?>
   </table>
