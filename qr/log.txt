@@ -1,2 +1,0 @@
-[2025-10-11 14:45:23] DB ERROR: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
-[2025-10-11 14:45:24] DB ERROR: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it

@@ -1,219 +1,565 @@
-<style>
-    body {
-        background: #f5f7fa;
-    }
-
-    .order-history-container {
-        max-width: 1100px;
-        margin: 40px auto;
-        padding: 24px;
-        font-family: "Segoe UI", Tahoma, sans-serif;
-        background: #f8fafc;
-        border-radius: 18px;
-        box-shadow: 0 6px 32px rgba(0, 0, 0, 0.08);
-    }
-
-    .order-card {
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
-        overflow: hidden;
-        border: none;
-    }
-
-    .order-card-header {
-        background: linear-gradient(90deg, #0d6efd 60%, #38bdf8 100%);
-        color: #fff;
-        font-size: 22px;
-        font-weight: bold;
-        padding: 18px;
-        text-align: center;
-        letter-spacing: 1px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    .order-card-body {
-        padding: 28px 24px;
-    }
-
-    .order-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        background: #fff;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
-    }
-
-    .order-table thead {
-        background: #e0e7ef;
-    }
-
-    .order-table th,
-    .order-table td {
-        padding: 14px 16px;
-        border-bottom: 1px solid #e5e7eb;
-        text-align: center;
-        font-size: 15px;
-    }
-
-    .order-table th {
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #0d6efd;
-        background: #e0e7ef;
-        letter-spacing: 0.5px;
-    }
-
-    .order-table tr:last-child td {
-        border-bottom: none;
-    }
-
-    .order-table tr {
-        transition: background 0.2s;
-    }
-
-    .order-table tr:hover {
-        background: #f1f5fb;
-    }
-
-    .status {
-        padding: 5px 14px;
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 600;
-        display: inline-block;
-        min-width: 110px;
-        text-align: center;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    }
-
-    .status.success {
-        background: #e6f4ea;
-        color: #198754;
-        border: 1px solid #b6e2c7;
-    }
-
-    .status.warning {
-        background: #fff8e1;
-        color: #f59e42;
-        border: 1px solid #ffe0b2;
-    }
-
-    .status.danger {
-        background: #fde2e1;
-        color: #dc3545;
-        border: 1px solid #f5c2c7;
-    }
-
-    .status.other {
-        background: #e2e3e5;
-        color: #41464b;
-        border: 1px solid #cfd2d6;
-    }
-
-    .price {
-        color: #e63946;
-        font-weight: bold;
-        font-size: 16px;
-        letter-spacing: 0.5px;
-    }
-
-    .btn-view {
-        display: inline-block;
-        padding: 7px 18px;
-        border-radius: 24px;
-        border: none;
-        color: #fff;
-        background: linear-gradient(90deg, #0d6efd 60%, #38bdf8 100%);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 15px;
-        box-shadow: 0 2px 8px rgba(13, 110, 253, 0.08);
-        transition: background 0.2s, box-shadow 0.2s;
-        vertical-align: middle;
-        /* Thêm dòng này */
-        margin-bottom: 6px;
-    }
-
-    .order-table td:last-child {
-        white-space: nowrap;
-        /* Giữ nút trên cùng 1 dòng */
-    }
-
-    .btn-view:hover {
-        background: linear-gradient(90deg, #38bdf8 60%, #0d6efd 100%);
-        box-shadow: 0 4px 16px rgba(13, 110, 253, 0.16);
-        color: #fff;
-    }
-</style>
-
-
 <?php
 // load LayoutTrangTrong.php
 $this->layoutPath = "LayoutTTrong.php";
 ?>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --primary: #f8e21c;
+        --bg: #fafafa;
+        --text: #333;
+        --border: #ddd;
+        --danger: #dc3545;
+        --success: #28a745;
+        --warning: #ffc107;
+    }
+
+    .order-history-container {
+        background: var(--bg);
+        padding: 20px 0 40px;
+    }
+
+    /* Tabs: cho cùng độ rộng với order-card */
+    .order-tabs {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        text-align: center;
+        border-bottom: 2px solid #eee;
+        margin: 0 auto 25px;
+        width: 90%;
+        /* <-- thêm dòng này */
+        max-width: 1200px;
+        /* tránh quá rộng trên màn lớn */
+    }
+
+    /* Cột trong bảng: thu hẹp Tên sản phẩm */
+    .order-table th:nth-child(3),
+    .order-table td:nth-child(3) {
+        width: 40%;
+        height: 40px;
+        /* ngắn lại, tùy có thể giảm xuống 35% nếu cần */
+    }
+
+    /* Cân lại các cột khác cho đẹp */
+    /* Chia tỷ lệ hợp lý hơn */
+    .order-table th:nth-child(1),
+    .order-table td:nth-child(1) {
+        width: 6%;
+        /* STT */
+        text-align: center;
+    }
+
+    .order-table th:nth-child(2),
+    .order-table td:nth-child(2) {
+        width: 10%;
+        /* Hình ảnh */
+        text-align: center;
+    }
+
+
+    .order-table th:nth-child(4),
+    .order-table td:nth-child(4) {
+        width: 20%;
+        /* Ngày đặt */
+        text-align: center;
+    }
+
+
+    .order-table td:nth-child(5) {
+        color: var(--danger);
+        font-weight: 500;
+        width: 15%;
+        /* Thành tiền */
+        text-align: center;
+    }
+
+    /* Dịch nhẹ sang trái cho trạng thái Chờ xác nhận */
+    .order-header .status.warning {
+        margin-right: 16px;
+        /* bớt sát mép phải */
+    }
+
+    .order-table th:nth-child(5),
+    .order-table td:nth-child(5) {
+
+        width: 15%;
+        /* Thành tiền */
+        text-align: center;
+    }
+
+    /*  */
+
+    .order-tab {
+        padding: 12px 0;
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        color: #555;
+        transition: all 0.25s;
+    }
+
+    .order-tab.active {
+        color: #000;
+        border-color: var(--primary);
+    }
+
+
+    /* Card đơn hàng */
+    .order-card {
+        width: 90%;
+        margin: 0 auto 25px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #fafafa;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+    }
+
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        padding: 10px 15px;
+        background: #fff;
+    }
+
+    /* --- STATUS BADGE --- */
+    .status {
+        display: inline-block;
+        min-width: 120px;
+        /* giữ cố định chiều ngang để không bị lệch */
+        text-align: center;
+        font-weight: 600;
+        text-transform: uppercase;
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-size: 13px;
+    }
+
+    /* Màu từng trạng thái */
+    .status.yellow {
+        color: #d4a000;
+        background: #fff8dc;
+        border: 1px solid #d6b3ff;
+    }
+
+    .status.blue {
+        color: #007bff;
+        background: #e7f0ff;
+        border: 1px solid #d6b3ff;
+    }
+
+    .status.green {
+        color: #28a745;
+        background: #e8f9ef;
+        border: 1px solid #d6b3ff;
+    }
+
+    /* Thêm màu đặc trưng cho trạng thái ĐÃ GIAO */
+    .status.teal {
+        color: #6f42c1;
+        /* tím đậm hơn */
+        background: #f3e8ff;
+        /* tím nhạt nền */
+        border: 1px solid #d6b3ff;
+        /* đường viền nhẹ */
+    }
+
+
+    .status.gray {
+        color: #6c757d;
+        background: #f1f1f1;
+        border: 1px solid #d6b3ff;
+    }
+
+    .status.neutral {
+        color: #555;
+        background: #f9f9f9;
+        border: 1px solid #d6b3ff;
+    }
+
+    /* Nếu có nút hủy, giữ cho layout không xô lệch */
+    .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-cancel {
+        background: #ffeded;
+        color: #dc3545;
+        border: 1px solid #dc3545;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: #dc3545;
+        color: white;
+    }
+
+    .order-total {
+        text-align: right;
+        line-height: 1.6;
+    }
+
+    .order-total .total-price {
+        color: #d00;
+        font-weight: bold;
+    }
+
+
+    .order-header .status {
+        text-transform: uppercase;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    /* Bảng sản phẩm */
+    table.order-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+    }
+
+    .order-table th,
+    .order-table td {
+        border-bottom: 2px solid #ddd;
+    }
+
+
+    .order-table th {
+        background: #f9f9f9;
+        font-weight: 600;
+    }
+
+    .order-table img {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+    }
+
+    .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 18px;
+        border-top: 1px solid #eee;
+    }
+
+    /* Khi không có nút hủy, canh phần tổng tiền sang phải */
+    .order-footer .order-total {
+        margin-left: auto;
+        /* đẩy sang phải */
+    }
+
+
+    .btn-cancel {
+        background: var(--danger);
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: #c82333;
+    }
+
+    .order-total {
+        text-align: right;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .order-total span {
+        display: block;
+    }
+
+    .order-total .total-price {
+        font-weight: 700;
+        color: var(--danger);
+        /* đỏ */
+        font-size: 16px;
+    }
+
+
+    .order-table td:nth-child(3) {
+        text-align: left;
+        vertical-align: middle;
+        padding-left: 10px;
+    }
+
+    /* Làm tên sản phẩm đen và đậm hơn */
+    .order-table td:nth-child(3) .product-name {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        font-weight: 550;
+        /* tăng độ đậm */
+        color: #111;
+        /* đậm màu hơn #333 */
+
+    }
+
+
+    .order-table td:nth-child(3) .product-name span {
+        display: block;
+        margin-top: 6px;
+        font-size: 14px;
+        color: #777;
+    }
+
+    /* Tăng khoảng cách giữa các sản phẩm */
+    .order-table tr td {
+        padding-top: 14px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #ddd;
+    }
+
+    /* Khung cho ảnh */
+    .product-thumb {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        border: 1px solid #eee;
+        /* khung xung quanh ảnh */
+        border-radius: 8px;
+        width: 80px;
+        /* chiều ngang khung ảnh */
+        height: 80px;
+        /* chiều cao khung ảnh */
+        box-sizing: border-box;
+        background: #fff;
+        margin: 0 auto;
+    }
+
+    /* Ảnh bên trong khung */
+    .product-thumb img {
+        max-width: 64px;
+        max-height: 64px;
+        object-fit: contain;
+        display: block;
+    }
+
+    /* Thông tin sản phẩm (tên + số lượng) */
+    .product-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding-left: 12px;
+    }
+
+    .product-info .name {
+        font-weight: 600;
+        color: var(--text);
+        line-height: 1.2;
+    }
+
+    /* số lượng xuống dòng, màu nhạt */
+    .product-info .qty {
+        display: block;
+        margin-top: 6px;
+        color: #888;
+        font-size: 14px;
+    }
+
+    /* Hàng sản phẩm: border dày hơn */
+    .order-table tbody tr {
+        border-bottom: 2px solid #ddd;
+    }
+
+    /* Cột ảnh: canh giữa và cho khoảng trống */
+    .order-table td:nth-child(2) {
+        text-align: center;
+        vertical-align: middle;
+        padding: 12px;
+    }
+
+    .order-title {
+        font-size: 17px;
+        font-weight: 600;
+        color: #0056b3;
+    }
+
+    .order-id {
+        color: #0056b3;
+        /* Xanh đậm, dễ nhìn */
+        font-weight: 700;
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 
 <div class="order-history-container">
-    <div class="order-card">
-        <div class="order-card-header">
-            📦 Lịch sử đơn hàng
-        </div>
-        <div class="order-card-body">
-            <table class="order-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Tên khách hàng</th>
-                        <th>Tổng tiền</th>
-                        <th>Ngày tạo</th>
-                        <th>Trạng thái</th>
-                        <th>Phương thức thanh toán</th>
-                        <th>Thanh toán</th>
-                        <th>Chi tiết</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($orders as $o): ?>
-                        <tr>
-                            <td>#<?php echo $o->id; ?></td>
-                            <td><?php echo $o->customer_name; ?></td>
-                            <td class="price"><?php echo number_format($o->total_price); ?>₫</td>
-                            <td><?php echo date("d/m/Y H:i", strtotime($o->create_at)); ?></td>
-                            <td>
-                                <?php if ($o->status == 'completed'): ?>
-                                    <span class="status success">✅ Hoàn tất</span>
-                                <?php elseif ($o->status == 'pending'): ?>
-                                    <span class="status warning">⏳ Đang xử lý</span>
-                                <?php else: ?>
-                                    <span class="status other">Khác</span>
-                                <?php endif; ?>
-                            </td>
-                            <td><?php echo strtoupper($o->payment_method); ?></td>
-                            <td>
-                                <?php if ($o->payment_status == 'paid'): ?>
-                                    <span class="status success">Đã thanh toán</span>
-                                <?php else: ?>
-                                    <span class="status danger">Chưa thanh toán</span>
-                                <?php endif; ?>
-                            </td>
-
-                            <td>
-                                <a href="index.php?controller=orderhistory&action=detail&id=<?php echo $o->id; ?>" class="btn-view">
-                                    Xem
-                                </a>
-                                <?php if ($o->status != 'completed'): ?>
-                                    <a href="index.php?controller=orderhistory&action=cancel&id=<?php echo $o->id; ?>"
-                                        class="btn-view" style="background:linear-gradient(90deg,#dc3545 60%,#ff7675 100%);margin-left:8px;">
-                                        Hủy
-                                    </a>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+    <div class="order-tabs">
+        <div class="order-tab active" data-status="all">Tất cả</div>
+        <div class="order-tab" data-status="pending">Chờ xác nhận</div>
+        <div class="order-tab" data-status="processing">Đã xác nhận</div>
+        <div class="order-tab" data-status="shipping">Đang giao hàng</div>
+        <div class="order-tab" data-status="completed">Đã giao</div>
+        <div class="order-tab" data-status="canceled">Đã hủy</div>
     </div>
+
+    <?php foreach ($orders as $o): ?>
+        <div class="order-card" data-status="<?php echo $o->status; ?>">
+
+            <div class="order-header">
+                <div class="order-title">
+                    ĐƠN HÀNG: <span class="order-id">#<?php echo $o->id; ?></span>
+                </div>
+
+                <div class="status 
+    <?php
+        echo match ($o->status) {
+            'pending' => 'yellow',       // chờ xác nhận
+            'processing' => 'blue',      // đã xác nhận
+            'shipping' => 'green',       // đang giao
+            'completed' => 'teal',       // đã giao
+            'canceled' => 'gray',       // đã hủy
+            default => 'neutral'
+        };
+    ?>">
+                    <?php
+                    switch ($o->status) {
+                        case 'pending':
+                            echo 'CHỜ XÁC NHẬN';
+                            break;
+                        case 'processing':
+                            echo 'ĐÃ XÁC NHẬN';
+                            break;
+                        case 'shipping':
+                            echo 'ĐANG GIAO HÀNG';
+                            break;
+                        case 'completed':
+                            echo 'ĐÃ GIAO';
+                            break;
+                        case 'canceled':
+                            echo 'ĐÃ HỦY';
+                            break;
+                        default:
+                            echo 'KHÁC';
+                    }
+                    ?>
+                </div>
+
+
+            </div>
+
+            <div class="order-body">
+                <table class="order-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Ngày đặt</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php $i = 1;
+                        foreach ($o->products as $p): ?>
+                            <tr>
+                                <td><?php echo $i++; ?></td>
+                                <td>
+                                    <div class="product-thumb">
+                                        <img src="assets/upload/products/<?php echo $p->photo; ?>">
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="product-name">
+                                        <?php echo $p->name; ?>
+                                        <span>x<?php echo $p->quantity; ?></span>
+                                    </div>
+                                </td>
+
+                                <td><?php echo date("d/m/Y", strtotime($o->create_at)); ?></td>
+                                <td><?php echo number_format($p->price * $p->quantity); ?>₫</td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="order-footer">
+                <?php if ($o->status == 'pending'): ?>
+                    <button class="btn-cancel" onclick="cancelOrder(<?php echo $o->id; ?>)">Hủy đơn hàng</button>
+                <?php endif; ?>
+
+                <div class="order-total">
+                    <span>Mã giảm giá: <?php echo $o->discount_code ?? 'Không có'; ?></span>
+                    <span>Phí ship: <?php echo number_format($o->ship_fee ?? 39000); ?>₫</span>
+                    <span class="total-price">Tổng tiền: <?php echo number_format($o->total_price); ?>₫</span>
+                </div>
+            </div>
+        </div>
+    <?php endforeach; ?>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const tabs = document.querySelectorAll(".order-tab");
+        const cards = document.querySelectorAll(".order-card");
+
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                // Xóa active cũ
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+
+                const status = tab.dataset.status;
+
+                cards.forEach(card => {
+                    // Nếu "Tất cả" thì hiện hết
+                    if (status === "all" || card.dataset.status === status) {
+                        card.style.display = "block";
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+            });
+        });
+    });
+</script>
+<script>
+    function cancelOrder(orderId) {
+        Swal.fire({
+            title: "Xác nhận hủy đơn hàng?",
+            text: "Sau khi hủy, đơn hàng sẽ không thể khôi phục!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Đồng ý",
+            cancelButtonText: "Thoát",
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location = `index.php?controller=orderhistory&action=cancel&id=${orderId}`;
+            }
+        });
+    }
+</script>

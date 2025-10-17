@@ -829,7 +829,7 @@ $this->layoutPath = "LayoutTTrong.php";
         // Nếu chọn QR thì chuyển sang trang tạo link PayOS
         if (selected === "QR") {
             e.preventDefault(); // Ngăn form gửi mặc định
-            window.location.href = "http://localhost/KLTN/qr/checkout.php";
+            window.location.href = "https://lyda-rudish-gabriele.ngrok-free.dev/KLTN/qr/checkout.php";
 
         }
     });
