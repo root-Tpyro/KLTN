@@ -86,6 +86,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     background: var(--primary);
     color: #111;
     border-color: var(--primary);
+    transform: translateY(-1px);
   }
 
   .icon-btn i {
@@ -157,16 +158,36 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     border-radius: 8px;
   }
 
-  /* Action buttons */
+  /* Icon trạng thái Yes/No */
+  .status-icon {
+    font-size: 20px;
+    transition: transform 0.2s ease;
+  }
+
+  .status-icon.yes {
+    color: #16A34A;
+  }
+
+  .status-icon.no {
+    color: #DC2626;
+  }
+
+  .status-icon:hover {
+    transform: scale(1.1);
+  }
+
+  /* Action buttons nhỏ gọn */
   .action-btn {
-    border: none;
-    padding: 6px 14px;
-    border-radius: var(--radius);
-    font-weight: 600;
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
     cursor: pointer;
     transition: var(--transition);
     margin: 0 4px;
+    border: none;
     text-decoration: none;
   }
 
@@ -176,6 +197,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-edit:hover {
     background: #2563EB;
+    transform: translateY(-1px);
   }
 
   .btn-delete {
@@ -184,6 +206,13 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-delete:hover {
     background: #DC2626;
+    transform: translateY(-1px);
+  }
+
+  .btn-edit i,
+  .btn-delete i {
+    font-size: 16px;
+    color: #fff;
   }
 
   /* Pagination */
@@ -225,22 +254,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     pointer-events: none;
   }
 
-  /* Yes / No */
-  .yes {
-    color: #16A34A;
-    font-weight: 600;
-  }
-
-  .no {
-    color: #DC2626;
-    font-weight: 600;
-  }
-
   a {
-    text-decoration: none;
-  }
-
-  a:hover {
     text-decoration: none;
   }
 </style>
@@ -274,7 +288,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <th style="width: 120px; text-align:center;">Giá</th>
       <th style="width: 100px; text-align:center;">Giảm giá</th>
       <th style="width: 80px; text-align:center;">Hot</th>
-      <th style="width: 200px; text-align:center;">Chức năng</th>
+      <th style="width: 160px; text-align:center;">Chức năng</th>
     </tr>
     <?php if (!empty($data)): ?>
       <?php foreach ($data as $rows): ?>
@@ -289,11 +303,22 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
           <td style="text-align:center;"><?php echo number_format($rows->price); ?>₫</td>
           <td style="text-align:center;"><?php echo $rows->discount; ?>%</td>
           <td style="text-align:center;">
-            <?php echo $rows->hot == 1 ? "<span class='yes'>Yes</span>" : "<span class='no'>No</span>"; ?>
+            <?php 
+              echo $rows->hot == 1 
+                ? "<i class='fas fa-check-circle status-icon yes' title='Sản phẩm nổi bật'></i>" 
+                : "<i class='fas fa-times-circle status-icon no' title='Không nổi bật'></i>"; 
+            ?>
           </td>
           <td style="text-align:center;">
-            <a href="index.php?controller=products&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit">Sửa</a>
-            <a href="index.php?controller=products&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" onclick="return window.confirm('Bạn có chắc muốn xóa sản phẩm này?');">Xóa</a>
+            <a href="index.php?controller=products&action=update&id=<?php echo $rows->id; ?>" 
+               class="action-btn btn-edit" title="Chỉnh sửa">
+              <i class="fas fa-pen"></i>
+            </a>
+            <a href="index.php?controller=products&action=delete&id=<?php echo $rows->id; ?>" 
+               class="action-btn btn-delete" title="Xóa" 
+               onclick="return window.confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+              <i class="fas fa-trash"></i>
+            </a>
           </td>
         </tr>
       <?php endforeach; ?>

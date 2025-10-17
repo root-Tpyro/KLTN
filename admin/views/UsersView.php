@@ -65,7 +65,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     box-shadow: 0 0 0 3px rgba(248, 226, 28, 0.2);
   }
 
-  /* Icon buttons */
   .icon-btn {
     height: 42px;
     width: 42px;
@@ -87,16 +86,10 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     border-color: var(--primary);
   }
 
-  .icon-btn i {
-    pointer-events: none;
-  }
-
-  /* Search button màu vàng */
   .search-bar button.icon-btn {
     background: var(--primary);
     color: #111;
     border-color: var(--primary);
-    transition: var(--transition);
   }
 
   .search-bar button.icon-btn:hover {
@@ -104,7 +97,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     transform: translateY(-1px);
   }
 
-  /* Add button */
   .btn-primary {
     background: var(--primary);
     color: #111;
@@ -150,16 +142,18 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     background: #FFFDE7;
   }
 
-  /* Action buttons */
+  /* Action buttons (icons) */
   .action-btn {
-    border: none;
-    padding: 6px 14px;
-    border-radius: var(--radius);
-    font-weight: 600;
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
     cursor: pointer;
     transition: var(--transition);
     margin: 0 4px;
+    border: none;
     text-decoration: none;
   }
 
@@ -169,6 +163,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-edit:hover {
     background: #2563EB;
+    transform: translateY(-1px);
   }
 
   .btn-delete {
@@ -177,6 +172,13 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-delete:hover {
     background: #DC2626;
+    transform: translateY(-1px);
+  }
+
+  .btn-edit i,
+  .btn-delete i {
+    font-size: 16px;
+    color: #fff;
   }
 
   /* Pagination */
@@ -205,17 +207,11 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     color: #111;
   }
 
-  .pagination .disabled a {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
   .pagination li.active a {
     background: var(--primary);
     color: #111;
     border-color: var(--primary);
     font-weight: 700;
-    pointer-events: none;
   }
 
   a {
@@ -247,21 +243,25 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     </a>
   </div>
 
-  <!-- Bảng người dùng -->
   <table class="table">
     <tr>
       <th>Họ và tên</th>
       <th>Email</th>
       <th style="width:200px; text-align:center;">Chức năng</th>
     </tr>
+
     <?php if (!empty($data)): ?>
       <?php foreach ($data as $rows): ?>
         <tr>
           <td><?php echo htmlspecialchars($rows->name); ?></td>
           <td><?php echo htmlspecialchars($rows->email); ?></td>
           <td style="text-align:center;">
-            <a href="index.php?controller=users&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit">Sửa</a>
-            <a href="index.php?controller=users&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" onclick="return window.confirm('Bạn có chắc muốn xóa người dùng này?');">Xóa</a>
+            <a href="index.php?controller=users&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit" title="Chỉnh sửa">
+              <i class="fas fa-pen"></i>
+            </a>
+            <a href="index.php?controller=users&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" title="Xóa" onclick="return window.confirm('Bạn có chắc muốn xóa người dùng này?');">
+              <i class="fas fa-trash"></i>
+            </a>
           </td>
         </tr>
       <?php endforeach; ?>
@@ -272,7 +272,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     <?php endif; ?>
   </table>
 
-  <!-- Pagination -->
   <ul class="pagination">
     <li class="disabled"><a href="#">Trang</a></li>
     <?php

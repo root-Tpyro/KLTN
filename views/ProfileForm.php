@@ -1,6 +1,11 @@
+
 <!-- Font Awesome CDN -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
+<?php
+// load LayoutTrangMoi.php
+$this->layoutPath = "LayoutTTrong.php";
+?>
 <style>
     body {
         font-family: "Quicksand", sans-serif;

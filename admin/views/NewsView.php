@@ -27,7 +27,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     color: var(--text);
   }
 
-  /* Heading */
   h2 {
     font-weight: 700;
     color: var(--text);
@@ -64,7 +63,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     box-shadow: 0 0 0 3px rgba(248, 226, 28, 0.2);
   }
 
-  /* Icon buttons (đồng bộ với Product) */
   .icon-btn {
     height: 42px;
     width: 42px;
@@ -78,32 +76,26 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     transition: var(--transition);
     font-size: 18px;
     color: var(--text);
+    text-decoration: none;
   }
 
   .icon-btn:hover {
     background: var(--primary);
     color: #111;
     border-color: var(--primary);
+    transform: translateY(-1px);
   }
 
-  .icon-btn i {
-    pointer-events: none;
-  }
-
-  /* Nút tìm kiếm màu vàng */
   .search-bar button.icon-btn {
     background: var(--primary);
     color: #111;
     border-color: var(--primary);
-    transition: var(--transition);
   }
 
   .search-bar button.icon-btn:hover {
     background: var(--primary-hover);
-    transform: translateY(-1px);
   }
 
-  /* Add button */
   .btn-primary {
     background: var(--primary);
     color: #111;
@@ -112,7 +104,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     padding: 10px 20px;
     border-radius: var(--radius);
     transition: var(--transition);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow);
     text-decoration: none;
   }
 
@@ -157,11 +149,12 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   /* Action buttons */
   .action-btn {
-    border: none;
-    padding: 6px 14px;
-    border-radius: var(--radius);
-    font-weight: 600;
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
     cursor: pointer;
     transition: var(--transition);
     margin: 0 4px;
@@ -174,6 +167,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-edit:hover {
     background: #2563EB;
+    transform: translateY(-1px);
   }
 
   .btn-delete {
@@ -182,6 +176,26 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-delete:hover {
     background: #DC2626;
+    transform: translateY(-1px);
+  }
+
+  .btn-edit i,
+  .btn-delete i {
+    font-size: 16px;
+    color: #fff;
+  }
+
+  /* Status icons */
+  .status-icon {
+    font-size: 18px;
+  }
+
+  .status-icon.yes {
+    color: #16A34A;
+  }
+
+  .status-icon.no {
+    color: #DC2626;
   }
 
   /* Pagination */
@@ -203,16 +217,16 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     color: var(--text);
     font-weight: 500;
     transition: var(--transition);
+    text-decoration: none;
+  }
+   .pagination .disabled a {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   .pagination li a:hover {
     background: var(--primary);
     color: #111;
-  }
-
-  .pagination .disabled a {
-    opacity: 0.6;
-    cursor: not-allowed;
   }
 
   .pagination li.active a {
@@ -222,41 +236,19 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     font-weight: 700;
     pointer-events: none;
   }
-
-  /* Yes / No */
-  .yes {
-    color: #16A34A;
-    font-weight: 600;
-  }
-
-  .no {
-    color: #DC2626;
-    font-weight: 600;
-  }
-
-  a {
-    text-decoration: none;
-  }
-
-  a:hover {
-    text-decoration: none;
-  }
 </style>
 
 <div class="col-md-12">
   <h2>Danh sách tin tức</h2>
 
-  <!-- Search + Add -->
   <div class="search-bar">
     <form method="get" action="index.php">
       <input type="hidden" name="controller" value="news">
       <input type="hidden" name="action" value="index">
       <input type="text" name="key" value="<?php echo htmlspecialchars($key); ?>" placeholder="Nhập tiêu đề tin tức..." />
-
       <button type="submit" class="icon-btn" title="Tìm kiếm">
         <i class="fas fa-search"></i>
       </button>
-
       <a href="index.php?controller=news" class="icon-btn" title="Làm mới">
         <i class="fas fa-rotate-right"></i>
       </a>
@@ -267,12 +259,11 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     </a>
   </div>
 
-  <!-- Bảng tin tức -->
   <table class="table">
     <tr>
-      <th style="width: 100px; text-align:center">Ảnh</th>
+      <th style="width: 100px; text-align:center;">Ảnh</th>
       <th>Tiêu đề</th>
-      <th style="width: 120px; text-align:center">Nổi bật</th>
+      <th style="width: 120px; text-align:center;">Nổi bật</th>
       <th style="width: 200px; text-align:center;">Chức năng</th>
     </tr>
 
@@ -280,17 +271,27 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <?php foreach ($data as $rows): ?>
         <tr>
           <td style="text-align:center;">
-            <?php if (file_exists("../assets/upload/news/" . $rows->photo)): ?>
+            <?php if (!empty($rows->photo) && file_exists("../assets/upload/news/" . $rows->photo)): ?>
               <img src="../assets/upload/news/<?php echo $rows->photo; ?>" style="width: 90px;">
+            <?php else: ?>
+              <img src="../assets/no-image.png" style="width: 90px; opacity:0.5;">
             <?php endif; ?>
           </td>
-          <td><?php echo $rows->name; ?></td>
+          <td><?php echo htmlspecialchars($rows->name); ?></td>
           <td style="text-align:center;">
-            <?php echo $rows->hot == 1 ? "<span class='yes'>Yes</span>" : "<span class='no'>No</span>"; ?>
+            <?php 
+              echo $rows->hot == 1 
+                ? "<i class='fas fa-check-circle status-icon yes' title='Nổi bật'></i>"
+                : "<i class='fas fa-times-circle status-icon no' title='Không nổi bật'></i>";
+            ?>
           </td>
           <td style="text-align:center;">
-            <a href="index.php?controller=news&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit">Sửa</a>
-            <a href="index.php?controller=news&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" onclick="return window.confirm('Bạn có chắc muốn xóa tin tức này?');">Xóa</a>
+            <a href="index.php?controller=news&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit" title="Chỉnh sửa">
+              <i class="fas fa-pen"></i>
+            </a>
+            <a href="index.php?controller=news&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" title="Xóa" onclick="return window.confirm('Bạn có chắc muốn xóa tin tức này?');">
+              <i class="fas fa-trash"></i>
+            </a>
           </td>
         </tr>
       <?php endforeach; ?>
@@ -304,13 +305,13 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
   <!-- Pagination -->
   <ul class="pagination">
     <li class="disabled"><a href="#">Trang</a></li>
-    <?php
-    $currentPage = isset($_GET["page"]) ? (int)$_GET["page"] : 1;
-    for ($i = 1; $i <= $numPage; $i++):
-      $active = ($i == $currentPage) ? "active" : "";
+    <?php 
+      $currentPage = isset($_GET["p"]) ? (int)$_GET["p"] : 1;
+      for ($i = 1; $i <= $numPage; $i++):
+        $active = ($i == $currentPage) ? "active" : "";
     ?>
       <li class="<?php echo $active; ?>">
-        <a href="index.php?controller=news&page=<?php echo $i; ?>&key=<?php echo urlencode($key); ?>">
+        <a href="index.php?controller=news&p=<?php echo $i; ?>&key=<?php echo urlencode($key); ?>">
           <?php echo $i; ?>
         </a>
       </li>

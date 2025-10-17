@@ -387,6 +387,38 @@ body, button, input, select, textarea {
     <aside class="filter-sidebar">
       <div class="filter-title">BỘ LỌC</div>
 
+      <!-- FILTER: SUBCATEGORY -->
+        <div class="filter-divider"></div>
+        <div class="filter-section open" data-section="subcategory">
+          <div class="section-head">
+            <h4>Danh mục</h4>
+            <div class="caret">▾</div>
+          </div>
+          <div class="section-content" style="max-height:1000px;">
+            <ul class="filter-list">
+              <?php if (isset($subcategories) && count($subcategories) > 0): ?>
+                <li>
+                  <label>
+                    <input type="radio" name="subcategoryFilter" value="0"
+                      onchange="location.href='index.php?controller=products&action=categories&category_id=<?php echo $category_id; ?>'">
+                    Tất cả
+                  </label>
+                </li>
+                <?php foreach ($subcategories as $sub): ?>
+                  <li>
+                    <label>
+                      <input type="radio" name="subcategoryFilter" value="<?php echo $sub->id; ?>"
+                        onchange="location.href='index.php?controller=products&action=categories&category_id=<?php echo $category_id; ?>&subcategory_id=<?php echo $sub->id; ?>'">
+                      <?php echo htmlspecialchars($sub->name); ?>
+                    </label>
+                  </li>
+                <?php endforeach; ?>
+              <?php else: ?>
+                <li><span class="small-muted">Không có danh mục</span></li>
+              <?php endif; ?>
+            </ul>
+          </div>
+        </div>
       <!-- Toggleable section -->
       <div class="filter-divider"></div>
 
@@ -498,13 +530,6 @@ body, button, input, select, textarea {
                   THÊM VÀO GIỎ
                 </a>
 
-                <a title="Xem" class="card-icon-circle" href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
-                  <!-- small view icon (svg) -->
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 5C7 5 2.7 8.11 1 12c1.7 3.89 6 7 11 7s9.3-3.11 11-7c-1.7-3.89-6-7-11-7z" stroke="#333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
-                    <circle cx="12" cy="12" r="3" stroke="#333" stroke-width="1.2"></circle>
-                  </svg>
-                </a>
               </div>
             </div>
           </div>

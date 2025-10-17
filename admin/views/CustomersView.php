@@ -87,11 +87,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     border-color: var(--primary);
   }
 
-  .icon-btn i {
-    pointer-events: none;
-  }
-
-  /* Nút tìm kiếm màu vàng */
   .search-bar button.icon-btn {
     background: var(--primary);
     color: #111;
@@ -149,16 +144,18 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     background: #FFFDE7;
   }
 
-  /* Action buttons */
+  /* Action buttons (icon style) */
   .action-btn {
-    border: none;
-    padding: 6px 14px;
-    border-radius: var(--radius);
-    font-weight: 600;
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
     cursor: pointer;
     transition: var(--transition);
     margin: 0 4px;
+    border: none;
     text-decoration: none;
   }
 
@@ -168,6 +165,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-edit:hover {
     background: #2563EB;
+    transform: translateY(-1px);
   }
 
   .btn-delete {
@@ -176,6 +174,13 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   .btn-delete:hover {
     background: #DC2626;
+    transform: translateY(-1px);
+  }
+
+  .btn-edit i,
+  .btn-delete i {
+    font-size: 16px;
+    color: #fff;
   }
 
   /* Pagination */
@@ -204,17 +209,11 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     color: #111;
   }
 
-  .pagination .disabled a {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
   .pagination li.active a {
     background: var(--primary);
     color: #111;
     border-color: var(--primary);
     font-weight: 700;
-    pointer-events: none;
   }
 
   a {
@@ -246,7 +245,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     </a>
   </div>
 
-  <!-- Bảng khách hàng -->
   <table class="table">
     <tr>
       <th style="width: 60px; text-align:center;">ID</th>
@@ -255,8 +253,9 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <th>Địa chỉ</th>
       <th>Số điện thoại</th>
       <th>Mật khẩu</th>
-      <th style="width: 180px; text-align:center;">Chức năng</th>
+      <th style="width: 160px; text-align:center;">Chức năng</th>
     </tr>
+
     <?php if (!empty($data)): ?>
       <?php foreach ($data as $rows): ?>
         <tr>
@@ -267,8 +266,12 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
           <td><?php echo htmlspecialchars($rows->phone); ?></td>
           <td><?php echo htmlspecialchars($rows->password); ?></td>
           <td style="text-align:center;">
-            <a href="index.php?controller=customers&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit">Sửa</a>
-            <a href="index.php?controller=customers&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" onclick="return confirm('Bạn có chắc muốn xóa khách hàng này?');">Xóa</a>
+            <a href="index.php?controller=customers&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit" title="Chỉnh sửa">
+              <i class="fas fa-pen"></i>
+            </a>
+            <a href="index.php?controller=customers&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" title="Xóa" onclick="return confirm('Bạn có chắc muốn xóa khách hàng này?');">
+              <i class="fas fa-trash"></i>
+            </a>
           </td>
         </tr>
       <?php endforeach; ?>
@@ -279,7 +282,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     <?php endif; ?>
   </table>
 
-  <!-- Pagination -->
   <ul class="pagination">
     <li class="disabled"><a href="#">Trang</a></li>
     <?php
