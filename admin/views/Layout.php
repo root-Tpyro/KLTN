@@ -216,6 +216,15 @@
       <i class="bi bi-box-seam"></i> Sản phẩm
     </a>
 
+    <a href="index.php?controller=brands" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'brands') ? 'active' : ''; ?>">
+      <i class="bi bi-star"></i> Thương hiệu
+    </a>
+
+    <a href="index.php?controller=suppliers" 
+      class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'suppliers') ? 'active' : ''; ?>">
+      <i class="bi bi-truck"></i> Nhà cung cấp
+    </a>
+
     <a href="index.php?controller=orders" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'orders') ? 'active' : ''; ?>">
       <i class="bi bi-cart"></i> Đơn hàng
     </a>

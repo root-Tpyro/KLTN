@@ -2,6 +2,10 @@
 // View: Profile Page
 // Biến $user được truyền từ Controller
 ?>
+<?php
+// load LayoutTrangMoi.php
+$this->layoutPath = "LayoutTTrong.php";
+?>
 
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -30,11 +34,11 @@
         to { opacity: 1; transform: translateY(0); }
     }
 
-    .profile-header {
+   .profile-header {
         background: linear-gradient(135deg, #f8e21c, #fdf59a);
         color: #2c2c2c;
         text-align: center;
-        padding: 60px 20px 90px;
+        padding: 60px 20px 100px;
         font-weight: 700;
         font-size: 26px;
         position: relative;
@@ -47,10 +51,6 @@
         border: 5px solid #fff;
         object-fit: cover;
         box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        position: absolute;
-        bottom: -60px;
-        left: 50%;
-        transform: translateX(-50%);
         background-color: #fff;
     }
 
@@ -148,25 +148,41 @@
         .info-item span { text-align: left; }
         .btn-edit, .btn-logout { width: 100%; justify-content: center; margin: 6px 0; }
     }
+    .profile-avatar-wrapper {
+        position: absolute;
+        bottom: -90px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .profile-name {
+        margin-top: 12px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #2c2c2c;
+    }
 </style>
 
 <div class="profile-container">
-    <div class="profile-header">
+   <div class="profile-header">
         Thông Tin Tài Khoản
-        <img 
-            src="<?= htmlspecialchars($user->avatar ?? 'public/upload/avatar-default.png') ?>" 
-            alt="Avatar" 
-            class="avatar"
-            onerror="this.src='public/upload/avatar-default.png'"
-        >
+        <div class="profile-avatar-wrapper">
+            <img 
+                src="<?= htmlspecialchars($user->avatar ?? 'public/upload/avatar-default.png') ?>" 
+                alt="Avatar" 
+                class="avatar"
+                onerror="this.src='public/upload/avatar-default.png'"
+            >
+            <div class="profile-name">
+                <?= htmlspecialchars($user->name ?? '') ?>
+            </div>
+        </div>
     </div>
 
     <div class="profile-body">
         <div class="profile-info">
-            <div class="info-item">
-                <label><i class="fa-solid fa-user"></i> Họ tên:</label>
-                <span><?= htmlspecialchars($user->name ?? '') ?></span>
-            </div>
             <div class="info-item">
                 <label><i class="fa-solid fa-envelope"></i> Email:</label>
                 <span><?= htmlspecialchars($user->email ?? '') ?></span>

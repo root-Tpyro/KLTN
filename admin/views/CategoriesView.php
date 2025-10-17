@@ -3,6 +3,8 @@
   $this->layoutPath = "Layout.php";
   $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 ?>
+
+<!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
@@ -80,12 +82,13 @@ h2 {
   background: var(--primary);
   color: #111;
   border-color: var(--primary);
+  transform: translateY(-1px);
 }
 .icon-btn i {
   pointer-events: none;
 }
 
-/* 👇 Nút tìm kiếm: màu vàng */
+/* Nút tìm kiếm và reset */
 .search-form button.icon-btn {
   background: var(--primary);
   color: #111;
@@ -96,8 +99,6 @@ h2 {
   background: var(--primary-hover);
   transform: translateY(-1px);
 }
-
-/* 👇 Nút reset: màu trắng như mặc định */
 .search-form a.icon-btn {
   background: var(--surface);
   color: var(--text);
@@ -109,7 +110,7 @@ h2 {
   border-color: var(--primary);
 }
 
-/* Nút Thêm danh mục */
+/* Nút thêm */
 .btn-primary {
   background: var(--primary);
   color: #111;
@@ -150,26 +151,33 @@ h2 {
   background: #FFFDE7;
 }
 
-/* Yes/No */
-.yes {
-  color: #16A34A;
-  font-weight: 600;
+/* Icon trạng thái Yes/No */
+.status-icon {
+  font-size: 20px;
+  transition: transform 0.2s ease;
 }
-.no {
+.status-icon.yes {
+  color: #16A34A;
+}
+.status-icon.no {
   color: #DC2626;
-  font-weight: 600;
+}
+.status-icon:hover {
+  transform: scale(1.1);
 }
 
 /* Action buttons */
 .action-btn {
-  border: none;
-  padding: 6px 14px;
-  border-radius: var(--radius);
-  font-weight: 600;
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   cursor: pointer;
   transition: var(--transition);
   margin: 0 4px;
+  border: none;
   text-decoration: none;
 }
 .btn-edit {
@@ -177,12 +185,19 @@ h2 {
 }
 .btn-edit:hover {
   background: #2563EB;
+  transform: translateY(-1px);
 }
 .btn-delete {
   background: var(--delete);
 }
 .btn-delete:hover {
   background: #DC2626;
+  transform: translateY(-1px);
+}
+.btn-edit i,
+.btn-delete i {
+  font-size: 16px;
+  color: #fff;
 }
 
 /* Pagination */
@@ -208,6 +223,14 @@ h2 {
   background: var(--primary);
   color: #111;
 }
+.pagination li.active a {
+  background: var(--primary);
+  color: #111;
+  border-color: var(--primary);
+  font-weight: 700;
+  pointer-events: none;
+}
+
 a {
   color: var(--text);
   text-decoration: none;
@@ -216,14 +239,6 @@ a {
 }
 a:hover {
   text-decoration: none;
-}
-
-.pagination li.active a {
-  background: var(--primary);
-  color: #111;
-  border-color: var(--primary);
-  font-weight: 700;
-  pointer-events: none;
 }
 </style>
 
@@ -265,11 +280,22 @@ a:hover {
       <tr>
         <td><?php echo $rows->name; ?></td>
         <td style="text-align:center;">
-          <?php echo $rows->displayhomepage==1 ? "<span class='yes'>Yes</span>" : "<span class='no'>No</span>"; ?>
+          <?php 
+            echo $rows->displayhomepage==1 
+              ? "<i class='fas fa-check-circle status-icon yes' title='Hiển thị'></i>" 
+              : "<i class='fas fa-times-circle status-icon no' title='Không hiển thị'></i>"; 
+          ?>
         </td>
         <td style="text-align:center;">
-          <a href="index.php?controller=categories&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit">Sửa</a>
-          <a href="index.php?controller=categories&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" onclick="return window.confirm('Bạn có chắc muốn xóa danh mục này?');">Xóa</a>
+          <a href="index.php?controller=categories&action=update&id=<?php echo $rows->id; ?>" 
+             class="action-btn btn-edit" title="Chỉnh sửa">
+            <i class="fas fa-pen"></i>
+          </a>
+          <a href="index.php?controller=categories&action=delete&id=<?php echo $rows->id; ?>" 
+             class="action-btn btn-delete" title="Xóa" 
+             onclick="return window.confirm('Bạn có chắc muốn xóa danh mục này?');">
+            <i class="fas fa-trash"></i>
+          </a>
         </td>
       </tr>
 
@@ -280,11 +306,22 @@ a:hover {
       <tr>
         <td style="padding-left: 30px;">↳ <?php echo $rowsSub->name; ?></td>
         <td style="text-align:center;">
-          <?php echo $rowsSub->displayhomepage==1 ? "<span class='yes'>Yes</span>" : "<span class='no'>No</span>"; ?>
+          <?php 
+            echo $rowsSub->displayhomepage==1 
+              ? "<i class='fas fa-check-circle status-icon yes' title='Hiển thị'></i>" 
+              : "<i class='fas fa-times-circle status-icon no' title='Không hiển thị'></i>"; 
+          ?>
         </td>
         <td style="text-align:center;">
-          <a href="index.php?controller=categories&action=update&id=<?php echo $rowsSub->id; ?>" class="action-btn btn-edit">Sửa</a>
-          <a href="index.php?controller=categories&action=delete&id=<?php echo $rowsSub->id; ?>" class="action-btn btn-delete" onclick="return window.confirm('Bạn có chắc muốn xóa danh mục này?');">Xóa</a>
+          <a href="index.php?controller=categories&action=update&id=<?php echo $rowsSub->id; ?>" 
+             class="action-btn btn-edit" title="Chỉnh sửa">
+            <i class="fas fa-pen"></i>
+          </a>
+          <a href="index.php?controller=categories&action=delete&id=<?php echo $rowsSub->id; ?>" 
+             class="action-btn btn-delete" title="Xóa" 
+             onclick="return window.confirm('Bạn có chắc muốn xóa danh mục này?');">
+            <i class="fas fa-trash"></i>
+          </a>
         </td>
       </tr>
       <?php endforeach; ?>
@@ -303,7 +340,7 @@ a:hover {
         $active = ($i == $currentPage) ? "active" : "";
     ?>
       <li class="<?php echo $active; ?>">
-        <a href="index.php?controller=products&page=<?php echo $i; ?>&key=<?php echo urlencode($key); ?>">
+        <a href="index.php?controller=categories&page=<?php echo $i; ?>&key=<?php echo urlencode($key); ?>">
           <?php echo $i; ?>
         </a>
       </li>

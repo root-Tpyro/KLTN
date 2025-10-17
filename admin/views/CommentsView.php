@@ -36,6 +36,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     margin-bottom: 20px;
   }
 
+  /* --- Search bar --- */
   .search-bar {
     display: flex;
     gap: 10px;
@@ -97,6 +98,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     transform: translateY(-1px);
   }
 
+  /* --- Table --- */
   .table {
     width: 100%;
     border-collapse: collapse;
@@ -140,33 +142,28 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     box-shadow: 0 0 0 2px rgba(248, 226, 28, 0.25);
   }
 
-  .btn-send {
-    margin-top: 6px;
-    background: var(--primary);
-    color: #111;
-    border: none;
-    padding: 8px 14px;
+  /* --- Buttons --- */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    width: 38px;
     border-radius: var(--radius);
-    font-weight: 600;
+    border: none;
     cursor: pointer;
     transition: var(--transition);
+    font-size: 18px;
+  }
+
+  .btn-send {
+    background: var(--primary);
+    color: #111;
   }
 
   .btn-send:hover {
     background: var(--primary-hover);
     transform: translateY(-1px);
-  }
-
-  .btn-hide, .btn-show {
-    display: inline-block;
-    margin-top: 6px;
-    padding: 6px 12px;
-    font-weight: 600;
-    border-radius: var(--radius);
-    cursor: pointer;
-    border: none;
-    transition: var(--transition);
-    text-align: center;
   }
 
   .btn-hide {
@@ -187,6 +184,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     background: #16a34a;
   }
 
+  /* --- Pagination --- */
   .pagination {
     display: flex;
     gap: 6px;
@@ -257,7 +255,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <th>Bình luận</th>
       <th style="width: 90px; text-align:center;">Đánh giá</th>
       <th style="width: 160px;">Thời gian</th>
-      <th style="width: 220px;">Phản hồi Admin</th>
+      <th style="width: 160px;">Phản hồi Admin</th>
       <th style="width: 120px; text-align:center;">Trạng thái</th>
     </tr>
 
@@ -270,23 +268,25 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
           <td><?php echo htmlspecialchars($rows->comment); ?></td>
           <td style="text-align:center;"><?php echo (int)$rows->rating; ?>/5</td>
           <td><?php echo htmlspecialchars($rows->created_at); ?></td>
-          <td>
+          <td style="text-align:center;">
             <form method="post" action="index.php?controller=comments&action=reply" style="margin:0;">
               <input type="hidden" name="id" value="<?php echo $rows->id; ?>">
               <textarea name="admin_reply" rows="2"><?php echo htmlspecialchars($rows->admin_reply ?: ''); ?></textarea>
-              <button type="submit" class="btn-send">Gửi</button>
+              <button type="submit" class="btn-icon btn-send" title="Gửi phản hồi">
+                <i class="fas fa-paper-plane"></i>
+              </button>
             </form>
           </td>
           <td style="text-align:center;">
             <?php if ($rows->visible == 1): ?>
               <a href="index.php?controller=comments&action=hide&id=<?php echo $rows->id; ?>" 
-                 class="btn-hide" onclick="return confirm('Ẩn bình luận này?')">
-                 Ẩn
+                 class="btn-icon btn-hide" title="Ẩn bình luận" onclick="return confirm('Ẩn bình luận này?')">
+                 <i class="fas fa-eye-slash"></i>
               </a>
             <?php else: ?>
               <a href="index.php?controller=comments&action=show&id=<?php echo $rows->id; ?>" 
-                 class="btn-show" onclick="return confirm('Hiển thị lại bình luận này?')">
-                 Hiển thị
+                 class="btn-icon btn-show" title="Hiển thị lại bình luận" onclick="return confirm('Hiển thị lại bình luận này?')">
+                 <i class="fas fa-eye"></i>
               </a>
             <?php endif; ?>
           </td>

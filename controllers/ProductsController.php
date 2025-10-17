@@ -1,37 +1,27 @@
 <?php
-//load file model
 include "models/ProductsModel.php";
+
 class ProductsController extends Controller
 {
-	//ke thua class ProductsModel
 	use ProductsModel;
-	//liet ke so ban ghi
+
 	public function list()
 	{
-		// Load layout
 		$this->layoutPath = "LayoutTrangChu.php";
-
-		// Lấy trang hiện tại từ URL
 		$currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 		$categoriesPerPage = 2;
-
-		// Tính offset
 		$offset = ($currentPage - 1) * $categoriesPerPage;
 
-		// Lấy danh mục cho trang hiện tại
 		$categories = $this->modelGetCategoriesPaginated($categoriesPerPage, $offset);
 
-		// Lấy sản phẩm theo danh mục
 		$products = [];
 		foreach ($categories as $category) {
 			$products[$category->id] = $this->modelGetProducts($category->id);
 		}
 
-		// Tính tổng số trang
 		$totalCategories = $this->modelTotalCategories();
 		$totalPages = ceil($totalCategories / $categoriesPerPage);
 
-		// Truyền dữ liệu cho view
 		$this->loadView("ProductListView.php", [
 			'categories' => $categories,
 			'products' => $products,
@@ -40,118 +30,100 @@ class ProductsController extends Controller
 		]);
 	}
 
-
 	public function categories()
 	{
-		//quy dinh so ban ghi mot trang
+		$this->layoutPath = "LayoutTrangChu.php";
 		$recordPerPage = 20;
-		//tinh so trang
-		//ham ceil la ham lay tran. VD: ceil(2.1) = 3
 		$numPage = ceil($this->modelTotal() / $recordPerPage);
-		//lay danh sach cac ban ghi co phan trang
 		$data = $this->modelRead($recordPerPage);
-		//goi view, truyen du lieu ra view
-		$this->loadView("ProductsCategoriesView.php", ["data" => $data, "numPage" => $numPage]);
-	}
-	//chi tiet san pham
-	public function detail()
-	{
-		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? $_GET["id"] : 0;
 
-		// Lấy chi tiết sản phẩm
-		$record = $this->modelGetRecord($id);
+		$category_id = isset($_GET["category_id"]) ? (int)$_GET["category_id"] : 0;
+		$subcategories = $this->modelGetSubCategories($category_id);
+		$brands = $this->modelGetBrands($category_id);
 
-		// Lấy tất cả bình luận của sản phẩm
-		$comments = $this->modelGetComments($id);
-
-		// Truyền dữ liệu vào view: thông tin sản phẩm và các bình luận
-		$this->loadView("ProductsDetailView.php", [
-			"record" => $record,
-			"comments" => $comments  // Truyền các bình luận vào view
+		$this->loadView("ProductsCategoriesView.php", [
+			"data" => $data,
+			"numPage" => $numPage,
+			"subcategories" => $subcategories,
+			"brands" => $brands
 		]);
 	}
 
-	//danh gia so sao
-	public function rating()
-
-
-
-
+	public function detail()
 	{
-		$id = isset($_GET["id"]) ? $_GET["id"] : 0;
+		$this->layoutPath = "LayoutTrangChu.php";
+		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? (int)$_GET["id"] : 0;
 
+		$record = $this->modelGetRecord($id);
+		$comments = $this->modelGetComments($id);
 
-
-
-
-		$star = isset($_GET["star"]) ? $_GET["star"] : 0;
-
-
-
-
-		//insert thong tin vao bao rating
-		$conn = Connection::getInstance();
-		$query = $conn->prepare("insert into rating set product_id=:var_product_id, star=:var_star");
-		$query->execute(array("var_product_id" => $id, "var_star" => $star));
-		//di chuyen den trang chi tiet san pham
-		header("location:index.php?controller=products&action=detail&id=$id");
+		$this->loadView("ProductsDetailView.php", [
+			"record" => $record,
+			"comments" => $comments
+		]);
 	}
-	//lay so sao tuong ung voi id truyen vao
+
+	public function rating()
+	{
+		$id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+		$star = isset($_GET["star"]) ? (int)$_GET["star"] : 0;
+
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("INSERT INTO rating SET product_id = :product_id, star = :star");
+		$query->execute(["product_id" => $id, "star" => $star]);
+
+		header("Location: index.php?controller=products&action=detail&id=$id");
+		exit();
+	}
+
 	public function getStar($id, $star)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->query("select id from rating where product_id=$id and star=$star");
-		//dem so ban ghi tra ve
+		$query = $conn->query("SELECT id FROM rating WHERE product_id = $id AND star = $star");
 		return $query->rowCount();
 	}
+
 	public function ajax()
 	{
-		//lay bien key truyen tu url
-		$key = isset($_GET["key"]) ? $_GET["key"] : "";
+		$key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 		$conn = Connection::getInstance();
-		$query = $conn->query("select * from products where name like '%$key%'");
-		$result = $query->fetchAll();
-		$strResult = "";
-		foreach ($result as $rows)
-			$strResult = $strResult . "<li><img src='assets/upload/products/{$rows->photo}'><a href='index.php?controller=products&action=detail&id={$rows->id}'>{$rows->name}</a></li>";
-		echo $strResult;
+		$query = $conn->prepare("SELECT * FROM products WHERE name LIKE :key");
+		$query->execute(['key' => "%$key%"]);
+		$result = $query->fetchAll(PDO::FETCH_OBJ);
+
+		foreach ($result as $rows) {
+			echo "<li><img src='assets/upload/products/{$rows->photo}'><a href='index.php?controller=products&action=detail&id={$rows->id}'>{$rows->name}</a></li>";
+		}
 	}
+
 	public function addComment()
 	{
 		$productId = isset($_POST['product_id']) ? (int)$_POST['product_id'] : 0;
-		$comment   = isset($_POST['comment']) ? trim($_POST['comment']) : '';
-		$rating    = isset($_POST['rating']) ? (int)$_POST['rating'] : 0;
+		$comment = isset($_POST['comment']) ? trim($_POST['comment']) : '';
+		$rating = isset($_POST['rating']) ? (int)$_POST['rating'] : 0;
 
-		// Kiểm tra nếu khách hàng đã đăng nhập
 		if (isset($_SESSION['customer_id']) && $_SESSION['customer_id'] > 0) {
 			$customerId = $_SESSION['customer_id'];
 
-			// Thêm bình luận vào CSDL
 			if ($productId > 0 && $comment !== '') {
 				$this->modelAddComment($productId, $comment, $rating, $customerId);
 				$_SESSION['toast_message'] = 'Gửi bình luận thành công';
 			}
 
-			// 🔑 Redirect để tránh gửi lại form khi refresh
 			header("Location: index.php?controller=products&action=detail&id=$productId");
 			exit();
 		} else {
-			// Nếu chưa đăng nhập, chuyển hướng về trang đăng nhập
 			header("Location: index.php?controller=account&action=login");
 			exit();
 		}
 	}
 
-
-
-	// Giả sử bạn có một phương thức trong controller để lấy tên khách hàng từ ID
 	public function getCustomerNameById($customer_id)
 	{
-		$sql = "SELECT name FROM customers WHERE id = :customer_id";
-		$stmt = $this->db->prepare($sql);
-		$stmt->bindParam(':customer_id', $customer_id, PDO::PARAM_INT);
-		$stmt->execute();
-		$customer = $stmt->fetch(PDO::FETCH_ASSOC);
-		return $customer ? $customer['name'] : 'Khách vãng lai';  // Trả về tên khách hàng hoặc 'Khách vãng lai'
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("SELECT name FROM customers WHERE id = :customer_id");
+		$query->execute(['customer_id' => $customer_id]);
+		$customer = $query->fetch(PDO::FETCH_OBJ);
+		return $customer ? $customer->name : 'Khách vãng lai';
 	}
 }
