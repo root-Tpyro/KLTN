@@ -46,7 +46,7 @@ trait HomeModel
 						SELECT id FROM categories WHERE id = :category_id OR parent_id = :category_id
 					)
 					ORDER BY id DESC
-					LIMIT 6
+					LIMIT 10
 				");
 				$query->execute([':category_id' => $category_id]);
 				return $query->fetchAll();

@@ -154,6 +154,67 @@ $this->layoutPath = "LayoutTChu.php";
     max-width: 1400px;
     padding: 0 20px;
   }
+  .benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.benefit-box {
+  display: flex;
+  align-items: center;
+  background-color: #f8f8f8;
+  border-radius: 6px;
+  padding: 12px 20px;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  font-family: 'Quicksand', sans-serif;
+}
+
+.benefit-box img {
+  width: 45px;
+  height: 45px;
+  margin-right: 10px;
+  object-fit: contain;
+}
+
+.benefit-box span {
+  font-weight: 600;
+  color: #000;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.benefit-box:hover {
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 991px) {
+  .benefit-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  .benefit-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .benefit-box {
+    padding: 10px 12px;
+  }
+  .benefit-box img {
+    width: 36px;
+    height: 36px;
+  }
+  .benefit-box span {
+    font-size: 14px;
+  }
+}
+
 
   .page-content .benefit-item {
     display: flex;
@@ -166,7 +227,7 @@ $this->layoutPath = "LayoutTChu.php";
     cursor: pointer;
   }
 
-  .benefit-item:hover {
+  .page-content .benefit-item:hover {
     background: #fff;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     transform: translateY(-3px);
@@ -255,14 +316,13 @@ $this->layoutPath = "LayoutTChu.php";
   flex-direction: column;
   position: relative;
   transition: box-shadow .18s ease, transform .18s ease;
-  min-height: 310px; /* ✅ giảm từ 360px xuống 310px */
+  min-height: 180px; /* ✅ giảm từ 360px xuống 310px */
   max-width: 100%; /* đảm bảo không tràn */
 }
 
-.product-card:hover {
+.page-content .product-card:hover {
   box-shadow: 0 10px 30px rgba(0,0,0,0.08);
   transform: translateY(-4px);
-  width: 85%; /* ✅ nhỏ hơn 90% */
 }
 
 /* Discount badge */
@@ -294,12 +354,12 @@ $this->layoutPath = "LayoutTChu.php";
 /* Image */
 .product-card .image-wrap {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #fff;
-  padding: 10px;
+  padding: 8px;
   border-bottom: 1px solid #f7f7f7;
   overflow: hidden;
 }
@@ -311,7 +371,7 @@ $this->layoutPath = "LayoutTChu.php";
   transition: transform .25s ease;
 }
 
-.product-card:hover .image-wrap img {
+.page-content .product-card:hover .image-wrap img {
   transform: scale(1.05);
 }
 
@@ -384,7 +444,7 @@ $this->layoutPath = "LayoutTChu.php";
   text-decoration: none;
 }
 
-.add-cart-btn:hover {
+.page-content .add-cart-btn:hover {
   background: #222;
 }
 
@@ -398,12 +458,6 @@ $this->layoutPath = "LayoutTChu.php";
   line-height: 18px;
   font-size: 12px;
 }
-
-  /* Banner */
-  .widebanner img {
-    width: 100%;
-    margin: 20px 0;
-  }
 
 
   /* ===== DANH MỤC HOT ===== */
@@ -457,7 +511,7 @@ $this->layoutPath = "LayoutTChu.php";
   transition: transform 0.3s ease;
 }
 
-.hot-category-item:hover {
+.page-content .hot-category-item:hover {
   transform: translateY(-5px);
 }
 
@@ -519,7 +573,7 @@ $this->layoutPath = "LayoutTChu.php";
   transition: transform 0.3s;
 }
 
-.sub-banner-grid img:hover {
+.page-content .sub-banner-grid img:hover {
   transform: scale(1.02);
 }
 
@@ -531,9 +585,35 @@ $this->layoutPath = "LayoutTChu.php";
 }
 
 .category-title {
-  font-size: 20px;
+  flex: 1;
+  text-align: center;
+}
+
+.category-title h2 {
+  font-size: 28px;
   font-weight: 700;
-  color: #333;
+  color: #222;
+}
+
+.category-banner-wrapper {
+  width: 100vw; /* full chiều rộng trình duyệt */
+  margin-left: calc(50% - 50vw); /* căn giữa tuyệt đối */
+  margin-right: calc(50% - 50vw);
+  text-align: center;
+  overflow: hidden;
+  background: #fff; /* tuỳ chọn, để tránh lộ nền ngoài */
+  padding: 0;
+  margin-bottom: -20px;
+}
+
+.category-banner {
+  width: 100%;
+  max-width: 500px; /* giới hạn bề rộng banner */
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+  transition: transform 0.3s ease;
 }
 
 .see-more {
@@ -543,7 +623,7 @@ $this->layoutPath = "LayoutTChu.php";
   transition: color 0.2s ease;
 }
 
-.see-more:hover {
+.page-content .see-more:hover {
   color: #b71c1c;
   text-decoration: underline;
 }
@@ -565,13 +645,457 @@ $this->layoutPath = "LayoutTChu.php";
   transition: all 0.25s ease;
 }
 
-.view-all-btn:hover {
+.page-content .view-all-btn:hover {
   background: #000;
   color: #fff;
   transform: translateY(-2px);
 }
 
+.tabs-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
 
+.tabs-container h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #222;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-buttons button {
+  background: #f3f3f3;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.page-content .nav-buttons button:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* Slider */
+.product-slider {
+  margin-top: 0; /* 👈 gần như dính banner */
+}
+
+.product-track {
+  display: flex;
+  gap: 16px;
+  transition: transform 0.4s ease;
+}
+
+.product-card {
+  flex: 0 0 calc(16.66% - 14px); /* 6 sản phẩm mỗi hàng */
+}
+
+.category-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-title img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  margin-top: 2px;
+}
+
+.category-banner-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start; /* giữ nút không căn giữa */
+}
+
+.category-banner-row .nav-buttons {
+  position: absolute;
+  bottom: 10px; /* 👈 nằm sát đáy ảnh */
+  right: 60px; /* đặt góc phải ảnh */
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.category-banner-row .nav-buttons button {
+  background: #f3f3f3;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.page-content .category-banner-row .nav-buttons button:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* Giảm khoảng cách phần giới thiệu nước hoa */
+.category-intro {
+  text-align: center;
+  margin: 25px 0 10px !important; /* giảm từ 40px xuống 25px */
+}
+
+.category-intro h2 {
+  font-size: 22px !important;
+  font-weight: 600;
+  margin-bottom: 5px; /* giảm khoảng cách dưới */
+}
+
+.category-intro p {
+  font-size: 15px !important;
+  color: #555;
+  margin: 0 auto !important;
+  padding-bottom: 0 !important;
+  max-width: 600px;
+}
+
+/* Giảm padding trong thẻ .info của sản phẩm */
+.product-card .info {
+  padding: 8px 10px 10px !important; /* giảm từ 12px 14px 16px */
+  gap: 6px;
+}
+
+/* Giảm chiều cao tên sản phẩm để không chiếm quá nhiều chỗ */
+.product-card .name {
+  font-size: 13.5px !important;
+  height: 34px !important;
+}
+
+/* Giảm padding nút thêm vào giỏ */
+.add-cart-btn {
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
+  border-radius: 18px;
+}
+
+/* Giảm khoảng cách lưới sản phẩm */
+.product-grid {
+  gap: 14px !important;
+}
+
+/* Giảm margin section sản phẩm */
+.special-collection {
+  margin: 25px 0 !important;
+}
+
+.info-banner {
+  font-family: 'Quicksand', sans-serif;
+  margin-top: 50px;
+  background: #fff;
+}
+
+/* --- Dòng 1: Icon lợi ích & hotline --- */
+.benefits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  padding: 30px 20px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+
+.benefit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+}
+
+.benefit-item img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.benefit-item p {
+  font-size: 15px;
+  font-weight: 500;
+  color: #222;
+}
+
+/* Hotline & Store */
+.hotline, .store {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #F8E21C;
+  padding: 8px 18px;
+  border-radius: 25px;
+  font-weight: 600;
+  color: #000;
+}
+
+.hotline img, .store img {
+  width: 24px;
+  height: 24px;
+}
+
+.hotline-text span {
+  color: #c00;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.store-text span {
+  font-size: 15px;
+}
+
+/* --- Dòng 2: Đăng ký email & MXH --- */
+.subscribe {
+  background: #f8f8f8;
+  padding: 25px 40px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.subscribe-left h3,
+.subscribe-right h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #000;
+  margin-bottom: 10px;
+}
+
+.subscribe-left form {
+  display: flex;
+  gap: 10px;
+}
+
+.subscribe-left input {
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  padding: 10px 15px;
+  font-size: 14px;
+  min-width: 220px;
+  outline: none;
+}
+
+.subscribe-left button {
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.page-content .subscribe-left button:hover {
+  background: #222;
+}
+
+.socials {
+  display: flex;
+  gap: 10px;
+}
+
+.socials a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  color: #000;
+  transition: 0.3s;
+}
+
+.page-content .socials a:hover {
+  background: #000;
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .benefits {
+    gap: 20px;
+  }
+  .hotline, .store {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .subscribe {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+  .subscribe-left form {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+.widebanner {
+  width: 90%;
+  max-width: 1200px;
+  margin: 40px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  background: linear-gradient(90deg, #d3f2ff 0%, #f7e6ff 100%);
+}
+
+.widebanner img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.6s ease;
+}
+
+.footer-banner {
+  background: #fff;
+  margin-top: 40px;
+  border-top: 1px solid #eee;
+  font-family: 'Quicksand', sans-serif;
+}
+
+/* --- Dòng lợi ích --- */
+.footer-benefits {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 40px;
+  padding: 30px 15px;
+  text-align: center;
+}
+
+.footer-benefit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #222;
+  transition: all 0.3s ease;
+}
+
+.footer-benefit-item i {
+  font-size: 32px;
+  color: #000;
+  transition: transform 0.3s ease, color 0.3s ease;
+  text-decoration: none !important; /* ✅ ngăn icon bị gạch chân */
+}
+
+.page-content .footer-benefit-item:hover i {
+  color: #e53935;
+  transform: translateY(-3px);
+}
+
+.footer-benefit-item p {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* --- Đăng ký & MXH --- */
+.footer-subscribe {
+  background: #f8f8f8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  padding: 25px 50px;
+  flex-wrap: wrap;
+}
+
+.subscribe-left h3,
+.subscribe-right h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subscribe-left form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.subscribe-left input {
+  padding: 10px 16px;
+  border-radius: 30px;
+  border: 1px solid #ddd;
+  outline: none;
+  min-width: 240px;
+  font-size: 14px;
+}
+
+.subscribe-left button {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.page-content .subscribe-left button:hover {
+  background: #222;
+}
+
+.social-icons {
+  display: flex;
+  gap: 12px;
+}
+
+.social-icons a {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #000;
+  color: #000;
+  text-decoration: none !important; /* ✅ không gạch chân icon */
+  transition: all 0.3s;
+}
+
+.page-content .social-icons a:hover {
+  background: #000;
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .footer-subscribe {
+    flex-direction: column;
+    text-align: center;
+    padding: 25px 20px;
+  }
+  .subscribe-left form {
+    justify-content: center;
+  }
+}
 
   
 </style>
@@ -626,48 +1150,49 @@ $this->layoutPath = "LayoutTChu.php";
   <p>Đăng nhập để nhận nhiều ưu đãi</p>
 </div>
 
-<div class="benefit-grid">
-  <div class="benefit-item">
+<div class="benefit-grid"> 
+  <div class="benefit-box">
     <img src="assets/frontend/icons/1.png" alt="">
     <span>ƯU ĐÃI MEMBER</span>
   </div>
-  <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/2.png" alt="">
     <span>OUTLET GIÁ TỐT</span>
   </div>
-  <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/3.png" alt="">
     <span>MUA LÀ CÓ QUÀ</span>
   </div>
-  <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/4.png" alt="">
     <span>ĐỘC QUYỀN TẠI ABBW</span>
   </div>
-    <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/5.png" alt="">
     <span>SẢN PHẨM MỚI</span>
   </div>
-  <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/6.png" alt="">
     <span>FLASH SALE TỪ 99K</span>
   </div>
-  <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/7.png" alt="">
     <span>HOT DEAL</span>
   </div>
-  <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/8.png" alt="">
     <span>TÌM NƯỚC HOA</span>
   </div>
-  <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/9.png" alt="">
     <span>TÌM CỬA HÀNG ABBW</span>
   </div>
-    <div class="benefit-item">
+  <div class="benefit-box">
     <img src="assets/frontend/icons/10.png" alt="">
     <span>LA BEAUTY SPA</span>
   </div>
 </div>
+
 
 <!-- DANH MỤC HOT -->
 <div class="hot-category-section">
@@ -750,10 +1275,7 @@ $this->layoutPath = "LayoutTChu.php";
 </div>
 
 
-<!-- Banner -->
-<div class="widebanner">
-  <img src="assets/frontend/images/banner5.png" alt="Banner">
-</div>
+
 
 <!-- Danh mục sản phẩm -->
 <?php
@@ -762,66 +1284,155 @@ foreach ($categories as $rowsCategories):
 ?>
 <div class="special-collection">
   <div class="tabs-container">
-    <h2><?php echo $rowsCategories->name; ?></h2>
-  </div>
-  <div class="product-grid">
     <?php
-    $products = $this->modelGetProducts($rowsCategories->id);
-    foreach ($products as $rows):
-    ?>
-      <div class="product-card">
-        <?php if($rows->discount > 0): ?>
-          <div class="badge">-<?php echo $rows->discount; ?>%</div>
-        <?php endif; ?>
-
-        <div class="image-wrap">
-          <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
-            <img src="assets/upload/products/<?php echo $rows->photo; ?>" alt="<?php echo $rows->name; ?>">
-          </a>
-        </div>
-
-        <div class="info">
-        <span class="brand">
-            <?php echo htmlspecialchars($rows->brand); ?>
-        </span>
-
-          <h3 class="name">
-            <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
-              <?php echo $rows->name; ?>
-            </a>
-          </h3>
-          
-          <div class="price-row">
-            <span class="price-new"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</span>
+      $name = strtolower(trim($rowsCategories->name));
+      if ($name == "chăm sóc da mặt" || $name == "skincare") {
+        echo '
+        <div class="category-banner-wrapper">
+          <div class="category-banner-row">
+            <img class="category-banner" src="assets/frontend/banners/sub/home_imagebgitl.png" alt="Chăm sóc da mặt">
+            <div class="nav-buttons">
+              <button class="prev-btn" data-category="'.$rowsCategories->id.'">&#10094;</button>
+              <button class="next-btn" data-category="'.$rowsCategories->id.'">&#10095;</button>
+            </div>
           </div>
-          <div class="price-row">
-            <span class="price-old"><?php echo number_format($rows->price); ?>₫</span>
-          </div>          
-
-
-          <div class="action-row">
-            <a href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>" class="add-cart-btn">
-              <i class="fas fa-shopping-cart cart-icon"></i> Thêm vào giỏ
-            </a>
+        </div>';
+        
+      } elseif ($name == "make up") {
+        echo '
+        <div class="category-banner-wrapper">
+          <div class="category-banner-row">
+            <img class="category-banner" src="assets/frontend/banners/sub/home_imagebgitl2.png" alt="MAKE UP">
+            <div class="nav-buttons">
+              <button class="prev-btn" data-category="'.$rowsCategories->id.'">&#10094;</button>
+              <button class="next-btn" data-category="'.$rowsCategories->id.'">&#10095;</button>
+            </div>
           </div>
-        </div>
-      </div>
-    <?php endforeach; ?>
+        </div>';
+      } else {
+        echo '
+        <div class="tabs-container">
+          <div class="category-intro" style="text-align:center; margin: 40px 0 20px;">
+            <h2 style="font-size: 24px; font-weight: 600;">DEAL NƯỚC HOA BÙNG NỔ</h2>
+            <p style="font-size: 16px; color: #555; max-width: 700px; margin: 10px auto; float: left; padding-bottom: -10px;">
+              Chốt đơn ngay hôm nay
+            </p>
+          </div>
+        </div>';
+      }
+      ?>
+
   </div>
-        <div class="view-all-btn-wrapper">
-      <a a href="index.php?controller=products&action=categories&category_id=<?php echo $rowsCategories->id; ?>" 
-   class="view-all-btn">
+  </div>
+
+  <div class="product-slider" id="slider-<?php echo $rowsCategories->id; ?>">
+    <div class="product-track">
+      <?php
+      $products = $this->modelGetProducts($rowsCategories->id);
+      foreach ($products as $rows):
+      ?>
+        <div class="product-card">
+          <?php if($rows->discount > 0): ?>
+            <div class="badge">-<?php echo $rows->discount; ?>%</div>
+          <?php endif; ?>
+          <div class="image-wrap">
+            <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
+              <img src="assets/upload/products/<?php echo $rows->photo; ?>" alt="<?php echo $rows->name; ?>">
+            </a>
+          </div>
+          <div class="info">
+            <span class="brand"><?php echo htmlspecialchars($rows->brand); ?></span>
+            <h3 class="name">
+              <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
+                <?php echo $rows->name; ?>
+              </a>
+            </h3>
+            <div class="price-row">
+              <span class="price-new"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</span>
+              <span class="price-old"><?php echo number_format($rows->price); ?>₫</span>
+            </div>
+            <div class="action-row">
+              <a href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>" class="add-cart-btn">
+                <i class="fas fa-shopping-cart cart-icon"></i> Thêm vào giỏ
+              </a>
+            </div>
+            
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
+
+      <div class="view-all-btn-wrapper">
+        <a href="index.php?controller=products&action=categories&category_id=<?php echo $rowsCategories->id; ?>" class="view-all-btn">
           Xem tất cả <strong><?php echo $rowsCategories->name; ?></strong>
         </a>
       </div>
+  </div>
+
 </div>
 
 <?php endforeach; ?>
 
-<!-- Banner 2 -->
+ <!-- Banner -->
 <div class="widebanner">
-  <img src="assets/frontend/images/banner8.png" alt="Banner">
+  <img src="assets/frontend/images/banner5.png" alt="Banner">
 </div>
+
+<!-- Banner giới thiệu & đăng ký -->
+<section class="info-banner">
+  <div class="benefits">
+    <div class="benefit-item">
+      <img src="assets\frontend\icons\slogan_item_img_1.png" alt="">
+      <p>Thanh toán khi nhận hàng</p>
+    </div>
+    <div class="benefit-item">
+      <img src="assets\frontend\icons\slogan_item_img_2.png" alt="">
+      <p>Hàng chính hãng 100%</p>
+    </div>
+    <div class="benefit-item">
+      <img src="assets\frontend\icons\slogan_item_img_3.png" alt="">
+      <p>Săn sale mỗi ngày</p>
+    </div>
+    <div class="benefit-item">
+      <img src="assets\frontend\icons\slogan_item_img_4.png" alt="">
+      <p>Nước hoa giá tốt</p>
+    </div>
+
+    <div class="hotline">
+      <img src="assets\frontend\icons\slogan_hotline.png" alt="">
+      <div class="hotline-text">
+        <span>1900 88 68 99</span>
+      </div>
+    </div>
+    <div class="store">
+      <img src="assets\frontend\icons\slogan_branch.png" alt="">
+      <div class="store-text">
+        <span>Hệ thống cửa hàng ABBW</span>
+      </div>
+    </div>
+  </div>
+    
+  <div class="footer-subscribe">
+    <div class="subscribe-left">
+      <form>
+        <h3><i class="fa-solid fa-envelope-open-text"></i> Đăng ký nhận tin</h3>
+        <input type="email" placeholder="Nhập email của bạn..." required>
+        <button type="submit">Đăng ký</button>
+      </form>
+    </div>
+    <div class="subscribe-right">
+      <h3>Kết nối với chúng tôi</h3>
+      <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 
 </div>
 <script>
@@ -850,4 +1461,36 @@ dots.forEach(dot => {
     showSlide(index);
   });
 });
+
+// === SLIDER LOGIC CHO DANH MỤC ===
+document.querySelectorAll('.product-slider').forEach(slider => {
+  const track = slider.querySelector('.product-track');
+  const cards = track.querySelectorAll('.product-card');
+  const id = slider.id.replace('slider-', '');
+  const nextBtn = document.querySelector(`.next-btn[data-category="${id}"]`);
+  const prevBtn = document.querySelector(`.prev-btn[data-category="${id}"]`);
+
+  const visible = 6; // số lượng sản phẩm hiển thị
+  let index = 0;
+
+  function updateSlider() {
+    const cardWidth = cards[0].offsetWidth + 16; // tính cả gap
+    track.style.transform = `translateX(-${index * cardWidth}px)`;
+  }
+
+  nextBtn?.addEventListener('click', () => {
+    if (index < cards.length - visible) {
+      index++;
+      updateSlider();
+    }
+  });
+
+  prevBtn?.addEventListener('click', () => {
+    if (index > 0) {
+      index--;
+      updateSlider();
+    }
+  });
+});
+
 </script>
