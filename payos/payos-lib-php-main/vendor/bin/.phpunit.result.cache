@@ -1,0 +1,1 @@
+{"version":1,"defects":{"PayosTest::testWebhook":8,"PayosTest::testPaymentLink":8},"times":{"PayosTest::testPaymentLink":0.018,"PayosTest::testWebhook":1.772}}

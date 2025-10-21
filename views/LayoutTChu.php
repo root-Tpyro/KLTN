@@ -107,15 +107,6 @@
     <!-- end header -->
     <!-- Content -->
     <div class="container">
-        <!-- slide -->
-        <div class="carousel">
-            <div class="carousel-inner">
-                <div class="carousel-item"><img src="assets/frontend/images/banner2.png" alt="Ảnh 1"></div>
-                <div class="carousel-item"><img src="assets/frontend/images/banner3.png" alt="Ảnh 2"></div>
-                <div class="carousel-item"><img src="assets/frontend/images/banner4.png" alt="Ảnh 3"></div>
-            </div>
-        </div>
-        <!-- end slide -->
 
         <!-- main -->
         <div class="main">

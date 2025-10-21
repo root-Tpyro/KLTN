@@ -521,9 +521,10 @@ body, button, input, select, textarea {
 
               <div class="price-row">
                 <div class="price-new"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</div>
-                <div class="price-old"><?php echo number_format($rows->price); ?>₫</div>
               </div>
-
+              <div class="price-row">
+                              <div class="price-old"><?php echo number_format($rows->price); ?>₫</div>
+              </div>
               <div class="action-row">
                 <a class="add-cart-btn" href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>">
                   <span class="cart-icon">🛒</span>

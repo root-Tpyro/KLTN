@@ -1,3 +1,4 @@
+<header id="header" class="ab-header">
 <style>
   .my-search-box {
     position: relative;
