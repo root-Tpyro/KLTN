@@ -104,11 +104,20 @@ trait OrdersModel
     public function modelGetOrders($id)
     {
         $conn = Connection::getInstance();
-        $stmt = $conn->prepare("SELECT * FROM orders WHERE id = :id");
+        $stmt = $conn->prepare("
+        SELECT 
+            orders.*, 
+            coupons.code AS coupon_code, 
+            coupons.discount_percent AS discount_percent
+        FROM orders
+        LEFT JOIN coupons ON orders.coupon_id = coupons.id
+        WHERE orders.id = :id
+    ");
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetch(PDO::FETCH_OBJ);
     }
+
 
     // Lấy thông tin khách hàng
     public function modelGetCustomers($id)
@@ -130,14 +139,7 @@ trait OrdersModel
         return $stmt->fetch(PDO::FETCH_OBJ);
     }
 
-    // Xác nhận đã giao hàng
-    public function modelDelivery($id)
-    {
-        $conn = Connection::getInstance();
-        $stmt = $conn->prepare("UPDATE orders SET status = 1 WHERE id = :id");
-        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
-    }
+
 
     // Lấy danh sách sản phẩm trong đơn hàng
     public function modelListOrderDetails($id)

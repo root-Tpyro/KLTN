@@ -115,7 +115,7 @@ trait ProductsModel
 				c.rating, 
 				c.created_at, 
 				c.admin_reply, 
-				c.visible,            
+		          
 				cu.name AS customer_name
 			FROM comments c
 			LEFT JOIN customers cu ON c.customer_id = cu.id

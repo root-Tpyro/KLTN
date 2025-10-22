@@ -8,130 +8,203 @@ $total = $this->modelTotalOrder($id);
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
-  :root {
-    --primary: #F8E21C;
-    --primary-hover: #e0cb12;
-    --bg: #F9FAFB;
-    --surface: #FFFFFF;
-    --border: #E5E7EB;
-    --text: #1E293B;
-    --muted: #6B7280;
-    --radius: 12px;
-    --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    --transition: all 0.25s ease;
+  /* === CHỈ CSS RIÊNG CHO TRANG NÀY === */
+  .order-detail-page {
+    font-family: inherit;
+    color: #1e293b;
   }
 
-  body {
-    font-family: "Quicksand", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-
-  /* HEADER */
-  .order-header {
+  .order-detail-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 25px;
+    justify-content: space-between;
+    margin-bottom: 24px;
   }
 
-  .order-header h1 {
-    font-size: 24px;
+  .order-detail-header h1 {
+    font-size: 22px;
     font-weight: 700;
-    color: var(--text);
   }
 
-  .order-header small {
-    color: var(--muted);
-    font-weight: 500;
-  }
-
-  .btn-back {
-    display: inline-flex;
+  .order-detail-header .btn-back {
+    display: flex;
     align-items: center;
     gap: 8px;
     background: #ef4444;
     color: #fff;
-    padding: 10px 18px;
-    border-radius: var(--radius);
+    border-radius: 8px;
+    padding: 8px 14px;
     font-weight: 600;
     text-decoration: none;
-    transition: var(--transition);
+    transition: 0.25s;
   }
 
-  .btn-back:hover {
+  .order-detail-header .btn-back:hover {
     background: #dc2626;
-    transform: translateY(-1px);
   }
 
-  /* MAIN LAYOUT */
-  .order-layout {
+  .order-detail-layout {
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 24px;
   }
 
   @media (max-width: 900px) {
-    .order-layout {
+    .order-detail-layout {
       grid-template-columns: 1fr;
     }
   }
 
-  /* LEFT PANEL */
-  .order-left {
-    background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
-    padding: 20px;
+
+  /* ORDER META */
+  .order-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
   }
 
-  .order-left h2 {
+  .order-meta strong {
     font-weight: 700;
-    margin-bottom: 15px;
+  }
+
+  .order-meta span {
+    font-size: 14px;
+    color: #6b7280;
   }
 
   /* STATUS BADGE */
+  /* === Badge trạng thái hiện đại hơn === */
   .status-badge {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 15px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: #e8fcef;
+    color: #16a34a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   }
 
+  .status-badge i {
+    font-size: 10px;
+  }
+
+  /* Icon sẽ theo màu của trạng thái */
+  .status-pending i {
+    color: #b45309 !important;
+  }
+
+  .status-processing i {
+    color: #2563eb !important;
+  }
+
+  .status-shipping i {
+    color: #15803d !important;
+  }
+
+  .status-completed i {
+    color: #065f46 !important;
+  }
+
+  .status-cancelled i {
+    color: #b91c1c !important;
+  }
+
+
+  /* Tùy theo trạng thái đổi màu */
+  /* === Badge trạng thái chuẩn màu theo từng trạng thái === */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: #e8fcef;
+    color: #16a34a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .status-badge i {
+    font-size: 10px;
+  }
+
+  /* === Các trạng thái cụ thể (đè ưu tiên bằng !important) === */
   .status-pending {
-    background: #fef3c7;
-    color: #92400e;
+    background: #fff7e6 !important;
+    color: #b45309 !important;
   }
 
   .status-processing {
-    background: #dbeafe;
-    color: #1e40af;
+    background: #e0f2fe !important;
+    color: #2563eb !important;
   }
 
   .status-shipping {
-    background: #dcfce7;
-    color: #166534;
+    background: #dcfce7 !important;
+    color: #15803d !important;
   }
 
   .status-completed {
-    background: #bbf7d0;
-    color: #14532d;
+    background: #d1fae5 !important;
+    color: #065f46 !important;
   }
 
   .status-cancelled {
-    background: #fee2e2;
-    color: #991b1b;
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+  }
+
+
+  /* === Đơn hàng / Ngày đặt to và rõ hơn === */
+  .order-meta strong {
+    font-size: 17px;
+    color: #1a1a1a;
+  }
+
+  .order-meta span {
+    font-size: 15px;
+    color: #4b5563;
+  }
+
+  /* === Khoảng cách giữa các dòng trong thông tin khách hàng === */
+  .order-card .info-line {
+    margin-bottom: 18px;
+  }
+
+  /* === Làm nổi bật phần thanh toán === */
+  .order-card .info-line:nth-last-child(2) span {
+    color: #2563eb;
+    /* xanh dương cho phương thức thanh toán */
+    font-weight: 600;
+  }
+
+  .order-card .info-line:last-child span {
+    color: #eab308;
+    /* vàng cho chưa thanh toán */
+    font-weight: 600;
+  }
+
+  .order-card .info-line:last-child span:contains("✅ Đã thanh toán") {
+    color: #16a34a !important;
+    /* xanh lá cho đã thanh toán */
   }
 
   /* PRODUCT LIST */
   .product-item {
     display: flex;
     align-items: center;
-    border-bottom: 1px solid var(--border);
     padding: 12px 0;
-    gap: 15px;
+    border-bottom: 1px solid #e5e7eb;
+    gap: 14px;
   }
 
   .product-item:last-child {
@@ -139,10 +212,10 @@ $total = $this->modelTotalOrder($id);
   }
 
   .product-item img {
-    width: 70px;
-    height: 70px;
-    object-fit: cover;
+    width: 65px;
+    height: 65px;
     border-radius: 8px;
+    object-fit: cover;
     border: 1px solid #eee;
   }
 
@@ -151,23 +224,25 @@ $total = $this->modelTotalOrder($id);
   }
 
   .product-name {
-    font-weight: 600;
-    color: var(--text);
+    font-weight: 500;
+    color: #1f2937;
+    /* xám đậm, mềm hơn đen tuyệt đối */
   }
 
   .product-price {
-    color: var(--muted);
+    color: #6b7280;
     font-size: 14px;
   }
 
   .product-total {
     font-weight: 700;
+    white-space: nowrap;
   }
 
-  /* TOTAL SECTION */
+  /* TOTAL BOX */
   .total-box {
     margin-top: 20px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid #e5e7eb;
     padding-top: 12px;
     display: flex;
     flex-direction: column;
@@ -177,64 +252,113 @@ $total = $this->modelTotalOrder($id);
   .total-line {
     display: flex;
     justify-content: space-between;
-  }
-
-  .total-line strong {
-    font-weight: 700;
+    font-size: 15px;
   }
 
   .total-grand {
-    font-size: 18px;
-    color: var(--text);
-    font-weight: 800;
+    font-size: 17px;
+    font-weight: 600;
+    color: #dc2626;
+    /* đỏ đặc trưng - bạn có thể đổi màu thương hiệu ở đây */
+    letter-spacing: 0.3px;
   }
 
-  /* RIGHT PANEL */
-  .order-right {
-    background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
-    padding: 20px;
+  .total-grand strong {
+    font-weight: 600;
+    color: #dc2626;
+    /* đồng màu với chữ */
   }
 
-  .order-right h2 {
+
+  .order-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    font-family: "Inter", sans-serif;
+  }
+
+  .order-card h2 {
+    font-size: 20px;
     font-weight: 700;
-    margin-bottom: 15px;
+    color: #1a1a1a;
+    margin-bottom: 16px;
   }
 
-  .info-block {
+  .order-card .info-line {
+    margin-bottom: 12px;
+    line-height: 1.7;
     display: flex;
     flex-direction: column;
-    gap: 10px;
   }
 
-  .info-block strong {
-    color: var(--text);
+  .order-card .info-line strong {
+    color: #1a1a1a;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .order-card .info-line span {
+    color: #555;
+    font-size: 15px;
+  }
+
+  /* Cách riêng cho phần thanh toán */
+  .order-card .info-line:nth-last-child(2) span {
+    color: #007bff;
+    /* xanh dương cho COD hoặc phương thức khác */
+    font-weight: 500;
+  }
+
+  .order-card .info-line:last-child span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: #eab308;
+    /* vàng cho “Chưa thanh toán” */
+  }
+
+  /* Nếu trạng thái là “Đã thanh toán” thì màu xanh lá */
+  .order-card .info-line:last-child span:has(> strong),
+  .order-card .info-line:last-child span:contains("✅ Đã thanh toán") {
+    color: #16a34a !important;
+  }
+
+  .payment-method {
+    color: #1d4ed8;
+    /* Xanh đậm hơn, dễ nhìn trên nền trắng */
     font-weight: 600;
   }
 
-  .info-block span {
-    color: var(--muted);
-    font-size: 14px;
+  .payment-status {
+    font-weight: 600;
+  }
+
+  /* Trạng thái chưa thanh toán */
+  .payment-status.pending {
+    color: #7c3aed !important;
+    /* Tím tươi – hiện đại, nổi bật */
+    font-weight: 600;
+  }
+
+  /* Trạng thái đã thanh toán */
+  .payment-status.paid {
+    color: #16a34a !important;
+    /* Xanh lá tươi → cảm giác hoàn tất, tích cực */
   }
 </style>
 
-<div class="order-header">
-  <div>
-    <h1>Đơn hàng #<?php echo $order->id; ?></h1>
-    <small>Ngày đặt: <?php echo $order->create_at; ?></small>
+<div class="order-detail-page">
+  <div class="order-detail-header">
+    <h1>Chi tiết đơn hàng</h1>
+    <a href="index.php?controller=orders" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Quay lại</a>
   </div>
-  <a href="index.php?controller=orders" class="btn-back">
-    <i class="fa-solid fa-arrow-left"></i> Quay lại
-  </a>
-</div>
 
-<div class="order-layout">
-  <!-- LEFT SIDE -->
-  <div class="order-left">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h2>Chi tiết đơn hàng</h2>
+  <div class="order-detail-layout">
+    <!-- LEFT SIDE -->
+    <div class="order-card">
       <?php
       $statusClass = match ($order->status) {
         'pending' => 'status-pending',
@@ -253,55 +377,69 @@ $total = $this->modelTotalOrder($id);
         default => 'Chờ xác nhận'
       };
       ?>
-      <span class="status-badge <?php echo $statusClass; ?>"><?php echo $statusText; ?></span>
-    </div>
 
-    <?php foreach ($data as $rows):
-      $product = $this->modelGetProducts($rows->product_id);
-    ?>
-      <div class="product-item">
-        <img src="../assets/upload/products/<?php echo htmlspecialchars($product->photo); ?>" alt="">
-        <div class="product-info">
-          <div class="product-name"><?php echo htmlspecialchars($product->name); ?></div>
-          <div class="product-price">
-            <?php echo number_format($rows->price); ?>₫ × <?php echo $rows->number; ?>
+      <div class="order-meta">
+        <div>
+          <strong>Đơn hàng #<?php echo $order->id; ?></strong><br>
+          <span>Ngày đặt: <?php echo $order->create_at; ?></span>
+        </div>
+        <span class="status-badge <?php echo $statusClass; ?>">
+          <i class="fa-solid fa-circle"></i> <?php echo $statusText; ?>
+        </span>
+      </div>
+
+      <?php foreach ($data as $rows):
+        $product = $this->modelGetProducts($rows->product_id);
+      ?>
+        <div class="product-item">
+          <img src="../assets/upload/products/<?php echo htmlspecialchars($product->photo); ?>" alt="">
+          <div class="product-info">
+            <div class="product-name"><?php echo htmlspecialchars($product->name); ?></div>
+            <div class="product-price"> × <?php echo $rows->number; ?></div>
           </div>
+          <div class="product-total"><?php echo number_format($rows->price * $rows->number); ?>₫</div>
         </div>
-        <div class="product-total">
-          <?php echo number_format($rows->price * $rows->number); ?>₫
-        </div>
+      <?php endforeach; ?>
+
+      <?php
+      $discount = 0;
+      if (!empty($order->discount_percent)) {
+        $discount = ($total * $order->discount_percent) / 100;
+      }
+      ?>
+
+      <div class="total-box">
+        <div class="total-line"><span>Tổng giá hàng</span><strong><?php echo number_format($total); ?>₫</strong></div>
+        <div class="total-line"><span>Phí vận chuyển</span><strong>0₫</strong></div>
+        <div class="total-line"><span>Giảm giá (<?php echo $order->discount_percent ?? 0; ?>%)</span><strong>-<?php echo number_format($discount); ?>₫</strong></div>
+        <div class="total-line total-grand"><span>Tổng cộng</span><strong><?php echo number_format($total - $discount); ?>₫</strong></div>
       </div>
-    <?php endforeach; ?>
+    </div>
 
-    <div class="total-box">
-      <div class="total-line"><span>Tổng giá hàng</span><strong><?php echo number_format($total); ?>₫</strong></div>
-      <div class="total-line"><span>Phí vận chuyển</span><strong>20,000₫</strong></div>
-      <div class="total-line"><span>Giảm giá</span><strong>-<?php echo number_format($order->discount ?? 0); ?>₫</strong></div>
-      <div class="total-line total-grand">
-        <span>Tổng cộng</span>
-        <strong><?php echo number_format($total + 20000 - ($order->discount ?? 0)); ?>₫</strong>
+    <!-- RIGHT SIDE -->
+    <div class="order-card">
+      <h2>Thông tin khách hàng</h2>
+
+      <div class="info-line">
+        <strong><?php echo htmlspecialchars($customer->name); ?></strong>
+        <span>Số điện thoại: <?php echo htmlspecialchars($customer->phone); ?></span>
+        <span>Email: <?php echo htmlspecialchars($customer->email ?? 'Không có'); ?></span>
+        <span>Địa chỉ: <?php echo htmlspecialchars($customer->address); ?></span>
       </div>
-    </div>
-  </div>
+      <div class="info-line">
+        <strong>Phương thức thanh toán:</strong>
+        <span class="payment-method">
+          <?php echo htmlspecialchars($order->payment_method ?? 'COD'); ?>
+        </span>
+      </div>
 
-  <!-- RIGHT SIDE -->
-  <div class="order-right">
-    <h2>Thông tin khách hàng</h2>
-    <div class="info-block">
-      <strong><?php echo htmlspecialchars($customer->name); ?></strong>
-      <span>Số điện thoại: <?php echo htmlspecialchars($customer->phone); ?></span>
-      <span>Email: <?php echo htmlspecialchars($customer->email ?? 'Không có'); ?></span>
-      <span>Địa chỉ: <?php echo htmlspecialchars($customer->address); ?></span>
-    </div>
+      <div class="info-line">
+        <strong>Trạng thái thanh toán:</strong>
+        <span class="payment-status <?php echo $order->payment_status == 'paid' ? 'paid' : 'pending'; ?>">
+          <?php echo $order->payment_status == 'paid' ? '✅ Đã thanh toán' : 'Chưa thanh toán'; ?>
+        </span>
+      </div>
 
-    <div style="margin-top:20px;">
-      <strong>Phương thức thanh toán:</strong><br>
-      <span><?php echo htmlspecialchars($order->payment_method ?? 'COD'); ?></span>
-    </div>
-
-    <div style="margin-top:20px;">
-      <strong>Trạng thái thanh toán:</strong><br>
-      <span><?php echo $order->payment_status == 'paid' ? '✅ Đã thanh toán' : '💸 Chưa thanh toán'; ?></span>
     </div>
   </div>
 </div>

@@ -32,7 +32,7 @@ class ProductsController extends Controller
 
 	public function categories()
 	{
-		$this->layoutPath = "LayoutTrangChu.php";
+		$this->layoutPath = "LayoutTTrong.php";
 		$recordPerPage = 20;
 		$numPage = ceil($this->modelTotal() / $recordPerPage);
 		$data = $this->modelRead($recordPerPage);
@@ -51,7 +51,7 @@ class ProductsController extends Controller
 
 	public function detail()
 	{
-		$this->layoutPath = "LayoutTrangChu.php";
+		$this->layoutPath = "LayoutTTrong.php";
 		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? (int)$_GET["id"] : 0;
 
 		$record = $this->modelGetRecord($id);
@@ -63,25 +63,8 @@ class ProductsController extends Controller
 		]);
 	}
 
-	public function rating()
-	{
-		$id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
-		$star = isset($_GET["star"]) ? (int)$_GET["star"] : 0;
 
-		$conn = Connection::getInstance();
-		$query = $conn->prepare("INSERT INTO rating SET product_id = :product_id, star = :star");
-		$query->execute(["product_id" => $id, "star" => $star]);
 
-		header("Location: index.php?controller=products&action=detail&id=$id");
-		exit();
-	}
-
-	public function getStar($id, $star)
-	{
-		$conn = Connection::getInstance();
-		$query = $conn->query("SELECT id FROM rating WHERE product_id = $id AND star = $star");
-		return $query->rowCount();
-	}
 
 	public function ajax()
 	{

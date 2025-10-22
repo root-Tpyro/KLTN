@@ -15,18 +15,7 @@ class OrderHistoryModel
         return $query->fetchAll();
     }
 
-    // Lấy thông tin chi tiết 1 đơn hàng
-    public function getOrder($id)
-    {
-        $conn = Connection::getInstance();
-        $query = $conn->query("
-            SELECT orders.*, customers.name AS customer_name
-            FROM orders
-            INNER JOIN customers ON customers.id = orders.customer_id
-            WHERE orders.id = $id
-        ");
-        return $query->fetch();
-    }
+
 
     // Lấy danh sách sản phẩm trong đơn hàng
     public function getOrderDetails($order_id)

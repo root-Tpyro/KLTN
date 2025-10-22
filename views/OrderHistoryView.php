@@ -109,11 +109,20 @@ $this->layoutPath = "LayoutTTrong.php";
     .order-card {
         width: 90%;
         margin: 0 auto 25px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
+        border: 1px solid #eee;
+        border-radius: 10px;
         background: #fff;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        /* đổ bóng nhẹ */
+        transition: transform 0.2s, box-shadow 0.2s;
     }
+
+    .order-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        /* nổi lên nhẹ khi hover */
+    }
+
 
     .order-header {
         display: flex;
@@ -149,39 +158,35 @@ $this->layoutPath = "LayoutTTrong.php";
 
     /* Màu từng trạng thái */
     .status.yellow {
-        color: #d4a000;
-        background: #fff8dc;
-        border: 1px solid #d6b3ff;
+        color: #b8860b;
+        background: #fff7da;
+        border: none;
     }
 
     .status.blue {
-        color: #007bff;
-        background: #e7f0ff;
-        border: 1px solid #d6b3ff;
+        color: #0d6efd;
+        background: #e9f2ff;
+        border: none;
     }
 
     .status.green {
-        color: #28a745;
-        background: #e8f9ef;
-        border: 1px solid #d6b3ff;
+        color: #1e7e34;
+        background: #e6f9ec;
+        border: none;
     }
 
-    /* Thêm màu đặc trưng cho trạng thái ĐÃ GIAO */
     .status.teal {
         color: #6f42c1;
-        /* tím đậm hơn */
         background: #f3e8ff;
-        /* tím nhạt nền */
-        border: 1px solid #d6b3ff;
-        /* đường viền nhẹ */
+        border: none;
     }
-
 
     .status.gray {
-        color: #6c757d;
-        background: #f1f1f1;
-        border: 1px solid #d6b3ff;
+        color: #555;
+        background: #f5f5f5;
+        border: none;
     }
+
 
     .status.neutral {
         color: #555;
@@ -216,11 +221,6 @@ $this->layoutPath = "LayoutTTrong.php";
     .order-total {
         text-align: right;
         line-height: 1.6;
-    }
-
-    .order-total .total-price {
-        color: #d00;
-        font-weight: bold;
     }
 
 
@@ -270,18 +270,19 @@ $this->layoutPath = "LayoutTTrong.php";
 
 
     .btn-cancel {
-        background: var(--danger);
-        color: #fff;
-        padding: 8px 16px;
-        border-radius: 6px;
+        background: #ff4d4f;
         border: none;
-        cursor: pointer;
-        font-weight: 500;
-        transition: 0.2s;
+        color: #fff;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 600;
+        box-shadow: 0 2px 5px rgba(255, 77, 79, 0.3);
+        transition: 0.25s;
     }
 
     .btn-cancel:hover {
-        background: #c82333;
+        background: #d9363e;
+        transform: translateY(-1px);
     }
 
     .order-total {
@@ -295,11 +296,18 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
     .order-total .total-price {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 6px 12px;
+        background: #fff5f5;
+        border: 1px solid #ffcccc;
+        border-radius: 6px;
         font-weight: 700;
-        color: var(--danger);
-        /* đỏ */
-        font-size: 16px;
+        color: #d00;
+        font-size: 20px;
     }
+
+
 
 
     .order-table td:nth-child(3) {
@@ -398,15 +406,14 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
     .order-title {
-        font-size: 17px;
-        font-weight: 600;
         color: #0056b3;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.3px;
     }
 
     .order-id {
-        color: #0056b3;
-        /* Xanh đậm, dễ nhìn */
-        font-weight: 700;
+        color: #e60023;
     }
 </style>
 

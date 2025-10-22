@@ -54,15 +54,8 @@ class OrdersController extends Controller
         header("Location: index.php?controller=orders");
     }
 
-    // ✅ Đánh dấu đã giao hàng
-    public function delivery()
-    {
-        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
-        if ($id > 0) {
-            $this->modelDelivery($id);
-        }
-        header("Location: index.php?controller=orders");
-    }
+
+
 
     // ✅ Trang chi tiết đơn hàng
     public function detail()
