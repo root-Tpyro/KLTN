@@ -298,7 +298,77 @@
     /* hoặc 15-16px nếu muốn to hơn */
     line-height: 1.3;
     font-weight: normal;
+  } 
+
+    .suggest-box {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 9999;
+    display: none;
   }
+
+  .suggest-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+    transition: background 0.2s;
+    text-decoration: none;
+  }
+
+  .suggest-item:last-child {
+    border-bottom: none;
+  }
+
+  .suggest-item:hover {
+    background: #f7f7f7;
+  }
+
+  .suggest-item img {
+    width: 45px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-right: 10px;
+  }
+
+  .suggest-item .info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .suggest-item .name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .suggest-item .price {
+    font-size: 13px;
+    color: #d32f2f;
+  }
+
+  .suggest-empty {
+    padding: 10px;
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+  }
+
+  a {
+  text-decoration: none;
+  color: inherit;
+  }
+
+
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -316,15 +386,19 @@
           </a>
         </div>
 
-
         <div class="header-search">
-          <div class="my-search-box">
-            <input type="text" placeholder="Tìm sản phẩm bạn mong muốn..." class="my-search-input">
+          <form action="index.php" method="get" class="my-search-box" autocomplete="off">
+            <input type="hidden" name="controller" value="search">
+            <input type="text" name="key" placeholder="Tìm sản phẩm bạn mong muốn..." class="my-search-input" id="searchInput">
             <button type="submit" class="my-search-btn">
               <i class="fa fa-search"></i>
             </button>
-          </div>
+
+            <!-- ✅ Hộp hiển thị gợi ý -->
+            <div id="suggestBox" class="suggest-box"></div>
+          </form>
         </div>
+
 
         <?php
         $numberProduct = 0;
@@ -489,7 +563,7 @@
 
       </div>
       <style>
-        .header-benefit-row {
+        .hd-header-benefit-row {
           display: flex;
           justify-content: center;
           align-items: center;
@@ -499,7 +573,7 @@
           margin-right: 260px;
         }
 
-        .benefit-item i {
+        .hd-benefit-item i {
           color: transparent;
           /* xóa màu bên trong icon */
           -webkit-text-stroke: 1px #FFD700;
@@ -515,7 +589,7 @@
 
         }
 
-        .benefit-item {
+        .hd-benefit-item {
           color: #FFD700;
           /* chữ vàng */
           display: flex;
@@ -523,21 +597,21 @@
           gap: 6px;
         }
 
-        .benefit-item:hover i {
+        .hd-benefit-item:hover i {
           -webkit-text-stroke: 2px #FFD700;
           /* hover nét vàng đậm hơn */
         }
       </style>
-      <div class="header-benefit-row">
-        <div class="benefit-item">
+      <div class="hd-header-benefit-row">
+        <div class="hd-benefit-item">
           <i class="fa fa-award"></i>
           Đảm bảo chất lượng
         </div>
-        <div class="benefit-item">
+        <div class="hd-benefit-item">
           <i class="fa fa-truck"></i>
           Miễn phí vận chuyển
         </div>
-        <div class="benefit-item">
+        <div class="hd-benefit-item">
           <i class="fa fa-check-circle"></i>
           Mở hộp kiểm tra nhận hàng
         </div>
@@ -591,6 +665,32 @@
         window.location.href = "index.php?controller=wishlist";
       }
     }
+    const input = document.getElementById("searchInput");
+    const box = document.getElementById("suggestBox");
+
+    input.addEventListener("input", function () {
+      const key = this.value.trim();
+
+      if (key.length === 0) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+
+      fetch("index.php?controller=search&action=ajaxSearch&key=" + encodeURIComponent(key))
+        .then(response => response.text())
+        .then(html => {
+          box.innerHTML = html;
+          box.style.display = html.trim() ? "block" : "none";
+        });
+    });
+
+    // Ẩn khi click ra ngoài
+    document.addEventListener("click", function (e) {
+      if (!box.contains(e.target) && e.target !== input) {
+        box.style.display = "none";
+      }
+    });
   </script>
 
 
@@ -598,7 +698,7 @@
     .bottom-header {
       background: #F8E21C;
       border-top: 2px solid #000;
-      border-bottom: 2px solid #000;
+
     }
 
     .container-custom {
@@ -618,23 +718,45 @@
       position: relative;
     }
 
-    .main-nav a {
-      display: block;
-      padding: 14px 18px;
-      text-decoration: none;
-      color: #000;
-      font-weight: bold;
-      font-size: 14px;
-      text-transform: uppercase;
-    }
+/* Mặc định cho tất cả link */
+.main-nav a {
+  display: block;
+  padding: 14px 18px;
+  text-decoration: none;
+  color: #000;
+  font-weight: bold;
+  font-size: 14px;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+}
 
-    .main-nav li:hover {
-      background: #000;
-    }
+/* -------- MENU CẤP 1 -------- */
+  .main-nav > li > a {
+    background: #F8E21C; /* nền vàng */
+    color: #000;          /* chữ đen */
+  }
 
-    .main-nav li:hover a {
-      color: #F8E21C;
-    }
+  /* Hover chỉ áp dụng cho menu cha */
+  .main-nav > li:hover > a {
+    background: #000;     /* nền đen */
+    color: #F8E21C;       /* chữ vàng */
+  }
+
+  /* -------- MENU CẤP 2 (submenu) -------- */
+  .submenu a {
+    background: #fff;     /* nền trắng */
+    color: #000;          /* chữ đen */
+    text-transform: none; /* không cần in hoa nếu muốn nhẹ hơn */
+    font-weight: normal;
+  }
+
+  /* Menu con hover không đổi màu */
+  .submenu a:hover {
+    background: #fff;
+    color: #000;
+    text-decoration: none;
+  }
+
 
     /* submenu */
     .submenu {
