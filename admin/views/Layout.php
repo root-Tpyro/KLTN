@@ -225,6 +225,11 @@
       <i class="bi bi-truck"></i> Nhà cung cấp
     </a>
 
+    <a href="index.php?controller=purchaseorders" 
+      class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'purchaseorders') ? 'active' : ''; ?>">
+      <i class="bi bi-journal-plus"></i> Quản lý nhập hàng
+    </a>
+
     <a href="index.php?controller=orders" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'orders') ? 'active' : ''; ?>">
       <i class="bi bi-cart"></i> Đơn hàng
     </a>
