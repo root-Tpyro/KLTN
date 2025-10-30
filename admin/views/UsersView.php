@@ -221,6 +221,57 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
   a:hover {
     text-decoration: none;
   }
+
+  /* Công tắc bật/tắt trạng thái */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 24px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #e5e7eb;
+    transition: .3s;
+    border-radius: 34px;
+    box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+  }
+
+  input:checked+.slider {
+    background-color: #16a34a;
+  }
+
+  input:checked+.slider:before {
+    transform: translateX(22px);
+  }
+
+  .slider:hover {
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+  }
 </style>
 
 <div class="col-md-12">
@@ -245,21 +296,46 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
 
   <table class="table">
     <tr>
+      <th style="width:80px;">ID</th>
       <th>Họ và tên</th>
       <th>Email</th>
+      <th>Mật khẩu</th>
+      <th>Vai trò</th>
+      <th style="width:120px; text-align:center;">Trạng thái</th>
+
       <th style="width:200px; text-align:center;">Chức năng</th>
     </tr>
 
     <?php if (!empty($data)): ?>
       <?php foreach ($data as $rows): ?>
         <tr>
+          <td><?php echo htmlspecialchars($rows->id); ?></td>
           <td><?php echo htmlspecialchars($rows->name); ?></td>
           <td><?php echo htmlspecialchars($rows->email); ?></td>
+          <td>********</td>
+          <td><?php echo htmlspecialchars($rows->role_name ?? '—'); ?></td>
           <td style="text-align:center;">
-            <a href="index.php?controller=users&action=update&id=<?php echo $rows->id; ?>" class="action-btn btn-edit" title="Chỉnh sửa">
+            <form action="index.php?controller=users&action=toggleStatus&id=<?php echo $rows->id; ?>" method="post" class="status-form">
+              <label class="switch">
+                <input type="checkbox" onchange="this.form.submit()" <?php echo isset($rows->status) && $rows->status ? 'checked' : ''; ?>>
+                <span class="slider"></span>
+              </label>
+            </form>
+          </td>
+
+          <td style="text-align:center;">
+            <!-- Nút sửa -->
+            <a href="index.php?controller=users&action=update&id=<?php echo $rows->id; ?>"
+              class="action-btn btn-edit" title="Chỉnh sửa">
               <i class="fas fa-pen"></i>
             </a>
-            <a href="index.php?controller=users&action=delete&id=<?php echo $rows->id; ?>" class="action-btn btn-delete" title="Xóa" onclick="return window.confirm('Bạn có chắc muốn xóa người dùng này?');">
+
+
+
+            <!-- Nút xóa -->
+            <a href="index.php?controller=users&action=delete&id=<?php echo $rows->id; ?>"
+              class="action-btn btn-delete" title="Xóa"
+              onclick="return window.confirm('Bạn có chắc muốn xóa người dùng này?');">
               <i class="fas fa-trash"></i>
             </a>
           </td>
@@ -267,10 +343,14 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <?php endforeach; ?>
     <?php else: ?>
       <tr>
-        <td colspan="3" style="text-align:center; color:var(--muted);">Không tìm thấy người dùng nào.</td>
+        <td colspan="6" style="text-align:center; color:var(--muted);">
+          Không tìm thấy người dùng nào.
+        </td>
       </tr>
     <?php endif; ?>
   </table>
+
+
 
   <ul class="pagination">
     <li class="disabled"><a href="#">Trang</a></li>

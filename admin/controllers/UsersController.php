@@ -1,56 +1,99 @@
-<?php 
-	//load file model
-	include "models/UsersModel.php";
-	class UsersController extends Controller{
-		//ke thua class UsersModel
-		use UsersModel;
-		//liet ke so ban ghi
-		public function index(){
-			//quy dinh so ban ghi mot trang
-			$recordPerPage = 4;
-			//tinh so trang
-			//ham ceil la ham lay tran. VD: ceil(2.1) = 3
-			$numPage = ceil($this->modelTotal()/$recordPerPage);
-			//lay danh sach cac ban ghi co phan trang
-			$data = $this->modelRead($recordPerPage);
-			//goi view, truyen du lieu ra view
-			$this->loadView("UsersView.php",["data"=>$data,"numPage"=>$numPage]);
-		}
-		//update
-		public function update(){
-			$id = isset($_GET["id"])&&is_numeric($_GET["id"])?$_GET["id"]:0;
-			//tao bien action de xuat vao thuoc tinh action cua the form
-			$action = "index.php?controller=users&action=updatePost&id=$id";
-			$record = $this->modelGetRecord($id);
-			//goi view
-			$this->loadView("UsersForm.php",["record"=>$record,"action"=>$action]);
-		}
-		//update - POST
-		public function updatePost(){
-			$id = isset($_GET["id"])&&is_numeric($_GET["id"])?$_GET["id"]:0;
-			$this->modelUpdate($id);
-			//quay tro lai mvc users
-			header("location:index.php?controller=users");
-		}
-		//create
-		public function create(){
-			//tao bien action de xuat vao thuoc tinh action cua the form
-			$action = "index.php?controller=users&action=createPost";
-			//goi view
-			$this->loadView("UsersForm.php",["action"=>$action]);		
-		}
-		//crete POST
-		public function createPost(){
-			$this->modelCreate();
-			//quay tro lai mvc users
-			header("location:index.php?controller=users");
-		}
-		//delete
-		public function delete(){
-			$id = isset($_GET["id"])&&is_numeric($_GET["id"])?$_GET["id"]:0;
-			$this->modelDelete($id);
-			//quay tro lai mvc users
-			header("location:index.php?controller=users");
-		}
+<?php
+// load file model
+include "models/UsersModel.php";
+
+class UsersController extends Controller
+{
+	use UsersModel;
+
+	// Danh sách user
+	public function index()
+	{
+		$this->authentication();              // Bắt buộc đăng nhập
+		$this->authorize("view-users");       // ✅ Phải có quyền xem
+
+		$recordPerPage = 10;
+		$numPage = ceil($this->modelTotal() / $recordPerPage);
+		$data = $this->modelRead($recordPerPage);
+		$this->loadView("UsersView.php", ["data" => $data, "numPage" => $numPage]);
 	}
- ?>
+
+	// Form cập nhật
+	public function update()
+	{
+		$this->authentication();
+		$this->authorize("update-users");     // ✅ Phải có quyền sửa
+
+		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? $_GET["id"] : 0;
+		$action = "index.php?controller=users&action=updatePost&id=$id";
+		$record = $this->modelGetRecord($id);
+		$roles = $this->modelGetRoles();
+		$this->loadView("UsersForm.php", [
+			"record" => $record,
+			"action" => $action,
+			"roles" => $roles
+		]);
+	}
+
+	// Cập nhật POST
+	public function updatePost()
+	{
+		$this->authentication();
+		$this->authorize("update-users");
+
+		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? $_GET["id"] : 0;
+		$this->modelUpdate($id);
+		header("location:index.php?controller=users");
+	}
+
+	// Form thêm
+	public function create()
+	{
+		$this->authentication();
+		$this->authorize("create-users");     // ✅ Phải có quyền thêm
+
+		$action = "index.php?controller=users&action=createPost";
+		$roles = $this->modelGetRoles();
+		$this->loadView("UsersForm.php", ["action" => $action, "roles" => $roles]);
+	}
+
+	// Thêm POST
+	public function createPost()
+	{
+		$this->authentication();
+		$this->authorize("create-users");
+
+		$this->modelCreate();
+		header("location:index.php?controller=users");
+	}
+
+	// Xóa user
+	public function delete()
+	{
+		$this->authentication();
+		$this->authorize("delete-users");     // ✅ Phải có quyền xóa
+
+		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? $_GET["id"] : 0;
+		$this->modelDelete($id);
+		header("location:index.php?controller=users");
+	}
+	// Kích hoạt user
+	public function activate()
+	{
+		$this->authentication();
+		$this->authorize("update-users");
+		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? $_GET["id"] : 0;
+		$this->activateUser($id);
+		header("location:index.php?controller=users");
+	}
+
+	// Vô hiệu hóa user
+	public function deactivate()
+	{
+		$this->authentication();
+		$this->authorize("update-users");
+		$id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? $_GET["id"] : 0;
+		$this->deactivateUser($id);
+		header("location:index.php?controller=users");
+	}
+}

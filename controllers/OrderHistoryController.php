@@ -21,14 +21,28 @@ class OrderHistoryController extends Controller
         $customer_id = $_SESSION["customer_id"];
         $orders = $this->model->getOrdersByCustomer($customer_id);
 
-        // Gắn danh sách sản phẩm cho từng đơn hàng
         foreach ($orders as $order) {
+            // Lấy danh sách sản phẩm
             $order->products = $this->model->getOrderDetails($order->id);
+
+            // Tính tổng tiền sản phẩm trước giảm
+            $totalBefore = 0;
+            foreach ($order->products as $p) {
+                $totalBefore += $p->price * $p->quantity;
+            }
+
+            // Tính ra số tiền giảm
+            if (!empty($order->discount_percent)) {
+                $order->discount_amount = ($totalBefore * $order->discount_percent) / 100;
+            } else {
+                $order->discount_amount = 0;
+            }
         }
 
         // Load view
         $this->loadView("OrderHistoryView.php", ["orders" => $orders]);
     }
+
 
     public function cancel()
     {

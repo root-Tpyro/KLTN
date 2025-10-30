@@ -29,4 +29,23 @@ class Controller
 		if (isset($_SESSION["email"]) == false)
 			header("location:index.php?controller=login");
 	}
+	// Kiểm tra quyền theo code (vd: 'manage_users', 'edit_product')
+	public function authorize($permissionCode)
+	{
+		// Nếu là admin thì bỏ qua kiểm tra quyền
+		if (isset($_SESSION["role_id"]) && intval($_SESSION["role_id"]) === 1) {
+			return true;
+		}
+
+		// Nếu có dấu "*" trong quyền => toàn quyền
+		if (isset($_SESSION["permissions"]) && in_array("*", $_SESSION["permissions"])) {
+			return true;
+		}
+
+		// Nếu không có quyền thì load view lỗi
+		if (!isset($_SESSION["permissions"]) || !in_array($permissionCode, $_SESSION["permissions"])) {
+			$this->loadView("AccessDeniedView.php");
+			exit();
+		}
+	}
 }

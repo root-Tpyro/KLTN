@@ -31,6 +31,7 @@ $this->layoutPath = "LayoutTTrong.php";
         /* <-- thêm dòng này */
         max-width: 1200px;
         /* tránh quá rộng trên màn lớn */
+        font-size: 18px;
     }
 
     /* Cột trong bảng: thu hẹp Tên sản phẩm */
@@ -66,13 +67,16 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
 
+    .order-table th:nth-child(5),
     .order-table td:nth-child(5) {
-        color: var(--danger);
-        font-weight: 500;
-        width: 15%;
-        /* Thành tiền */
-        text-align: center;
+        width: 10%;
+        text-align: right;
+        padding-left: 80px;
+        /* Cho sát hơn hoặc ít hơn tùy bạn */
+        /* Đẩy sang phải */
+
     }
+
 
     /* Dịch nhẹ sang trái cho trạng thái Chờ xác nhận */
     .order-header .status.warning {
@@ -144,55 +148,45 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
     /* --- STATUS BADGE --- */
+
+
+
     .status {
-        display: inline-block;
-        min-width: 120px;
-        /* giữ cố định chiều ngang để không bị lệch */
-        text-align: center;
-        font-weight: 600;
-        text-transform: uppercase;
-        border-radius: 20px;
-        padding: 4px 10px;
-        font-size: 13px;
+        background: none !important;
+        border: none !important;
+        padding: 5px !important;
+        border-radius: 0 !important;
+        min-width: unset !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+
     }
 
-    /* Màu từng trạng thái */
+    /* Giữ lại màu chữ theo trạng thái */
     .status.yellow {
-        color: #b8860b;
-        background: #fff7da;
-        border: none;
+        color: #b8860b !important;
     }
 
     .status.blue {
-        color: #0d6efd;
-        background: #e9f2ff;
-        border: none;
+        color: #0d6efd !important;
     }
 
     .status.green {
-        color: #1e7e34;
-        background: #e6f9ec;
-        border: none;
+        color: #1e7e34 !important;
     }
 
     .status.teal {
-        color: #6f42c1;
-        background: #f3e8ff;
-        border: none;
+        color: #6f42c1 !important;
     }
 
     .status.gray {
-        color: #555;
-        background: #f5f5f5;
-        border: none;
+        color: #555 !important;
     }
-
 
     .status.neutral {
-        color: #555;
-        background: #f9f9f9;
-        border: 1px solid #d6b3ff;
+        color: #555 !important;
     }
+
 
     /* Nếu có nút hủy, giữ cho layout không xô lệch */
     .order-footer {
@@ -203,25 +197,8 @@ $this->layoutPath = "LayoutTTrong.php";
         border-top: 1px solid #eee;
     }
 
-    .btn-cancel {
-        background: #ffeded;
-        color: #dc3545;
-        border: 1px solid #dc3545;
-        padding: 6px 12px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: 0.2s;
-    }
 
-    .btn-cancel:hover {
-        background: #dc3545;
-        color: white;
-    }
 
-    .order-total {
-        text-align: right;
-        line-height: 1.6;
-    }
 
 
     .order-header .status {
@@ -270,20 +247,24 @@ $this->layoutPath = "LayoutTTrong.php";
 
 
     .btn-cancel {
-        background: #ff4d4f;
+        background: #e50000;
+        /* đỏ tươi, mạnh */
         border: none;
         color: #fff;
         border-radius: 8px;
         padding: 8px 16px;
         font-weight: 600;
-        box-shadow: 0 2px 5px rgba(255, 77, 79, 0.3);
+        box-shadow: 0 2px 8px rgba(229, 0, 0, 0.25);
         transition: 0.25s;
     }
 
     .btn-cancel:hover {
-        background: #d9363e;
+        background: #b80000;
+        /* đỏ đậm hơn khi hover */
+        box-shadow: 0 4px 10px rgba(229, 0, 0, 0.35);
         transform: translateY(-1px);
     }
+
 
     .order-total {
         text-align: right;
@@ -295,17 +276,25 @@ $this->layoutPath = "LayoutTTrong.php";
         display: block;
     }
 
-    .order-total .total-price {
-        display: inline-block;
-        margin-top: 6px;
-        padding: 6px 12px;
-        background: #fff5f5;
-        border: 1px solid #ffcccc;
-        border-radius: 6px;
-        font-weight: 700;
-        color: #d00;
-        font-size: 20px;
+    .order-total .total {
+        font-weight: 750;
+        /* siêu đậm */
+        color: #e60023;
+        /* đỏ đậm hơn */
+        font-size: 21px;
     }
+
+    .order-total .total .value {
+        font-size: 23px;
+        /* chữ to rõ */
+        font-weight: 700;
+        /* đậm tối đa */
+        color: #e60023;
+        /* cùng tông đỏ */
+        text-shadow: 0 0 3px #ffcccc;
+        /* ánh sáng đỏ nhẹ */
+    }
+
 
 
 
@@ -415,20 +404,41 @@ $this->layoutPath = "LayoutTTrong.php";
     .order-id {
         color: #e60023;
     }
+
+    .order-date {
+        font-size: 14px;
+        color: #666;
+        margin-top: 4px;
+    }
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+<style>
 
+</style>
 <div class="order-history-container">
     <div class="order-tabs">
-        <div class="order-tab active" data-status="all">Tất cả</div>
-        <div class="order-tab" data-status="pending">Chờ xác nhận</div>
-        <div class="order-tab" data-status="processing">Đã xác nhận</div>
-        <div class="order-tab" data-status="shipping">Đang giao hàng</div>
-        <div class="order-tab" data-status="completed">Đã giao</div>
-        <div class="order-tab" data-status="canceled">Đã hủy</div>
+        <div class="order-tab active" data-status="all">
+            <i class="fa-solid fa-list"></i> Tất cả
+        </div>
+        <div class="order-tab" data-status="pending">
+            <i class="fa-regular fa-clock"></i> Chờ xác nhận
+        </div>
+        <div class="order-tab" data-status="processing">
+            <i class="fa-solid fa-circle-check"></i> Đã xác nhận
+        </div>
+        <div class="order-tab" data-status="shipping">
+            <i class="fa-solid fa-truck-fast"></i> Đang giao hàng
+        </div>
+        <div class="order-tab" data-status="completed">
+            <i class="fa-solid fa-box-open"></i> Đã giao
+        </div>
+        <div class="order-tab" data-status="canceled">
+            <i class="fa-solid fa-ban"></i> Đã hủy
+        </div>
     </div>
+
 
     <?php foreach ($orders as $o): ?>
         <div class="order-card" data-status="<?php echo $o->status; ?>">
@@ -437,6 +447,10 @@ $this->layoutPath = "LayoutTTrong.php";
                 <div class="order-title">
                     ĐƠN HÀNG: <span class="order-id">#<?php echo $o->id; ?></span>
                 </div>
+                <div class="order-date">
+                    ( <?php echo date("d/m/Y - H:i", strtotime($o->created_at)); ?>)
+                </div>
+
 
                 <div class="status 
     <?php
@@ -511,6 +525,48 @@ $this->layoutPath = "LayoutTTrong.php";
                     </tbody>
                 </table>
             </div>
+            <style>
+                .order-total {
+                    display: inline-block;
+                    text-align: right;
+                    font-size: 15px;
+                    line-height: 1.8;
+
+                    border-radius: 6px;
+                    padding: 1px 16px;
+                    background: #fff;
+                    min-width: 260px;
+                }
+
+                .order-total .row {
+                    display: grid;
+                    grid-template-columns: 150px auto;
+                    /* label - value */
+                    align-items: center;
+                }
+
+                .order-total .label {
+                    text-align: left;
+                    color: #333;
+                }
+
+                .order-total .value {
+                    text-align: right;
+                    color: #000;
+                    font-weight: 500;
+                }
+            </style>
+            <?php
+            // tính tổng tiền sản phẩm trước giảm (nếu chưa được tính ở controller)
+            $totalBefore = 0;
+            if (!empty($o->products)) {
+                foreach ($o->products as $p) {
+                    $totalBefore += ($p->price ?? 0) * ($p->quantity ?? ($p->number ?? 0));
+                }
+            }
+            $discount_percent = !empty($o->discount_percent) ? (float)$o->discount_percent : 0;
+            $discount_amount = ($discount_percent > 0) ? round($totalBefore * $discount_percent / 100) : 0;
+            ?>
 
             <div class="order-footer">
                 <?php if ($o->status == 'pending'): ?>
@@ -518,10 +574,29 @@ $this->layoutPath = "LayoutTTrong.php";
                 <?php endif; ?>
 
                 <div class="order-total">
-                    <span>Mã giảm giá: <?php echo $o->discount_code ?? 'Không có'; ?></span>
-                    <span>Phí ship: <?php echo number_format($o->ship_fee ?? 39000); ?>₫</span>
-                    <span class="total-price">Tổng tiền: <?php echo number_format($o->total_price); ?>₫</span>
+                    <div class="row">
+                        <span class="label">Tạm tính</span>
+                        <span class="value"><?php echo number_format($totalBefore, 0, ',', '.'); ?>₫</span>
+                    </div>
+                    <?php if ($discount_amount > 0): ?>
+                        <div class="row">
+                            <span class="label">Mã giảm giá (-<?php echo (int)$discount_percent; ?>%)</span>
+                            <span class="value">- <?php echo number_format($discount_amount, 0, ',', '.'); ?>₫</span>
+                        </div>
+                    <?php endif; ?>
+
+
+
+                    <div class="row">
+                        <span class="label">Phí vận chuyển</span>
+                        <span class="value"><?php echo number_format($o->ship_fee ?? 0); ?>₫</span>
+                    </div>
+                    <div class="row total">
+                        <span class="label">Tổng cộng</span>
+                        <span class="value"><?php echo number_format($o->total_price); ?>₫</span>
+                    </div>
                 </div>
+
             </div>
         </div>
     <?php endforeach; ?>

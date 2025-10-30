@@ -220,7 +220,7 @@
       <i class="bi bi-star"></i> Thương hiệu
     </a>
 
-    <a href="index.php?controller=suppliers" 
+    <a href="index.php?controller=suppliers"
       class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'suppliers') ? 'active' : ''; ?>">
       <i class="bi bi-truck"></i> Nhà cung cấp
     </a>
@@ -246,6 +246,11 @@
     <a href="index.php?controller=customers" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'customers') ? 'active' : ''; ?>">
       <i class="bi bi-person-badge"></i> Thành viên
     </a>
+    <a href="index.php?controller=roles"
+      class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'roles') ? 'active' : ''; ?>">
+      <i class="bi bi-shield-lock"></i> Phân quyền
+    </a>
+
     <a href="index.php?controller=chat" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'chat') ? 'active' : ''; ?>">
       <i class="bi bi-chat-left-text"></i> Chat trực tuyến
     </a>

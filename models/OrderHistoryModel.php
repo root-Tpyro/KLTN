@@ -6,13 +6,31 @@ class OrderHistoryModel
     {
         $conn = Connection::getInstance();
         $query = $conn->query("
-            SELECT orders.*, customers.name AS customer_name
-            FROM orders
-            INNER JOIN customers ON customers.id = orders.customer_id
-            WHERE orders.customer_id = $customer_id
-            ORDER BY orders.id DESC
-        ");
+        SELECT 
+            orders.*, 
+            customers.name AS customer_name,
+            coupons.code AS discount_code,
+            coupons.discount_percent
+    
+        FROM orders
+        INNER JOIN customers ON customers.id = orders.customer_id
+        LEFT JOIN coupons ON coupons.id = orders.coupon_id
+        WHERE orders.customer_id = $customer_id
+        ORDER BY orders.id DESC
+    ");
         return $query->fetchAll();
+    }
+
+    public function getOrderTotalBeforeDiscount($order_id)
+    {
+        $conn = Connection::getInstance();
+        $query = $conn->query("
+        SELECT SUM(orderdetails.price * orderdetails.number) AS total
+        FROM orderdetails
+        WHERE orderdetails.order_id = $order_id
+    ");
+        $result = $query->fetch();
+        return $result->total ?? 0;
     }
 
 

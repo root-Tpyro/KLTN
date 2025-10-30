@@ -30,11 +30,18 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
     @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(15px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
-   .profile-header {
+    .profile-header {
         background: linear-gradient(135deg, #f8e21c, #fdf59a);
         color: #2c2c2c;
         text-align: center;
@@ -50,7 +57,7 @@ $this->layoutPath = "LayoutTTrong.php";
         border-radius: 50%;
         border: 5px solid #fff;
         object-fit: cover;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         background-color: #fff;
     }
 
@@ -100,11 +107,12 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
     .profile-actions {
-        text-align: center;
+        text-align: right;
         margin-top: 45px;
     }
 
-    .btn-edit, .btn-logout {
+    .btn-edit,
+    .btn-logout {
         padding: 10px 26px;
         border-radius: 50px;
         font-weight: 600;
@@ -137,17 +145,41 @@ $this->layoutPath = "LayoutTTrong.php";
     .btn-logout:hover {
         background-color: #444;
         transform: translateY(-2px);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
     }
 
     @media (max-width: 650px) {
-        .profile-container { margin: 40px 15px; }
-        .profile-body { padding: 80px 25px; }
-        .info-item { flex-direction: column; align-items: flex-start; gap: 5px; }
-        .profile-header { font-size: 22px; padding: 50px 10px 80px; }
-        .info-item span { text-align: left; }
-        .btn-edit, .btn-logout { width: 100%; justify-content: center; margin: 6px 0; }
+        .profile-container {
+            margin: 40px 15px;
+        }
+
+        .profile-body {
+            padding: 80px 25px;
+        }
+
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        .profile-header {
+            font-size: 22px;
+            padding: 50px 10px 80px;
+        }
+
+        .info-item span {
+            text-align: left;
+        }
+
+        .btn-edit,
+        .btn-logout {
+            width: 100%;
+            justify-content: center;
+            margin: 6px 0;
+        }
     }
+
     .profile-avatar-wrapper {
         position: absolute;
         bottom: -90px;
@@ -157,6 +189,7 @@ $this->layoutPath = "LayoutTTrong.php";
         flex-direction: column;
         align-items: center;
     }
+
     .profile-name {
         margin-top: 12px;
         font-size: 20px;
@@ -166,15 +199,14 @@ $this->layoutPath = "LayoutTTrong.php";
 </style>
 
 <div class="profile-container">
-   <div class="profile-header">
+    <div class="profile-header">
         Thông Tin Tài Khoản
         <div class="profile-avatar-wrapper">
-            <img 
-                src="<?= htmlspecialchars($user->avatar ?? 'public/upload/avatar-default.png') ?>" 
-                alt="Avatar" 
+            <img
+                src="<?= htmlspecialchars($user->avatar ?? 'public/upload/avatar-default.png') ?>"
+                alt="Avatar"
                 class="avatar"
-                onerror="this.src='public/upload/avatar-default.png'"
-            >
+                onerror="this.src='public/upload/avatar-default.png'">
             <div class="profile-name">
                 <?= htmlspecialchars($user->name ?? '') ?>
             </div>
@@ -187,6 +219,11 @@ $this->layoutPath = "LayoutTTrong.php";
                 <label><i class="fa-solid fa-envelope"></i> Email:</label>
                 <span><?= htmlspecialchars($user->email ?? '') ?></span>
             </div>
+            <!-- Thông tin Họ và Tên -->
+            <div class="info-item">
+                <label><i class="fa-solid fa-user"></i> Họ và tên:</label>
+                <span><?= htmlspecialchars($user->name ?? 'Chưa cập nhật') ?></span>
+            </div>
             <div class="info-item">
                 <label><i class="fa-solid fa-location-dot"></i> Địa chỉ:</label>
                 <span><?= htmlspecialchars($user->address ?? '') ?></span>
@@ -195,10 +232,7 @@ $this->layoutPath = "LayoutTTrong.php";
                 <label><i class="fa-solid fa-phone"></i> Số điện thoại:</label>
                 <span><?= htmlspecialchars($user->phone ?? '') ?></span>
             </div>
-            <div class="info-item">
-                <label><i class="fa-solid fa-calendar"></i> Ngày tạo:</label>
-                <span><?= htmlspecialchars($user->created_at ?? '') ?></span>
-            </div>
+
         </div>
 
         <div class="profile-actions">
@@ -207,11 +241,7 @@ $this->layoutPath = "LayoutTTrong.php";
                     <i class="fa-solid fa-pen-to-square"></i>Chỉnh sửa thông tin
                 </button>
             </a>
-            <a href="index.php?controller=account&action=logout">
-                <button class="btn-logout">
-                    <i class="fa-solid fa-right-from-bracket"></i>Đăng xuất
-                </button>
-            </a>
+
         </div>
     </div>
 </div>

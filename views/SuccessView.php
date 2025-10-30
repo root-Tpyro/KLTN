@@ -41,12 +41,13 @@ $this->layoutPath = "LayoutTTrong.php";
         height: 130px;
         margin: 0 auto 30px;
         border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #fff, #f4eeff);
+        background: radial-gradient(circle at 30% 30%, #ffffff, #e8f5e9);
         display: flex;
         align-items: center;
         justify-content: center;
         position: relative;
-        box-shadow: 0 0 0 6px rgba(128, 91, 255, 0.15);
+        box-shadow: 0 0 0 6px rgba(76, 175, 80, 0.15);
+        /* viền xanh nhạt */
         animation: pop 1s ease-out;
     }
 
@@ -56,7 +57,8 @@ $this->layoutPath = "LayoutTTrong.php";
         inset: -6px;
         border-radius: 50%;
         border: 4px solid transparent;
-        background: linear-gradient(135deg, var(--primary), var(--secondary)) border-box;
+        background: linear-gradient(135deg, #4CAF50, #81C784) border-box;
+        /* xanh lá gradient */
         mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
         mask-composite: exclude;
         -webkit-mask-composite: destination-out;
@@ -65,13 +67,14 @@ $this->layoutPath = "LayoutTTrong.php";
 
     @keyframes ringGlow {
         from {
-            box-shadow: 0 0 20px rgba(128, 91, 255, 0.3);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
         }
 
         to {
-            box-shadow: 0 0 50px rgba(128, 91, 255, 0.6);
+            box-shadow: 0 0 50px rgba(76, 175, 80, 0.6);
         }
     }
+
 
     /* --- Dấu tích --- */
     .success-icon svg {
@@ -81,13 +84,15 @@ $this->layoutPath = "LayoutTTrong.php";
         stroke-linecap: round;
         stroke-linejoin: round;
         fill: none;
-        stroke: url(#grad);
+        stroke: #4CAF50;
+        /* xanh lá */
         stroke-dasharray: 90;
         stroke-dashoffset: 90;
         opacity: 0;
         animation: drawCheck 1.1s ease forwards;
         animation-delay: 0.6s;
     }
+
 
     @keyframes drawCheck {
         0% {
@@ -202,15 +207,16 @@ $this->layoutPath = "LayoutTTrong.php";
         <svg viewBox="0 0 52 52">
             <defs>
                 <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#805bff" />
-                    <stop offset="100%" stop-color="#c4a1ff" />
+                    <stop offset="0%" stop-color="#4CAF50" /> <!-- Xanh lá -->
+                    <stop offset="100%" stop-color="#81C784" /> <!-- Xanh nhạt -->
                 </linearGradient>
             </defs>
+
             <path d="M14 27l8 8 16-16" />
         </svg>
     </div>
 
-    <div class="success-title">Thanh toán thành công 🎉</div>
+    <div class="success-title">Đặt hàng thành công</div>
 
     <?php if (!empty($_SESSION["last_order_total"])): ?>
         <div class="success-text">
@@ -228,43 +234,3 @@ $this->layoutPath = "LayoutTTrong.php";
         <i class="fa-solid fa-box"></i> Xem đơn hàng
     </a>
 </div>
-
-<!-- Confetti effect -->
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<script>
-    // Confetti burst animation 🎊
-    function launchConfetti() {
-        const duration = 2.5 * 1000;
-        const end = Date.now() + duration;
-
-        (function frame() {
-            confetti({
-                particleCount: 4,
-                angle: 60,
-                spread: 55,
-                origin: {
-                    x: 0
-                },
-                colors: ['#7b61ff', '#a88bff', '#ffffff', '#f8e21c'],
-            });
-            confetti({
-                particleCount: 4,
-                angle: 120,
-                spread: 55,
-                origin: {
-                    x: 1
-                },
-                colors: ['#7b61ff', '#a88bff', '#ffffff', '#f8e21c'],
-            });
-
-            if (Date.now() < end) {
-                requestAnimationFrame(frame);
-            }
-        })();
-    }
-
-    // Gọi confetti khi trang tải xong
-    window.addEventListener('load', () => {
-        setTimeout(launchConfetti, 1000);
-    });
-</script>

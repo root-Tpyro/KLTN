@@ -163,18 +163,136 @@ $this->layoutPath = "Layout.php";
     .dot.ord {
       background: linear-gradient(135deg, #1e88e5, #4fc3f7);
     }
+
+    /* -------------- */
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 26px;
+    }
+
+    .table-box {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 40px rgba(12, 30, 50, 0.06);
+    }
+
+    .table-box table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .table-box th,
+    .table-box td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .table-box th {
+      text-align: left;
+      background: #f9fafb;
+      font-weight: 600;
+    }
   </style>
 </head>
 
 <body>
   <div class="wrap">
-    <div class="header">
-      <div class="logo">DB</div>
-      <div>
-        <h1>Bảng điều khiển thống kê doanh thu & đơn hàng</h1>
-        <p class="sub">Dữ liệu thống kê thực tế — cập nhật theo tháng</p>
+    <div class="header" style="justify-content: space-between;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div class="logo">DB</div>
+        <div>
+          <h1>Bảng điều khiển thống kê doanh thu & đơn hàng</h1>
+          <p class="sub">Dữ liệu thống kê thực tế — cập nhật theo tháng</p>
+        </div>
       </div>
+
+      <!-- Bộ lọc nằm góc phải -->
+      <form method="get" style="display:flex;align-items:center;gap:10px;">
+        <input type="hidden" name="controller" value="home">
+        <input type="hidden" name="action" value="index">
+
+        <!-- Loại lọc -->
+        <select name="filter_type" id="filter_type" onchange="toggleFilterInputs()"
+          style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
+          <option value="month" <?= (isset($_GET['filter_type']) && $_GET['filter_type'] == 'month') ? 'selected' : '' ?>>Theo tháng</option>
+          <option value="year" <?= (!isset($_GET['filter_type']) || $_GET['filter_type'] == 'year') ? 'selected' : '' ?>>Theo năm</option>
+          <option value="week" <?= (isset($_GET['filter_type']) && $_GET['filter_type'] == 'week') ? 'selected' : '' ?>>Theo tuần gần nhất</option>
+          <option value="range" <?= (isset($_GET['filter_type']) && $_GET['filter_type'] == 'range') ? 'selected' : '' ?>>Theo khoảng ngày</option>
+        </select>
+
+
+        <!-- Theo tháng -->
+        <!-- Theo tháng -->
+        <div id="filter_month" style="display:none;align-items:center;gap:10px;">
+          <select name="month" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
+            <option value="">-- Chọn tháng --</option>
+            <?php for ($m = 1; $m <= 12; $m++): ?>
+              <option value="<?= $m ?>" <?= isset($_GET['month']) && $_GET['month'] == $m ? 'selected' : '' ?>>
+                Tháng <?= $m ?>
+              </option>
+            <?php endfor; ?>
+          </select>
+
+          <select name="year" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
+            <?php
+            $currentYear = date('Y');
+            for ($y = $currentYear; $y >= $currentYear - 5; $y--):
+            ?>
+              <option value="<?= $y ?>" <?= isset($_GET['year']) && $_GET['year'] == $y ? 'selected' : '' ?>>
+                Năm <?= $y ?>
+              </option>
+            <?php endfor; ?>
+          </select>
+        </div>
+
+
+        <!-- Theo năm -->
+        <div id="filter_year" style="display:none;">
+          <input type="number" name="year_only" placeholder="Nhập năm (VD: 2024)"
+            value="<?= $_GET['year_only'] ?? '' ?>"
+            style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;width:160px;">
+        </div>
+
+        <!-- Theo tuần -->
+        <div id="filter_week" style="display:none;">
+          <select name="week_option" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
+            <option value="current" <?= (isset($_GET['week_option']) && $_GET['week_option'] == 'current') ? 'selected' : '' ?>>Tuần hiện tại</option>
+            <option value="previous" <?= (isset($_GET['week_option']) && $_GET['week_option'] == 'previous') ? 'selected' : '' ?>>Tuần trước</option>
+          </select>
+        </div>
+
+        <!-- Theo khoảng ngày -->
+        <div id="filter_range" style="display:none;align-items:center;gap:6px;">
+          <input type="date" name="from" value="<?= $_GET['from'] ?? '' ?>"
+            style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
+          <input type="date" name="to" value="<?= $_GET['to'] ?? '' ?>"
+            style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
+        </div>
+
+        <button type="submit"
+          style="background:#1E88E5;color:white;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">
+          Lọc
+        </button>
+      </form>
+
+      <script>
+        function toggleFilterInputs() {
+          const type = document.getElementById('filter_type').value;
+          document.getElementById('filter_month').style.display = (type === 'month') ? 'flex' : 'none';
+          document.getElementById('filter_year').style.display = (type === 'year') ? 'block' : 'none';
+          document.getElementById('filter_week').style.display = (type === 'week') ? 'block' : 'none';
+          document.getElementById('filter_range').style.display = (type === 'range') ? 'flex' : 'none';
+        }
+        toggleFilterInputs(); // Gọi khi load trang
+      </script>
+
     </div>
+
 
     <!-- Thống kê tổng -->
     <div class="cards">
@@ -225,7 +343,123 @@ $this->layoutPath = "Layout.php";
       </div>
       <div id="chart"></div>
     </div>
+    <!-- Biểu đồ danh mục & khách hàng thân thiết -->
+    <div class="bottom-section">
+
+      <!-- Biểu đồ tròn -->
+      <div class="chart-box">
+        <div style="font-size:16px;font-weight:600;margin-bottom:12px;">
+          Tỉ lệ doanh thu theo danh mục
+        </div>
+        <div id="pieChart" style="height: 340px;"></div>
+      </div>
+
+      <!-- Bảng khách hàng thân thiết -->
+      <div class="table-box">
+        <div style="font-size:16px;font-weight:600;margin-bottom:12px;">
+          Khách hàng thân thiết
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Khách hàng</th>
+              <th>Số đơn</th>
+              <th>Tổng chi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php if (!empty($topCustomers)): ?>
+              <?php foreach ($topCustomers as $customer): ?>
+                <tr>
+                  <td><?= htmlspecialchars($customer->customer_name); ?></td>
+                  <td><?= number_format($customer->total_orders); ?></td>
+                  <td><?= number_format($customer->total_spent, 0, ',', '.'); ?> ₫</td>
+                </tr>
+              <?php endforeach; ?>
+            <?php else: ?>
+              <tr>
+                <td colspan="3" style="text-align:center;color:#999;">Chưa có dữ liệu</td>
+              </tr>
+            <?php endif; ?>
+          </tbody>
+
+        </table>
+      </div>
+
+    </div>
+
   </div>
+  <!-- Bảng Top 10 sản phẩm bán chạy -->
+  <!-- Bảng Top 10 sản phẩm bán chạy -->
+  <div class="table-box" style="margin-top: 26px;">
+    <div style="font-size:16px;font-weight:600;margin-bottom:12px;">
+      Top sản phẩm bán chạy
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sản phẩm</th>
+          <th>Giá bán (₫)</th>
+          <th>Số lượng bán</th>
+          <th>Tổng tiền (₫)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!empty($topProducts)): ?>
+          <?php foreach ($topProducts as $index => $product): ?>
+            <tr>
+              <td><?= $index + 1 ?></td>
+              <td style="display:flex;align-items:center;gap:10px;white-space:normal;word-break:break-word;max-width:400px;">
+                <?php if (!empty($product->photo)): ?>
+                  <img src="../assets/upload/products/<?= htmlspecialchars($product->photo); ?>"
+                    alt="<?= htmlspecialchars($product->name); ?>"
+                    style="width:50px;height:50px;object-fit:cover;border-radius:8px;">
+                <?php else: ?>
+                  <div style="width:50px;height:50px;background:#eee;border-radius:8px;"></div>
+                <?php endif; ?>
+                <span><?= htmlspecialchars($product->name); ?></span>
+              </td>
+              <?php
+              $finalPrice = $product->price * (100 - $product->discount) / 100;
+              ?>
+              <td><?= number_format($finalPrice, 0, ',', '.'); ?></td>
+              <td><?= number_format($product->total_quantity); ?></td>
+              <td><?= number_format($product->total_revenue, 0, ',', '.'); ?></td>
+            </tr>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <tr>
+            <td colspan="5" style="text-align:center;color:#999;">Chưa có dữ liệu</td>
+          </tr>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+
+  <?php if (isset($numPages) && $numPages > 1): ?>
+    <div style="margin-top: 20px; text-align: right; margin-right: 10px;">
+
+      <span style="padding: 6px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333;">
+        Trang
+      </span>
+      <?php for ($i = 1; $i <= $numPages; $i++): ?>
+        <a href="index.php?controller=home&action=index&p=<?= $i ?>"
+          style="
+           display: inline-block;
+           padding: 6px 12px;
+           border-radius: 8px;
+           margin-left: 4px;
+           font-weight: 600;
+           text-decoration: none;
+           background: <?= (isset($_GET['p']) && $_GET['p'] == $i) || (!isset($_GET['p']) && $i == 1) ? '#F8E21C' : '#fff' ?>;
+           color: <?= (isset($_GET['p']) && $_GET['p'] == $i) || (!isset($_GET['p']) && $i == 1) ? '#000' : '#333' ?>;
+         ">
+          <?= $i ?>
+        </a>
+      <?php endfor; ?>
+    </div>
+  <?php endif; ?>
 
   <script>
     const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
@@ -370,6 +604,31 @@ $this->layoutPath = "Layout.php";
 
     new ApexCharts(document.querySelector("#chart"), options).render();
   </script>
+  <script>
+    const pieOptions = {
+      series: Object.values(<?= json_encode($categorySales) ?>),
+      labels: Object.keys(<?= json_encode($categorySales) ?>),
+      chart: {
+        type: 'donut',
+        height: 340
+      },
+      colors: ['#FFB300', '#1E88E5', '#66BB6A', '#AB47BC', '#FF7043'],
+      dataLabels: {
+        enabled: true
+      },
+      legend: {
+        position: 'bottom'
+      },
+      tooltip: {
+        y: {
+          formatter: val => val + " sản phẩm"
+        }
+      }
+    };
+
+    new ApexCharts(document.querySelector("#pieChart"), pieOptions).render();
+  </script>
+
 </body>
 
 </html>

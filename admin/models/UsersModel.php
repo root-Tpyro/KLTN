@@ -1,70 +1,110 @@
-<?php 
-	trait UsersModel{
-		//lay danh sach cac ban ghi, co phan trang
-		public function modelRead($recordPerPage){			
-			//lay bien page truyen tu url
-			$page = isset($_GET["page"])&&is_numeric($_GET["page"])&&$_GET["page"]>0 ? $_GET["page"]-1 : 0;
-			//lay tu ban ghi nao
-			$from = $page * $recordPerPage;
-			//---
-			//lay bien ket noi
-			$conn = Connection::getInstance();
-			$query = $conn->query("select * from users order by id desc limit $from,$recordPerPage");
-			//lay tat ca ket qua tra ve
-			$result = $query->fetchAll();
-			//---
-			return $result;
-		}
-		//ham tinh tong so ban ghi
-		public function modelTotal(){
-			//lay bien ket noi
-			$conn = Connection::getInstance();
-			$query = $conn->query("select id from users");
-			//ham rowCount: dem so ket qua tra ve
-			return $query->rowCount();
-		}
-		//lay mot ban ghi tuong ung voi id truyen vao
-		public function modelGetRecord($id){
-			//lay bien ket noi
-			$conn = Connection::getInstance();
-			$query = $conn->query("select * from users where id=$id");
-			//tra ve mot ban ghi
-			return $query->fetch();
-		}
-		public function modelUpdate($id){
-			$id = isset($_GET["id"])&&is_numeric($_GET["id"])?$_GET["id"]:0;
-			$name = $_POST["name"];
-			$password = $_POST["password"];
-			//ma hoa password
-			$password = md5($password);
-			//update cot name
-			//lay bien ket noi
-			$conn = Connection::getInstance();
-			$query = $conn->prepare("update users set name=:_name where id=:_id");
-			$query->execute([":_name"=>$name,":_id"=>$id]);
-			//neu password khong rong thi update password
-			if($password != ""){
-				$query = $conn->prepare("update users set password=:_password where id=:_id");
-				$query->execute([":_password"=>$password,":_id"=>$id]);
-			}
-		}
-		public function modelCreate(){
-			$name = $_POST["name"];
-			$email = $_POST["email"];
-			$password = $_POST["password"];
-			//ma hoa password
-			$password = md5($password);
-			//update cot name
-			//lay bien ket noi
-			$conn = Connection::getInstance();
-			$query = $conn->prepare("insert into users set name=:_name, email=:_email, password=:_password");
-			$query->execute([":_name"=>$name,":_email"=>$email,":_password"=>$password]);
-		}
-		//xoa ban ghi
-		public function modelDelete($id){
-			//lay bien ket noi
-			$conn = Connection::getInstance();
-			$conn->query("delete from users where id=$id");
+<?php
+trait UsersModel
+{
+	// Lấy danh sách user (có phân trang)
+	public function modelRead($recordPerPage)
+	{
+		$page = isset($_GET["page"]) && is_numeric($_GET["page"]) && $_GET["page"] > 0 ? $_GET["page"] - 1 : 0;
+		$from = $page * $recordPerPage;
+		$conn = Connection::getInstance();
+
+		// Lấy users + tên vai trò (role_name)
+		$query = $conn->query("
+			SELECT u.*, r.name AS role_name
+			FROM users u
+			LEFT JOIN roles r ON u.role_id = r.id
+			ORDER BY u.id DESC
+			LIMIT $from, $recordPerPage
+		");
+		return $query->fetchAll();
+	}
+
+	// Đếm tổng số user
+	public function modelTotal()
+	{
+		$conn = Connection::getInstance();
+		$query = $conn->query("SELECT id FROM users");
+		return $query->rowCount();
+	}
+
+	// Lấy 1 user theo id
+	public function modelGetRecord($id)
+	{
+		$conn = Connection::getInstance();
+		$query = $conn->query("SELECT * FROM users WHERE id=$id");
+		return $query->fetch();
+	}
+
+	// Xóa user
+	public function modelDelete($id)
+	{
+		$conn = Connection::getInstance();
+		$conn->query("DELETE FROM users WHERE id=$id");
+	}
+
+	// ====== QUẢN LÝ ROLE ======
+	// Lấy danh sách roles
+	public function modelGetRoles()
+	{
+		$conn = Connection::getInstance();
+		$query = $conn->query("SELECT * FROM roles ORDER BY id ASC");
+		return $query->fetchAll();
+	}
+
+	// ====== TẠO MỚI USER ======
+	public function modelCreate()
+	{
+		$name = $_POST["name"];
+		$email = $_POST["email"];
+		$password = md5($_POST["password"]);
+		$role_id = $_POST["role_id"];
+
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("INSERT INTO users SET name=:_name, email=:_email, password=:_password, role_id=:_role_id");
+		$query->execute([
+			":_name" => $name,
+			":_email" => $email,
+			":_password" => $password,
+			":_role_id" => $role_id
+		]);
+	}
+
+	// ====== CẬP NHẬT USER ======
+	public function modelUpdate($id)
+	{
+		$name = $_POST["name"];
+		$password = $_POST["password"];
+		$role_id = $_POST["role_id"];
+		$conn = Connection::getInstance();
+
+		// Cập nhật tên + role
+		$query = $conn->prepare("UPDATE users SET name=:_name, role_id=:_role_id WHERE id=:_id");
+		$query->execute([
+			":_name" => $name,
+			":_role_id" => $role_id,
+			":_id" => $id
+		]);
+
+		// Nếu nhập mật khẩu mới thì cập nhật thêm
+		if ($password != "") {
+			$query = $conn->prepare("UPDATE users SET password=:_password WHERE id=:_id");
+			$query->execute([
+				":_password" => md5($password),
+				":_id" => $id
+			]);
 		}
 	}
- ?>
+	public function activateUser($id)
+	{
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("UPDATE users SET status = 1 WHERE id = :id");
+		$query->execute(["id" => $id]);
+	}
+
+	public function deactivateUser($id)
+	{
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("UPDATE users SET status = 0 WHERE id = :id");
+		$query->execute(["id" => $id]);
+	}
+}

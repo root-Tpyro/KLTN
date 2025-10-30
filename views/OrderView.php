@@ -301,16 +301,16 @@ $this->layoutPath = "LayoutTTrong.php";
                 <style>
                     .checkout-box.payment-box {
                         padding: 0 20px 20px;
-                        /* bỏ padding-top vì h3 đã có nền */
                     }
 
                     .payment-box h3 {
                         color: #0f9d58;
-                        /* xanh giống thông tin vận chuyển */
+                        /* xanh đồng bộ */
                         font-size: 21px;
                         font-weight: 600;
                     }
 
+                    /* Bố cục danh sách phương thức */
                     .payment-methods {
                         display: flex;
                         flex-direction: column;
@@ -321,55 +321,45 @@ $this->layoutPath = "LayoutTTrong.php";
                         display: flex;
                         align-items: center;
                         font-size: 16px;
-                        gap: 8px;
+                        gap: 10px;
                         cursor: pointer;
+                        background: #fff;
+                        border: 1.5px solid #eee;
+                        border-radius: 10px;
+                        padding: 10px 14px;
+                        transition: all 0.25s ease;
                     }
 
-                    .payment-methods label {
-                        display: flex;
-                        align-items: center;
-                        font-size: 16px;
-                        gap: 8px;
-                        cursor: pointer;
+                    .payment-methods label:hover {
+                        border-color: #e53935;
+                        box-shadow: 0 2px 6px rgba(229, 57, 53, 0.15);
+                        transform: translateY(-1px);
                     }
 
-                    /* --- MoMo logo --- */
-                    .momo-logo {
-                        display: inline-flex;
-                        align-items: center;
-                        justify-content: center;
-                        width: 34px;
-                        height: 34px;
-                        border-radius: 8px;
-                        font-size: 12px;
-                        font-weight: 700;
-                        font-family: Arial, sans-serif;
-                        color: #fff;
-                        background: linear-gradient(135deg, #A50064, #D82D8B);
+                    .payment-methods input[type="radio"] {
+                        accent-color: #e53935;
+                        margin-right: 4px;
                     }
 
-                    /* --- QR logo --- */
-                    .qr-logo {
-                        display: inline-flex;
-                        align-items: center;
-                        justify-content: center;
-                        width: 34px;
-                        height: 34px;
-                        border-radius: 6px;
-                        font-size: 12px;
-                        font-weight: 700;
-                        font-family: Arial, sans-serif;
-                        color: #fff;
-                        background: #000;
-                        /* nền đen trắng QR */
+                    /* Icon riêng từng loại */
+                    .cod-icon {
+                        color: #4caf50;
+                        font-size: 22px;
                     }
 
+                    .qr-icon {
+                        color: #000;
+                        font-size: 22px;
+                    }
 
-                    .payment-methods i {
-                        font-size: 20px;
-                        color: #0f9d58;
-                        width: 22px;
-                        text-align: center;
+                    .momo-icon {
+                        color: #a50064;
+                        font-size: 22px;
+                    }
+
+                    .visa-icon {
+                        color: #1565c0;
+                        font-size: 22px;
                     }
                 </style>
                 <div class="checkout-box payment-box">
@@ -377,30 +367,30 @@ $this->layoutPath = "LayoutTTrong.php";
                     <div class="payment-methods">
                         <label>
                             <input type="radio" name="payment_method" value="COD" checked>
-                            <i class="fa-solid fa-truck"></i> Thanh toán khi nhận hàng (COD)
+                            <i class="fa-solid fa-box-open cod-icon"></i>
+                            Thanh toán khi nhận hàng (COD)
                         </label>
 
                         <label>
                             <input type="radio" name="payment_method" value="QR">
-                            <span class="qr-logo">QR</span>
+                            <i class="fa-solid fa-qrcode qr-icon"></i>
                             Thanh toán bằng QR
                         </label>
 
                         <label>
                             <input type="radio" name="payment_method" value="Momo">
-                            <span class="momo-logo">MoMo</span>
+                            <i class="fa-solid fa-wallet momo-icon"></i>
                             Ví điện tử MoMo
                         </label>
 
                         <label>
                             <input type="radio" name="payment_method" value="Visa">
-                            <i class="fa-brands fa-cc-visa"></i> Thẻ Visa/MasterCard
+                            <i class="fa-solid fa-credit-card visa-icon"></i>
+                            Thẻ Visa / MasterCard
                         </label>
-
                     </div>
-                    <!--  -->
-
                 </div>
+
                 <style>
                     .checkout-actions .btn-submit {
 
@@ -605,10 +595,10 @@ $this->layoutPath = "LayoutTTrong.php";
                     <style>
                         .checkout-actions {
                             display: flex;
-                            justify-content: space-between;
+                            justify-content: center;/
                             /* giỏ hàng trái, thanh toán phải */
                             align-items: center;
-                            margin-top: 25px;
+                            margin-top: 10px;
                             padding-top: 15px;
                             border-top: 1.5px solid #eee;
                         }
@@ -641,6 +631,7 @@ $this->layoutPath = "LayoutTTrong.php";
                             background: #e53935;
                             color: #fff;
                             box-shadow: 0 2px 6px rgba(229, 57, 53, 0.3);
+                            width: 90%;
                         }
 
                         .checkout-actions .btn-submit:hover {
@@ -651,13 +642,11 @@ $this->layoutPath = "LayoutTTrong.php";
                     </style>
 
                     <div class="checkout-actions">
-                        <a href="index.php?controller=cart" class="btn-back">
-                            <i class="fa fa-shopping-cart"></i> Về giỏ hàng
-                        </a>
                         <button type="submit" class="btn-submit">
                             Thanh toán
                         </button>
                     </div>
+
 
                 </div>
 
