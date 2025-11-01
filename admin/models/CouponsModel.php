@@ -47,26 +47,25 @@ trait CouponsModel
         $old_total = $old->total_uses;
 
         // --- LOGIC CHÍNH ---
-        // Nếu trước đó đã hết lượt (used_count >= old_total)
-        // và giờ admin tăng tổng lượt mới -> reset lại used_count = 0
-        if ($used_count >= $old_total && $total_uses > $old_total) {
+        // Nếu mã đã hết lượt (used_count >= old_total) -> reset lại used_count = 0
+        if ($used_count >= $old_total) {
             $used_count = 0;
         }
-
-        // Nếu admin giảm tổng lượt nhỏ hơn số đã dùng -> thu hẹp lại cho hợp lý
-        if ($total_uses < $used_count) {
+        // Nếu admin giảm tổng lượt nhỏ hơn số đã dùng (khi chưa hết) -> điều chỉnh lại
+        elseif ($total_uses < $used_count) {
             $used_count = $total_uses;
         }
 
         // Cập nhật vào database
-        $query = $conn->prepare("UPDATE coupons SET 
-        code = :code, 
-        discount_percent = :discount_percent,
-        total_uses = :total_uses,
-        used_count = :used_count,
-        start_at = :start_at,
-        end_at = :end_at,
-        active = :active
+        $query = $conn->prepare("
+        UPDATE coupons SET 
+            code = :code, 
+            discount_percent = :discount_percent,
+            total_uses = :total_uses,
+            used_count = :used_count,
+            start_at = :start_at,
+            end_at = :end_at,
+            active = :active
         WHERE id = :id
     ");
         $query->execute([
@@ -80,6 +79,7 @@ trait CouponsModel
             "id" => $id
         ]);
     }
+
 
 
     public function modelCreate()

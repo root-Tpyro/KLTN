@@ -326,7 +326,7 @@ $this->layoutPath = "LayoutTTrong.php";
                         background: #fff;
                         border: 1.5px solid #eee;
                         border-radius: 10px;
-                        padding: 10px 14px;
+                        padding: 10px 5px;
                         transition: all 0.25s ease;
                     }
 
@@ -343,9 +343,12 @@ $this->layoutPath = "LayoutTTrong.php";
 
                     /* Icon riêng từng loại */
                     .cod-icon {
-                        color: #4caf50;
+                        color: #2e7d32;
+                        /* xanh tiền mặt */
                         font-size: 22px;
                     }
+
+
 
                     .qr-icon {
                         color: #000;
@@ -361,14 +364,42 @@ $this->layoutPath = "LayoutTTrong.php";
                         color: #1565c0;
                         font-size: 22px;
                     }
+
+                    .momo-icon {
+                        position: relative;
+                        font-size: 30px;
+                        color: #a50064;
+                        /* màu MoMo */
+                        width: 28px;
+                        height: 28px;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+
+                    /* chữ MoMo nằm chồng lên icon ví */
+                    .momo-icon .momo-text {
+                        position: absolute;
+                        color: #fff;
+                        font-size: 5px;
+                        font-weight: 900;
+                        text-transform: uppercase;
+                        top: 58%;
+                        left: 40%;
+                        transform: translate(-50%, -50%);
+                        pointer-events: none;
+                        text-shadow: 0 0 1px rgba(255, 255, 255, 0.8);
+                    }
                 </style>
                 <div class="checkout-box payment-box">
                     <h3>Phương thức thanh toán</h3>
                     <div class="payment-methods">
                         <label>
                             <input type="radio" name="payment_method" value="COD" checked>
-                            <i class="fa-solid fa-box-open cod-icon"></i>
-                            Thanh toán khi nhận hàng (COD)
+                            <i class="fa-solid fa-money-bill-wave cod-icon"></i>
+
+
+                            Thanh toán khi nhận hàng
                         </label>
 
                         <label>
@@ -379,9 +410,12 @@ $this->layoutPath = "LayoutTTrong.php";
 
                         <label>
                             <input type="radio" name="payment_method" value="Momo">
-                            <i class="fa-solid fa-wallet momo-icon"></i>
+                            <i class="fa-solid fa-wallet momo-icon">
+                                <span class="momo-text">MoMo</span>
+                            </i>
                             Ví điện tử MoMo
                         </label>
+
 
                         <label>
                             <input type="radio" name="payment_method" value="Visa">
@@ -654,7 +688,7 @@ $this->layoutPath = "LayoutTTrong.php";
     </form>
 </div>
 <div id="toast-root"></div>
-<script type="module" src="/KLTN/vite-project/dist/assets/index-B2cgOkHw.js"></script>
+<script type="module" src="/KLTN/vite-project/dist/assets/index-DbYymmFw.js"></script>
 
 <script>
     document.getElementById("applyCouponBtn").addEventListener("click", function() {

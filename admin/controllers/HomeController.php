@@ -15,12 +15,19 @@ class HomeController extends Controller
 		$filterType = $_GET['filter_type'] ?? '';
 		$year       = $_GET['year'] ?? date('Y');
 		$month      = $_GET['month'] ?? '';
+		$quarter    = $_GET['quarter'] ?? '';
 		$yearOnly   = $_GET['year_only'] ?? '';
-		$weekOption = $_GET['week_option'] ?? '';
-		$from       = $_GET['from'] ?? '';
-		$to         = $_GET['to'] ?? '';
 
-		$totalOrders    = $this->getTotalOrders();
+		// Ưu tiên năm được chọn
+		$selectedYear = !empty($yearOnly) ? $yearOnly : $year;
+
+		// ✅ Tổng đơn hàng theo năm
+		$totalOrders = $this->getTotalOrdersByYear($selectedYear);
+
+		// ✅ Top khách hàng theo năm
+		$topCustomers = $this->getTopCustomersByYear($selectedYear);
+
+		// ✅ Các thống kê khác
 		$totalPosts     = $this->getTotalPosts();
 		$totalProducts  = $this->getTotalProducts();
 		$totalCustomers = $this->getTotalCustomers();
@@ -29,21 +36,33 @@ class HomeController extends Controller
 			$filterType = 'default_year';
 		}
 
-		$filterData = $this->getFilteredStatistics($filterType, $year, $month, $yearOnly, $weekOption, $from, $to);
+		// ✅ Lấy dữ liệu thống kê theo bộ lọc
+		$filterData = $this->getFilteredStatistics(
+			$filterType,
+			$year,
+			$month,
+			$yearOnly,
+			$_GET['week_option'] ?? null,
+			$_GET['from'] ?? null,
+			$_GET['to'] ?? null
+		);
 
-		// ✅ Lọc category theo thời gian đã chọn
+
+		// ✅ Gom dữ liệu category
 		$categorySales = [];
 		if (!empty($filterData["category_sales"])) {
 			foreach ($filterData["category_sales"] as $item) {
-				$categorySales[$item->category_name] = (int)$item->total_sold;
+				$categorySales[$item->category_name] = (float)$item->total_revenue;
 			}
 		}
 
-		$topCustomers = $this->getTopCustomers();
+		// ✅ Lấy top sản phẩm (giữ nguyên)
 		$recordPerPage = 10;
-		$topProducts = $this->getTopProducts($recordPerPage);
+		$topProducts = $this->getTopProducts($recordPerPage, $selectedYear);
+
 		$numPages = $this->getTopProductsTotalPage($recordPerPage);
 
+		// ✅ Gửi dữ liệu ra view
 		$this->loadView("HomeView.php", [
 			"totalOrders"     => $totalOrders,
 			"totalPosts"      => $totalPosts,
@@ -52,7 +71,7 @@ class HomeController extends Controller
 			"filterType"      => $filterType,
 			"monthlyRevenue"  => $filterData["revenue"],
 			"monthlyOrders"   => $filterData["orders"],
-			"categorySales"   => $categorySales, // 👈 lấy từ dữ liệu đã lọc
+			"categorySales"   => $categorySales,
 			"topCustomers"    => $topCustomers,
 			"topProducts"     => $topProducts,
 			"numPages"        => $numPages

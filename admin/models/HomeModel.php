@@ -30,7 +30,37 @@ trait HomeModel
     }
 
     // Doanh thu từng tháng
+    public function getMonthlyRevenue()
+    {
+        $conn = Connection::getInstance();
+        $monthlyRevenue = [];
 
+        // Năm hiện tại
+        $year = date('Y');
+
+        for ($month = 1; $month <= 12; $month++) {
+            // Xác định ngày đầu và cuối tháng
+            $start = sprintf('%s-%02d-01 00:00:00', $year, $month);
+            $end = date('Y-m-t 23:59:59', strtotime($start));
+
+            // Tính doanh thu các đơn KHÔNG bị huỷ
+            $query = $conn->prepare("
+            SELECT SUM(total_price) AS revenue
+            FROM orders
+            WHERE create_at BETWEEN :start AND :end
+              AND status <> 'canceled'
+        ");
+            $query->execute([
+                ':start' => $start,
+                ':end' => $end
+            ]);
+
+            $row = $query->fetch(PDO::FETCH_ASSOC);
+            $monthlyRevenue[] = round($row['revenue'] ?? 0, 0);
+        }
+
+        return $monthlyRevenue;
+    }
     public function getMonthlyOrders()
     {
         $conn = Connection::getInstance();
@@ -89,25 +119,27 @@ trait HomeModel
     }
     // 
     // Top 5 khách hàng thân thiết (mua nhiều tiền nhất)
-    public function getTopCustomers()
+    public function getTopCustomersByYear($year)
     {
         $conn = Connection::getInstance();
-        $query = $conn->query("
-            SELECT 
-                customers.name AS customer_name, 
-                COUNT(orders.id) AS total_orders,
-                SUM(orders.total_price) AS total_spent
-            FROM customers
-            LEFT JOIN orders ON orders.customer_id = customers.id
-            WHERE orders.status <> 'canceled'
-            GROUP BY customers.id
-            ORDER BY total_spent DESC
-            LIMIT 5
-        ");
-
+        $query = $conn->prepare("
+        SELECT 
+            customers.name AS customer_name, 
+            COUNT(orders.id) AS total_orders,
+            SUM(orders.total_price) AS total_spent
+        FROM customers
+        LEFT JOIN orders ON orders.customer_id = customers.id
+        WHERE orders.status <> 'canceled'
+          AND YEAR(orders.create_at) = :year
+        GROUP BY customers.id
+        ORDER BY total_spent DESC
+        LIMIT 5
+    ");
+        $query->execute([':year' => $year]);
         return $query->fetchAll(PDO::FETCH_OBJ);
     }
-    public function getTopProducts($recordPerPage)
+
+    public function getTopProducts($recordPerPage, $year = null)
     {
         $conn = Connection::getInstance();
 
@@ -115,8 +147,7 @@ trait HomeModel
         $page = isset($_GET["p"]) && $_GET["p"] > 0 ? (int)$_GET["p"] : 1;
         $from = ($page - 1) * $recordPerPage;
 
-        // Truy vấn có phân trang
-        $query = $conn->prepare("
+        $sql = "
         SELECT 
             products.id,
             products.name,
@@ -129,10 +160,24 @@ trait HomeModel
         JOIN orderdetails ON orderdetails.product_id = products.id
         JOIN orders ON orders.id = orderdetails.order_id
         WHERE orders.status <> 'canceled'
+    ";
+
+        // Nếu có năm thì lọc thêm theo năm
+        if (!empty($year)) {
+            $sql .= " AND YEAR(orders.create_at) = :year";
+        }
+
+        $sql .= "
         GROUP BY products.id
         ORDER BY total_quantity DESC
         LIMIT :from, :recordPerPage
-    ");
+    ";
+
+        $query = $conn->prepare($sql);
+
+        if (!empty($year)) {
+            $query->bindValue(":year", $year, PDO::PARAM_INT);
+        }
 
         $query->bindValue(":from", $from, PDO::PARAM_INT);
         $query->bindValue(":recordPerPage", $recordPerPage, PDO::PARAM_INT);
@@ -140,6 +185,7 @@ trait HomeModel
 
         return $query->fetchAll(PDO::FETCH_OBJ);
     }
+
 
     // Tổng số trang
     public function getTopProductsTotalPage($recordPerPage)
@@ -166,28 +212,21 @@ trait HomeModel
                 $month = $month ?: date('m');
                 $start = sprintf('%s-%02d-01 00:00:00', $year, $month);
                 $end = date('Y-m-t 23:59:59', strtotime($start));
+
+                // Lấy doanh thu & đơn hàng
+                $revenue[] = $this->sumRevenue($conn, $start, $end);
+                $orders[]  = $this->countOrders($conn, $start, $end);
                 break;
 
+
             case 'year':
-                $year = $yearOnly ?: date('Y');
+                // Ưu tiên $yearOnly, nếu không thì lấy $year từ tham số truyền vào
+                $year = $yearOnly ?: ($year ?: date('Y'));
                 $start = "$year-01-01 00:00:00";
                 $end = "$year-12-31 23:59:59";
                 break;
 
-            case 'week':
-                if ($weekOption === 'previous') {
-                    $start = date('Y-m-d 00:00:00', strtotime('monday last week'));
-                    $end = date('Y-m-d 23:59:59', strtotime('sunday last week'));
-                } else {
-                    $start = date('Y-m-d 00:00:00', strtotime('monday this week'));
-                    $end = date('Y-m-d 23:59:59', strtotime('sunday this week'));
-                }
-                break;
 
-            case 'range':
-                $start = $from ? $from . ' 00:00:00' : date('Y-01-01 00:00:00');
-                $end = $to ? $to . ' 23:59:59' : date('Y-12-31 23:59:59');
-                break;
 
             default:
                 $year = date('Y');
@@ -207,16 +246,29 @@ trait HomeModel
         $stats = $query->fetch(PDO::FETCH_ASSOC);
 
         // --- Doanh thu theo tháng (nếu lọc theo năm) ---
+        // --- Doanh thu & đơn hàng chi tiết ---
         $revenue = [];
         $orders = [];
+
         if ($type == 'year' || $type == 'default_year') {
+            // Thống kê theo 12 tháng trong năm
             for ($m = 1; $m <= 12; $m++) {
                 $mStart = sprintf('%s-%02d-01 00:00:00', $year, $m);
                 $mEnd = date('Y-m-t 23:59:59', strtotime($mStart));
                 $revenue[] = $this->sumRevenue($conn, $mStart, $mEnd);
                 $orders[] = $this->countOrders($conn, $mStart, $mEnd);
             }
+        } elseif ($type == 'month') {
+            // ✅ Thống kê theo ngày trong tháng
+            $daysInMonth = date('t', strtotime("$year-$month-01"));
+            for ($d = 1; $d <= $daysInMonth; $d++) {
+                $dStart = sprintf('%s-%02d-%02d 00:00:00', $year, $month, $d);
+                $dEnd = sprintf('%s-%02d-%02d 23:59:59', $year, $month, $d);
+                $revenue[] = $this->sumRevenue($conn, $dStart, $dEnd);
+                $orders[] = $this->countOrders($conn, $dStart, $dEnd);
+            }
         }
+
 
         // --- Top khách hàng ---
         $topCustomers = $conn->prepare("
@@ -254,20 +306,22 @@ trait HomeModel
         $topProducts = $topProducts->fetchAll(PDO::FETCH_OBJ);
 
         // --- Doanh số theo danh mục ---
+        // --- Doanh thu theo danh mục ---
         $categorySales = $conn->prepare("
-        SELECT 
-            c.name AS category_name,
-            COALESCE(SUM(od.number), 0) AS total_sold
-        FROM categories c
-        LEFT JOIN products p ON p.category_id = c.id
-        LEFT JOIN orderdetails od ON od.product_id = p.id
-        LEFT JOIN orders o ON o.id = od.order_id
-        WHERE (o.create_at BETWEEN :start AND :end OR o.id IS NULL)
-          AND (o.status <> 'canceled' OR o.status IS NULL)
-        GROUP BY c.id
-        ORDER BY total_sold DESC
-        LIMIT 7
-    ");
+    SELECT 
+        c.name AS category_name,
+        COALESCE(SUM(od.number * od.price), 0) AS total_revenue
+    FROM categories c
+    LEFT JOIN products p ON p.category_id = c.id
+    LEFT JOIN orderdetails od ON od.product_id = p.id
+    LEFT JOIN orders o ON o.id = od.order_id
+    WHERE (o.create_at BETWEEN :start AND :end OR o.id IS NULL)
+      AND (o.status <> 'canceled' OR o.status IS NULL)
+    GROUP BY c.id
+    ORDER BY total_revenue DESC
+    LIMIT 7
+");
+
         $categorySales->execute([':start' => $start, ':end' => $end]);
         $categorySales = $categorySales->fetchAll(PDO::FETCH_OBJ);
 
@@ -315,5 +369,16 @@ trait HomeModel
         ]);
         $row = $query->fetch(PDO::FETCH_ASSOC);
         return (int)($row['total_orders'] ?? 0);
+    }
+    public function getTotalOrdersByYear($year)
+    {
+        $conn = Connection::getInstance();
+        $query = $conn->prepare("
+        SELECT COUNT(*) 
+        FROM orders 
+        WHERE YEAR(create_at) = :year
+    ");
+        $query->execute([':year' => $year]);
+        return $query->fetchColumn();
     }
 }

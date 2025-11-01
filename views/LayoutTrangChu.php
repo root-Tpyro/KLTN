@@ -234,3 +234,15 @@
 </body>
 
 </html>
+<?php
+// Lấy từ session
+$toastMessage = $_SESSION['toast_message'] ?? null;
+unset($_SESSION['toast_message']);
+?>
+
+<!-- Gán toastMessage từ PHP -->
+<script>
+  window.toastMessage = <?= json_encode($toastMessage); ?>;
+</script>
+<div id="toast-root"></div>
+<script type="module" src="/KLTN/vite-project/dist/assets/index-5qFUj4PA.js "></script>

@@ -18,6 +18,8 @@ $this->layoutPath = "LayoutTTrong.php";
     .order-history-container {
         background: var(--bg);
         padding: 20px 0 40px;
+
+        /* 👉 Căn giữa toàn khung */
     }
 
     /* Tabs: cho cùng độ rộng với order-card */
@@ -27,69 +29,40 @@ $this->layoutPath = "LayoutTTrong.php";
         text-align: center;
         border-bottom: 2px solid #eee;
         margin: 0 auto 25px;
-        width: 90%;
+        width: 70%;
         /* <-- thêm dòng này */
-        max-width: 1200px;
+        margin-left: 200px !important;
         /* tránh quá rộng trên màn lớn */
-        font-size: 18px;
+        font-size: 17px;
     }
 
     /* Cột trong bảng: thu hẹp Tên sản phẩm */
-    .order-table th:nth-child(3),
-    .order-table td:nth-child(3) {
-        width: 40%;
+    .order-table th:nth-child(2),
+    .order-table td:nth-child(2) {
+        width: 50%;
         height: 40px;
         /* ngắn lại, tùy có thể giảm xuống 35% nếu cần */
     }
 
     /* Cân lại các cột khác cho đẹp */
     /* Chia tỷ lệ hợp lý hơn */
+
+
     .order-table th:nth-child(1),
     .order-table td:nth-child(1) {
-        width: 6%;
-        /* STT */
-        text-align: center;
-    }
-
-    .order-table th:nth-child(2),
-    .order-table td:nth-child(2) {
         width: 10%;
         /* Hình ảnh */
         text-align: center;
     }
 
 
-    .order-table th:nth-child(4),
-    .order-table td:nth-child(4) {
-        width: 20%;
-        /* Ngày đặt */
-        text-align: center;
-    }
 
-
-    .order-table th:nth-child(5),
-    .order-table td:nth-child(5) {
-        width: 10%;
-        text-align: right;
-        padding-left: 80px;
-        /* Cho sát hơn hoặc ít hơn tùy bạn */
-        /* Đẩy sang phải */
-
-    }
 
 
     /* Dịch nhẹ sang trái cho trạng thái Chờ xác nhận */
     .order-header .status.warning {
         margin-right: 16px;
         /* bớt sát mép phải */
-    }
-
-    .order-table th:nth-child(5),
-    .order-table td:nth-child(5) {
-
-        width: 15%;
-        /* Thành tiền */
-        text-align: center;
     }
 
     /*  */
@@ -111,7 +84,7 @@ $this->layoutPath = "LayoutTTrong.php";
 
     /* Card đơn hàng */
     .order-card {
-        width: 90%;
+        width: 70%;
         margin: 0 auto 25px;
         border: 1px solid #eee;
         border-radius: 10px;
@@ -137,19 +110,7 @@ $this->layoutPath = "LayoutTTrong.php";
         font-weight: 600;
     }
 
-
-    .order-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid #eee;
-        padding: 10px 15px;
-        background: #fff;
-    }
-
     /* --- STATUS BADGE --- */
-
-
 
     .status {
         background: none !important;
@@ -196,10 +157,6 @@ $this->layoutPath = "LayoutTTrong.php";
         padding: 10px 15px;
         border-top: 1px solid #eee;
     }
-
-
-
-
 
     .order-header .status {
         text-transform: uppercase;
@@ -295,18 +252,14 @@ $this->layoutPath = "LayoutTTrong.php";
         /* ánh sáng đỏ nhẹ */
     }
 
-
-
-
-
-    .order-table td:nth-child(3) {
+    .order-table td:nth-child(2) {
         text-align: left;
         vertical-align: middle;
         padding-left: 10px;
     }
 
     /* Làm tên sản phẩm đen và đậm hơn */
-    .order-table td:nth-child(3) .product-name {
+    .order-table td:nth-child(2) .product-name {
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -318,13 +271,32 @@ $this->layoutPath = "LayoutTTrong.php";
 
     }
 
+    /* 👉 Cột tiền (thành tiền) */
+    .order-table th:nth-child(3),
+    .order-table td:nth-child(3) {
+        width: 20%;
+        text-align: right;
+        padding-right: 18px;
+        font-weight: 600;
+        color: #111;
+        font-size: 15px;
+    }
 
-    .order-table td:nth-child(3) .product-name span {
+    /* Làm giá nổi bật hơn */
+    .order-table td:nth-child(3) {
+        color: #e60023;
+        /* đỏ đậm */
+        font-weight: 500;
+        font-size: 16px;
+    }
+
+    .order-table td:nth-child(2) .product-name span {
         display: block;
         margin-top: 6px;
         font-size: 14px;
         color: #777;
     }
+
 
     /* Tăng khoảng cách giữa các sản phẩm */
     .order-table tr td {
@@ -388,27 +360,59 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
     /* Cột ảnh: canh giữa và cho khoảng trống */
-    .order-table td:nth-child(2) {
+    .order-table td:nth-child(1) {
         text-align: center;
         vertical-align: middle;
         padding: 12px;
     }
 
     .order-title {
-        color: #0056b3;
+        color: #000;
+        /* đen */
         font-weight: 700;
         font-size: 16px;
         letter-spacing: 0.3px;
     }
 
     .order-id {
-        color: #e60023;
+        color: #000;
+        /* đen */
     }
 
     .order-date {
         font-size: 14px;
         color: #666;
-        margin-top: 4px;
+        margin-top: 10px;
+        /* tăng khoảng cách */
+
+        position: relative;
+        top: 4px;
+        /* dịch xuống nhẹ */
+    }
+
+    .no-orders {
+        display: none;
+        text-align: center;
+        padding: 70px 0;
+        color: #666;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .no-orders i {
+        font-size: 68px;
+        margin-bottom: 15px;
+        color: #1e90ff;
+        /* xanh nhẹ */
+        /* 🌟 vàng chủ đạo (#f8e21c) */
+        opacity: 0.85;
+    }
+
+    .no-orders p {
+        margin-top: 10px;
+        font-size: 18px;
+        color: #333;
+        font-weight: 600;
     }
 </style>
 
@@ -439,30 +443,37 @@ $this->layoutPath = "LayoutTTrong.php";
         </div>
     </div>
 
+    <div class="no-orders" style="display:none;">
+        <i class="fa-solid fa-box-open"></i>
+        <p>Bạn chưa có đơn hàng nào</p>
+    </div>
 
     <?php foreach ($orders as $o): ?>
         <div class="order-card" data-status="<?php echo $o->status; ?>">
 
             <div class="order-header">
-                <div class="order-title">
-                    ĐƠN HÀNG: <span class="order-id">#<?php echo $o->id; ?></span>
-                </div>
-                <div class="order-date">
-                    ( <?php echo date("d/m/Y - H:i", strtotime($o->created_at)); ?>)
-                </div>
+                <div class="left-info">
+                    <div class="order-title">
+                        ĐƠN HÀNG: <span class="order-id">#<?php echo $o->id; ?></span>
+                    </div>
+                    <div class="order-date">
+                        <i class="fa-regular fa-calendar"></i>
+                        lúc <?php echo date("H:i j \\t\\há\\n\\g n, Y", strtotime($o->create_at)); ?>
+                    </div>
 
+                </div>
 
                 <div class="status 
-    <?php
+        <?php
         echo match ($o->status) {
-            'pending' => 'yellow',       // chờ xác nhận
-            'processing' => 'blue',      // đã xác nhận
-            'shipping' => 'green',       // đang giao
-            'completed' => 'teal',       // đã giao
-            'canceled' => 'gray',       // đã hủy
+            'pending' => 'yellow',
+            'processing' => 'blue',
+            'shipping' => 'green',
+            'completed' => 'teal',
+            'canceled' => 'gray',
             default => 'neutral'
         };
-    ?>">
+        ?>">
                     <?php
                     switch ($o->status) {
                         case 'pending':
@@ -485,26 +496,17 @@ $this->layoutPath = "LayoutTTrong.php";
                     }
                     ?>
                 </div>
-
-
             </div>
 
             <div class="order-body">
                 <table class="order-table">
-                    <thead>
-                        <tr>
-                            <th>STT</th>
-                            <th>Hình ảnh</th>
-                            <th>Tên sản phẩm</th>
-                            <th>Ngày đặt</th>
-                            <th>Thành tiền</th>
-                        </tr>
-                    </thead>
+
                     <tbody>
+
                         <?php $i = 1;
                         foreach ($o->products as $p): ?>
                             <tr>
-                                <td><?php echo $i++; ?></td>
+
                                 <td>
                                     <div class="product-thumb">
                                         <img src="assets/upload/products/<?php echo $p->photo; ?>">
@@ -518,7 +520,7 @@ $this->layoutPath = "LayoutTTrong.php";
                                     </div>
                                 </td>
 
-                                <td><?php echo date("d/m/Y", strtotime($o->create_at)); ?></td>
+
                                 <td><?php echo number_format($p->price * $p->quantity); ?>₫</td>
                             </tr>
                         <?php endforeach; ?>
@@ -555,6 +557,14 @@ $this->layoutPath = "LayoutTTrong.php";
                     color: #000;
                     font-weight: 500;
                 }
+
+                /* 🌿 Màu xanh lá cho dòng mã giảm giá */
+                /* 🌿 Màu xanh lá cho dòng mã giảm giá */
+                .order-total .row.discount .label,
+                .order-total .row.discount .value {
+                    color: #28a745;
+                    /* xanh lá */
+                }
             </style>
             <?php
             // tính tổng tiền sản phẩm trước giảm (nếu chưa được tính ở controller)
@@ -578,12 +588,7 @@ $this->layoutPath = "LayoutTTrong.php";
                         <span class="label">Tạm tính</span>
                         <span class="value"><?php echo number_format($totalBefore, 0, ',', '.'); ?>₫</span>
                     </div>
-                    <?php if ($discount_amount > 0): ?>
-                        <div class="row">
-                            <span class="label">Mã giảm giá (-<?php echo (int)$discount_percent; ?>%)</span>
-                            <span class="value">- <?php echo number_format($discount_amount, 0, ',', '.'); ?>₫</span>
-                        </div>
-                    <?php endif; ?>
+
 
 
 
@@ -591,6 +596,15 @@ $this->layoutPath = "LayoutTTrong.php";
                         <span class="label">Phí vận chuyển</span>
                         <span class="value"><?php echo number_format($o->ship_fee ?? 0); ?>₫</span>
                     </div>
+                    <?php if ($discount_amount > 0): ?>
+                        <?php if ($discount_amount > 0): ?>
+                            <div class="row discount">
+                                <span class="label">Mã giảm giá (-<?php echo (int)$discount_percent; ?>%)</span>
+                                <span class="value">- <?php echo number_format($discount_amount, 0, ',', '.'); ?>₫</span>
+                            </div>
+                        <?php endif; ?>
+
+                    <?php endif; ?>
                     <div class="row total">
                         <span class="label">Tổng cộng</span>
                         <span class="value"><?php echo number_format($o->total_price); ?>₫</span>
@@ -605,27 +619,42 @@ $this->layoutPath = "LayoutTTrong.php";
     document.addEventListener("DOMContentLoaded", () => {
         const tabs = document.querySelectorAll(".order-tab");
         const cards = document.querySelectorAll(".order-card");
+        const noOrders = document.querySelector(".no-orders");
 
         tabs.forEach(tab => {
             tab.addEventListener("click", () => {
-                // Xóa active cũ
                 tabs.forEach(t => t.classList.remove("active"));
                 tab.classList.add("active");
 
                 const status = tab.dataset.status;
+                let hasOrder = false;
 
                 cards.forEach(card => {
-                    // Nếu "Tất cả" thì hiện hết
                     if (status === "all" || card.dataset.status === status) {
                         card.style.display = "block";
+                        hasOrder = true;
                     } else {
                         card.style.display = "none";
                     }
                 });
+
+                // 👉 Hiện / ẩn khối thông báo “Bạn chưa có đơn hàng nào”
+                if (!hasOrder) {
+                    noOrders.style.display = "block";
+                } else {
+                    noOrders.style.display = "none";
+                }
             });
         });
+
+        // Khi mới vào trang, nếu không có đơn nào luôn (tất cả bị ẩn)
+        const hasAnyOrder = Array.from(cards).some(card => card.style.display !== "none");
+        if (!hasAnyOrder) {
+            noOrders.style.display = "block";
+        }
     });
 </script>
+
 <script>
     function cancelOrder(orderId) {
         Swal.fire({

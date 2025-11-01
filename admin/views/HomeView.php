@@ -1,7 +1,12 @@
 <?php
 //load file layout.php vao day
 $this->layoutPath = "Layout.php";
+
+// Kiểm tra năm lọc
+$year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
+
 ?>
+
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -135,6 +140,21 @@ $this->layoutPath = "Layout.php";
       box-shadow: 0 10px 40px rgba(12, 30, 50, 0.06);
     }
 
+    /* Hiệu ứng phóng to khi hover biểu đồ */
+    .chart-box {
+      transition: all 0.35s ease;
+      transform-origin: center center;
+    }
+
+    .chart-box:hover {
+      transform: scale(1.05);
+      /* Phóng to 5% */
+      box-shadow: 0 16px 45px rgba(30, 136, 229, 0.15);
+      /* Bóng nổi hơn khi hover */
+      z-index: 10;
+    }
+
+
     .chart-header {
       display: flex;
       justify-content: space-between;
@@ -211,7 +231,6 @@ $this->layoutPath = "Layout.php";
         </div>
       </div>
 
-      <!-- Bộ lọc nằm góc phải -->
       <form method="get" style="display:flex;align-items:center;gap:10px;">
         <input type="hidden" name="controller" value="home">
         <input type="hidden" name="action" value="index">
@@ -221,12 +240,8 @@ $this->layoutPath = "Layout.php";
           style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
           <option value="month" <?= (isset($_GET['filter_type']) && $_GET['filter_type'] == 'month') ? 'selected' : '' ?>>Theo tháng</option>
           <option value="year" <?= (!isset($_GET['filter_type']) || $_GET['filter_type'] == 'year') ? 'selected' : '' ?>>Theo năm</option>
-          <option value="week" <?= (isset($_GET['filter_type']) && $_GET['filter_type'] == 'week') ? 'selected' : '' ?>>Theo tuần gần nhất</option>
-          <option value="range" <?= (isset($_GET['filter_type']) && $_GET['filter_type'] == 'range') ? 'selected' : '' ?>>Theo khoảng ngày</option>
         </select>
 
-
-        <!-- Theo tháng -->
         <!-- Theo tháng -->
         <div id="filter_month" style="display:none;align-items:center;gap:10px;">
           <select name="month" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
@@ -250,28 +265,11 @@ $this->layoutPath = "Layout.php";
           </select>
         </div>
 
-
         <!-- Theo năm -->
         <div id="filter_year" style="display:none;">
           <input type="number" name="year_only" placeholder="Nhập năm (VD: 2024)"
             value="<?= $_GET['year_only'] ?? '' ?>"
             style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;width:160px;">
-        </div>
-
-        <!-- Theo tuần -->
-        <div id="filter_week" style="display:none;">
-          <select name="week_option" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
-            <option value="current" <?= (isset($_GET['week_option']) && $_GET['week_option'] == 'current') ? 'selected' : '' ?>>Tuần hiện tại</option>
-            <option value="previous" <?= (isset($_GET['week_option']) && $_GET['week_option'] == 'previous') ? 'selected' : '' ?>>Tuần trước</option>
-          </select>
-        </div>
-
-        <!-- Theo khoảng ngày -->
-        <div id="filter_range" style="display:none;align-items:center;gap:6px;">
-          <input type="date" name="from" value="<?= $_GET['from'] ?? '' ?>"
-            style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
-          <input type="date" name="to" value="<?= $_GET['to'] ?? '' ?>"
-            style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
         </div>
 
         <button type="submit"
@@ -285,11 +283,10 @@ $this->layoutPath = "Layout.php";
           const type = document.getElementById('filter_type').value;
           document.getElementById('filter_month').style.display = (type === 'month') ? 'flex' : 'none';
           document.getElementById('filter_year').style.display = (type === 'year') ? 'block' : 'none';
-          document.getElementById('filter_week').style.display = (type === 'week') ? 'block' : 'none';
-          document.getElementById('filter_range').style.display = (type === 'range') ? 'flex' : 'none';
         }
         toggleFilterInputs(); // Gọi khi load trang
       </script>
+
 
     </div>
 
@@ -436,25 +433,46 @@ $this->layoutPath = "Layout.php";
       </tbody>
     </table>
   </div>
-
   <?php if (isset($numPages) && $numPages > 1): ?>
     <div style="margin-top: 20px; text-align: right; margin-right: 10px;">
 
       <span style="padding: 6px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333;">
         Trang
       </span>
+
+      <?php
+      // Giữ lại các tham số lọc khi chuyển trang
+      $queryParams = [
+        'controller' => 'home',
+        'action' => 'index',
+        'filter_type' => $_GET['filter_type'] ?? '',
+        'year' => $_GET['year'] ?? '',
+        'month' => $_GET['month'] ?? '',
+        'quarter' => $_GET['quarter'] ?? '',
+        'year_only' => $_GET['year_only'] ?? '',
+        'week_option' => $_GET['week_option'] ?? '',
+        'from' => $_GET['from'] ?? '',
+        'to' => $_GET['to'] ?? ''
+      ];
+      ?>
+
       <?php for ($i = 1; $i <= $numPages; $i++): ?>
-        <a href="index.php?controller=home&action=index&p=<?= $i ?>"
+        <?php
+        $queryParams['p'] = $i;
+        $url = 'index.php?' . http_build_query($queryParams);
+        ?>
+        <a href="<?= htmlspecialchars($url) ?>"
           style="
-           display: inline-block;
-           padding: 6px 12px;
-           border-radius: 8px;
-           margin-left: 4px;
-           font-weight: 600;
-           text-decoration: none;
-           background: <?= (isset($_GET['p']) && $_GET['p'] == $i) || (!isset($_GET['p']) && $i == 1) ? '#F8E21C' : '#fff' ?>;
-           color: <?= (isset($_GET['p']) && $_GET['p'] == $i) || (!isset($_GET['p']) && $i == 1) ? '#000' : '#333' ?>;
-         ">
+         display: inline-block;
+         padding: 6px 12px;
+         border-radius: 8px;
+         margin-left: 4px;
+         font-weight: 600;
+         text-decoration: none;
+         border: 1px solid #ccc;
+         background: <?= (isset($_GET['p']) && $_GET['p'] == $i) || (!isset($_GET['p']) && $i == 1) ? '#F8E21C' : '#fff' ?>;
+         color: <?= (isset($_GET['p']) && $_GET['p'] == $i) || (!isset($_GET['p']) && $i == 1) ? '#000' : '#333' ?>;
+       ">
           <?= $i ?>
         </a>
       <?php endfor; ?>
@@ -462,9 +480,21 @@ $this->layoutPath = "Layout.php";
   <?php endif; ?>
 
   <script>
-    const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
-    const revenues = <?= json_encode($monthlyRevenue) ?>;
-    const orders = <?= json_encode($monthlyOrders ?? array_fill(0, 12, 0)) ?>;
+    const filterType = "<?= $_GET['filter_type'] ?? 'year' ?>";
+    const selectedMonth = "<?= $_GET['month'] ?? '' ?>";
+    const selectedYear = "<?= $_GET['year'] ?? '' ?>";
+
+    let months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+    let revenues = <?= json_encode($monthlyRevenue) ?>;
+    let orders = <?= json_encode($monthlyOrders ?? array_fill(0, 12, 0)) ?>;
+
+    // Nếu lọc theo tháng thì chỉ hiển thị 1 cột duy nhất
+    if (filterType === 'month' && selectedMonth) {
+      const monthIndex = parseInt(selectedMonth) - 1;
+      months = [`Tháng ${selectedMonth}`];
+      revenues = [revenues[monthIndex] ?? 0];
+      orders = [orders[monthIndex] ?? 0];
+    }
 
     const options = {
       series: [{
@@ -541,10 +571,19 @@ $this->layoutPath = "Layout.php";
               colors: '#4CAF50'
             },
             formatter: val => Math.round(val).toLocaleString('vi-VN') + ' ₫'
-          }
+          },
+          min: 0
         },
         {
           opposite: true,
+          min: 0,
+          max: (() => {
+            const maxOrders = Math.max(...orders);
+            if (maxOrders <= 10) return Math.ceil(maxOrders / 5) * 5;
+            if (maxOrders <= 30) return Math.ceil(maxOrders / 10) * 10;
+            return Math.ceil(maxOrders / 20) * 20;
+          })(),
+          tickAmount: 5,
           title: {
             text: 'Đơn hàng',
             style: {
@@ -573,19 +612,19 @@ $this->layoutPath = "Layout.php";
           const doanhThu = series[0][dataPointIndex].toLocaleString('vi-VN') + ' ₫';
           const donHang = series[1][dataPointIndex] + ' đơn';
           return `
-            <div style="background:#111;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;">
-              <div style="font-weight:600;text-align:center;margin-bottom:6px">${month}</div>
-              <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
-                <span style="width:8px;height:8px;background:#1565C0;border-radius:50%;display:inline-block"></span>
-                <span>Đơn hàng:</span>
-                <span style="margin-left:auto;font-weight:600;color:#4FC3F7">${donHang}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
-                <span style="width:8px;height:8px;background:#4CAF50;border-radius:50%;display:inline-block"></span>
-                <span>Doanh thu:</span>
-                <span style="margin-left:auto;font-weight:600;color:#81C784">${doanhThu}</span>
-              </div>
-            </div>`;
+          <div style="background:#111;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;">
+            <div style="font-weight:600;text-align:center;margin-bottom:6px">${month}</div>
+            <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+              <span style="width:8px;height:8px;background:#1565C0;border-radius:50%;display:inline-block"></span>
+              <span>Đơn hàng:</span>
+              <span style="margin-left:auto;font-weight:600;color:#4FC3F7">${donHang}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+              <span style="width:8px;height:8px;background:#4CAF50;border-radius:50%;display:inline-block"></span>
+              <span>Doanh thu:</span>
+              <span style="margin-left:auto;font-weight:600;color:#81C784">${doanhThu}</span>
+            </div>
+          </div>`;
         }
       },
       legend: {
@@ -604,6 +643,7 @@ $this->layoutPath = "Layout.php";
 
     new ApexCharts(document.querySelector("#chart"), options).render();
   </script>
+
   <script>
     const pieOptions = {
       series: Object.values(<?= json_encode($categorySales) ?>),
@@ -614,15 +654,16 @@ $this->layoutPath = "Layout.php";
       },
       colors: ['#FFB300', '#1E88E5', '#66BB6A', '#AB47BC', '#FF7043'],
       dataLabels: {
-        enabled: true
-      },
-      legend: {
-        position: 'bottom'
+        enabled: true,
+        formatter: val => val.toFixed(1) + '%'
       },
       tooltip: {
         y: {
-          formatter: val => val + " sản phẩm"
+          formatter: val => val.toLocaleString('vi-VN') + ' ₫'
         }
+      },
+      legend: {
+        position: 'bottom'
       }
     };
 

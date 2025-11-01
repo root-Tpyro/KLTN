@@ -124,12 +124,13 @@ $this->layoutPath = "Layout.php";
         .chat-main {
             display: flex;
             height: 600px;
+            padding-top: 10px;
         }
 
         .user-list-panel {
             width: 30%;
             background: #fff;
-            padding-top: 10px;
+
 
             border-radius: 0 0 0 12px;
             height: 100%;
@@ -161,9 +162,7 @@ $this->layoutPath = "Layout.php";
             display: flex;
             flex-direction: column;
             height: 100%;
-            /* padding: 10px 15px; */
 
-            /* Cho đường chia chiều ngang */
         }
 
         .chatbox-title {
@@ -603,53 +602,72 @@ $this->layoutPath = "Layout.php";
 
     document.getElementById("input-area").innerHTML = `
  <style>
-  .chat-input-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border-top: 1px solid #eee;
-    padding: 12px 16px;
-    background: #fff;
-    border-radius: 0 0 12px 12px;
-  }
+.chat-input-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #eee;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 0 0 12px 12px;
+}
 
-  #m {
-    flex: 1;
-    padding: 10px 14px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 999px;
-    outline: none;
-    transition: border 0.2s;
-    background: #f9f9f9;
-  }
+.image-upload-btn {
+  cursor: pointer;
+  font-size: 20px;
+  color: #777;
+  transition: 0.2s;
+}
 
-  #m:focus {
-    border-color: #4169E1;
-    background: #fff;
-  }
+.image-upload-btn:hover {
+  color: #4169e1; /* xanh đẹp */
+}
 
-  #sendBtn {
-    padding: 10px 18px;
-    background-color: #4169E1;
-    color: white;
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: background-color 0.2s;
-    white-space: nowrap;
-  }
+#m {
+  flex: 1;
+  padding: 10px 450px 10px 16px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  outline: none;
+  transition: border 0.2s;
+  background: #f9f9f9;
+}
 
-  #sendBtn:hover {
-    background-color: #3151b5;
-  }
+#m:focus {
+  border-color: #4169e1;
+  background: #fff;
+}
+
+#sendBtn {
+  background: #4169e1;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+#sendBtn:hover {
+  background: #3155c4;
+}
+
 </style>
+<div class="chat-input-container">
+  <input id="m" type="text" placeholder="Nhập tin nhắn..." />
 
-  <div class="chat-input-container">
-    <input id="m" placeholder="Nhập tin nhắn..." />
-    <button id="sendBtn">Gửi</button>
-  </div>
+  <label for="image-upload" class="image-upload-btn">
+    <i class="fa-regular fa-image"></i>
+  </label>
+
+  <input type="file" id="image-upload" accept="image/*" style="display:none">
+
+  <button id="sendBtn">Gửi</button>
+</div>
+
+
 `;
 
     document.getElementById("m").addEventListener("keydown", function(e) {
@@ -726,3 +744,4 @@ $this->layoutPath = "Layout.php";
 
     });
 </script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">

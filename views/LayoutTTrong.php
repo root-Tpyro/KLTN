@@ -272,6 +272,10 @@
 
 
 
+        <!-- Gắn chatview -->
+        <?php include __DIR__ . "/ChatView.php"; ?>
+
+
     </body>
 
     <!-- </html> -->

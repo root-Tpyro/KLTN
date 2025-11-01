@@ -1,7 +1,9 @@
 <?php
 // load LayoutTrangTrong.php
 $this->layoutPath = "LayoutTTrong.php";
+
 ?>
+
 <style>
     .cart-container {
         display: grid;
@@ -383,3 +385,14 @@ $this->layoutPath = "LayoutTTrong.php";
         });
     });
 </script>
+<?php
+$toastMessage = $_SESSION['toast_message'] ?? null;
+unset($_SESSION['toast_message']);
+?>
+<script>
+    window.toastMessage = <?= json_encode($toastMessage) ?>;
+    // Không cần window.toastType nữa, vì React mặc định là 'success'
+</script>
+
+<div id="toast-root"></div>
+<script type="module" src="/KLTN/vite-project/dist/assets/index-DbYymmFw.js"></script>
