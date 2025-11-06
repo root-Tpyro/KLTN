@@ -418,6 +418,22 @@ $this->layoutPath = "LayoutTChu.php";
   font-weight: 700;
 }
 
+.product-slider {
+  overflow: hidden; /* ✅ Ẩn các sản phẩm ngoài khung nhìn */
+  position: relative;
+  width: 100%;
+}
+
+.product-track {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+
+.product-card {
+  flex: 0 0 calc(16.66% - 14px); /* ✅ đúng 6 sản phẩm mỗi slide */
+}
+
+
 /* Actions */
 .action-row {
   width: 100%;
@@ -1349,6 +1365,8 @@ foreach ($categories as $rowsCategories):
             </h3>
             <div class="price-row">
               <span class="price-new"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</span>
+            </div>
+             <div class="price-row">
               <span class="price-old"><?php echo number_format($rows->price); ?>₫</span>
             </div>
             <div class="action-row">

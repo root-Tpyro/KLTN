@@ -1,0 +1,7 @@
+{
+    "name": "myproject/kltndashboard",
+    "description": "Dashboard KLTN",
+    "require": {
+        "phpoffice/phpspreadsheet": "^5.2"
+    }
+}

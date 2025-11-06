@@ -9,6 +9,9 @@ error_reporting(E_ALL);
 // --- Nạp file core ---
 require_once "../application/Connection.php";
 require_once "../application/Controller.php";
+// --- Nạp autoload của Composer (để dùng PhpSpreadsheet, PHPMailer, v.v.) ---
+require_once "../vendor/autoload.php";
+
 
 // --- Nhận controller & action từ URL ---
 $controller = isset($_GET["controller"]) ? trim($_GET["controller"]) : "Home";
