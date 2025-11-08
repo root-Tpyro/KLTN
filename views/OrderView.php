@@ -87,12 +87,20 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
     .order-summary .product-name {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 500;
         /* vừa phải thôi */
         color: #111;
         text-shadow: 0 0 0.8px #000;
         /* tạo viền mảnh để chữ nhìn đậm hơn */
+        white-space: normal;
+        /* Cho phép xuống dòng */
+        word-wrap: break-word;
+        /* Cắt chữ dài nếu cần */
+        max-width: 350px;
+        /* Giới hạn chiều rộng vùng tên */
+        line-height: 1.4;
+        /* Giãn dòng nhẹ cho dễ đọc */
     }
 
     .checkout-box input[type="text"],
@@ -261,6 +269,25 @@ $this->layoutPath = "LayoutTTrong.php";
 
         /* thêm khoảng cách bên trong */
     }
+
+    .edit-btn {
+        background: #0f9d58;
+        /* màu xanh lá đậm */
+        color: #fff;
+        padding: 10px 13px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.25s ease;
+    }
+
+    /* Hiệu ứng khi hover */
+    .edit-btn:hover {
+        background: #0c7a44;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(15, 157, 88, 0.3);
+    }
 </style>
 <div class="checkout-wrapper">
     <h2 class="checkout-title">
@@ -290,10 +317,10 @@ $this->layoutPath = "LayoutTTrong.php";
                     <input type="text" name="address" readonly
                         value="<?php echo isset($customer->address) ? $customer->address : ''; ?>">
                     <div style="display:flex; justify-content:flex-end; margin-top:10px;">
-                        <button type="button" id="editBtn"
-                            style="background:#0f9d58; color:#fff; padding:8px 15px; border:none; border-radius:6px; cursor:pointer;">
+                        <button type="button" id="editBtn" class="edit-btn">
                             Chỉnh sửa
                         </button>
+
                     </div>
 
                 </div>
@@ -869,5 +896,11 @@ $this->layoutPath = "LayoutTTrong.php";
         } else {
             applyBtn.classList.remove("active");
         }
+    });
+</script>
+<script>
+    document.getElementById("editBtn").addEventListener("click", function() {
+        // Khi click -> chuyển qua trang chỉnh sửa tài khoản
+        window.location.href = "index.php?controller=account&action=edit&from=order";
     });
 </script>

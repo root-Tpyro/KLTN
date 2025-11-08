@@ -11,7 +11,7 @@ trait HomeModel
     }
 
     // === Lấy danh mục hiển thị ở trang chủ ===
-     public function modelGetCategories()
+    public function modelGetCategories()
     {
         $conn = Connection::getInstance();
         $query = $conn->prepare("
@@ -25,22 +25,22 @@ trait HomeModel
 
 
     // === Lấy sản phẩm theo danh mục (bao gồm danh mục con) ===
-	public function modelGetProducts($category_id)
-		{
-			$conn = Connection::getInstance();
+    public function modelGetProducts($category_id)
+    {
+        $conn = Connection::getInstance();
 
-			// Nếu là danh mục nước hoa (41) → hiển thị toàn bộ sản phẩm
-			if ($category_id == 41) {
-				$query = $conn->prepare("
+        // Nếu là danh mục nước hoa (41) → hiển thị toàn bộ sản phẩm
+        if ($category_id == 41) {
+            $query = $conn->prepare("
 					SELECT * FROM products 
 					WHERE category_id IN (
 						SELECT id FROM categories WHERE id = 41 OR parent_id = 41
 					)
 					ORDER BY id DESC
 				");
-			} else {
-				// Danh mục khác chỉ lấy tối đa 6 sản phẩm
-				$query = $conn->prepare("
+        } else {
+            // Danh mục khác chỉ lấy tối đa 6 sản phẩm
+            $query = $conn->prepare("
 					SELECT * FROM products 
 					WHERE category_id IN (
 						SELECT id FROM categories WHERE id = :category_id OR parent_id = :category_id
@@ -48,13 +48,13 @@ trait HomeModel
 					ORDER BY id DESC
 					LIMIT 10
 				");
-				$query->execute([':category_id' => $category_id]);
-				return $query->fetchAll();
-			}
+            $query->execute([':category_id' => $category_id]);
+            return $query->fetchAll();
+        }
 
-			$query->execute();
-			return $query->fetchAll();
-		}
+        $query->execute();
+        return $query->fetchAll();
+    }
 
     // === Lấy sản phẩm giới hạn theo danh mục ===
     public function modelGetProductsLimit($category_id, $limit = 6)
@@ -118,4 +118,3 @@ trait HomeModel
         return $query->fetchColumn();
     }
 }
-?>

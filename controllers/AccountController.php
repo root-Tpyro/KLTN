@@ -71,7 +71,10 @@ class AccountController extends Controller
 		}
 
 		$user = $this->getUserById($_SESSION["customer_id"]);
-		$this->loadView("ProfileForm.php", ["user" => $user]);
+		$this->loadView("ProfileForm.php", [
+			"user" => $user,
+			"from" => $_GET["from"] ?? ""
+		]);
 	}
 
 	public function editPost()
@@ -81,10 +84,18 @@ class AccountController extends Controller
 			exit;
 		}
 
+		// Cập nhật thông tin
 		$this->updateUser($_SESSION["customer_id"]);
+
 		$_SESSION['toast_message'] = 'Cập nhật thông tin thành công!';
 		$_SESSION['toast_type'] = 'success';
-		header("location:index.php?controller=account&action=profile");
+
+		// ✅ Nếu người dùng đến từ trang order thì quay lại đó
+		if (isset($_GET["from"]) && $_GET["from"] === "order") {
+			header("location:index.php?controller=order");
+		} else {
+			header("location:index.php?controller=account&action=profile");
+		}
 		exit;
 	}
 }

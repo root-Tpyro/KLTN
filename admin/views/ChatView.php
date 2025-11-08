@@ -9,7 +9,7 @@ $this->layoutPath = "Layout.php";
     <title>Quản trị Chat</title>
     <style>
         #messages li .sender {
-            font-size: 25px;
+            font-size: 22px;
             font-weight: 500;
             color: #003366;
             /* Xanh đen cho user */
@@ -21,7 +21,7 @@ $this->layoutPath = "Layout.php";
         }
 
         #messages li.admin .sender {
-            font-size: 13px;
+            font-size: 15px;
             /* nhỏ hơn */
             font-weight: 300;
             color: rgba(255, 255, 255, 0.6);
@@ -34,10 +34,11 @@ $this->layoutPath = "Layout.php";
 
 
         #messages li .text {
-            font-size: 15px;
+            font-size: 18px;
             font-weight: normal;
             color: #000;
             /* Đen cho User */
+            padding: 2px;
         }
 
         #messages li.admin .text {
@@ -46,9 +47,9 @@ $this->layoutPath = "Layout.php";
         }
 
         #messages li .meta {
-            font-size: 10px;
+            font-size: 13px;
             /* Nhỏ ngay từ đầu */
-            transform: scale(0.85);
+            transform: scale(1);
             /* Thu nhỏ nhẹ để cân */
             transform-origin: left top;
             /* Căn từ góc trái trên */
@@ -58,19 +59,38 @@ $this->layoutPath = "Layout.php";
 
         #messages li.admin .meta {
             color: rgba(255, 255, 255, 0.4);
-            font-size: 10px;
-            transform: scale(0.8);
-            transform-origin: right top;
+            font-size: 13px;
+
         }
 
-        #messages li .text {
-            font-size: 15px;
-            font-weight: normal;
-            /* không đậm */
-            color: #000;
-            /* màu đen */
+
+        .chatbox-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+            justify-content: space-between;
+            border-bottom: 2px solid #ccc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 2px;
+            padding-left: 10px;
+            padding-bottom: 3px;
         }
 
+        /* Khi đã chọn user */
+        .chatbox-title.active {
+            color: #1976d2;
+            border-bottom-color: #1976d2;
+            font-weight: 700;
+        }
+
+        /* Có thể thêm icon nhỏ */
+        .chatbox-title.active::before {
+            content: "👤";
+            font-size: 20px;
+        }
 
         /* Thay block <style> trong <head> bằng đoạn sau */
         .status-dot {
@@ -165,13 +185,6 @@ $this->layoutPath = "Layout.php";
 
         }
 
-        .chatbox-title {
-            font-size: 18px;
-            font-weight: 600;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-            border-bottom: 2px solid #ccc;
-        }
 
         #messages {
             list-style: none;
@@ -215,7 +228,9 @@ $this->layoutPath = "Layout.php";
         }
 
         #messages li.admin {
-            background: linear-gradient(to bottom right, #6a9cfb, #3e4a89);
+            background: #1976d2;
+
+            /* xanh nước biển chuẩn */
             color: white;
             align-self: flex-end;
             border-radius: 16px 16px 0 16px;
@@ -264,16 +279,15 @@ $this->layoutPath = "Layout.php";
                             "#ffe119", // vàng tươi
                             "#3cb44b", // xanh lá tươi
                             "#00a08b", // xanh ngọc tươi
-                            "#4363d8", // xanh dương tươi
+                            "#4363d8", // xanh dương đậm
+                            "#911eb4", // tím đậm
                             "#f032e6", // hồng tím tươi
                             "#42d4f4", // xanh trời tươi
                             "#bfef45", // xanh chanh tươi
-                            "#fabed4", // hồng baby
-                            "#aaffc3", // xanh mint
-                            "#e6beff", // lavender
-                            "#ff7f50" // san hô tươi
+                            "#808000", // oliu đậm
+                            "#a64d79", // tím rượu vang
+                            "#9a6324", // nâu đồng
                         ];
-
 
                         let hash = 0;
                         for (let i = 0; i < str.length; i++) {
@@ -283,9 +297,20 @@ $this->layoutPath = "Layout.php";
                     }
 
 
+
                     let selectedUser = null;
 
+                    function formatLastSeen(lastSeen) {
+                        const diff = (Date.now() - new Date(lastSeen)) / 60000; // phút
+                        if (diff < 1) return 'Vừa truy cập';
+                        if (diff < 60) return `Truy cập ${Math.floor(diff)} phút trước`;
+                        if (diff < 1440) return `Truy cập ${Math.floor(diff / 60)} giờ trước`;
+                        return `Truy cập ${Math.floor(diff / 1440)} ngày trước`;
+                    }
+
                     function loadUsers() {
+
+
                         fetch("http://localhost:3000/api/users")
                             .then(res => res.json())
                             .then(users => {
@@ -368,6 +393,7 @@ $this->layoutPath = "Layout.php";
                                     nameWrapper.style.gap = "6px"; // khoảng cách giữa tên và nút
 
                                     nameWrapper.appendChild(name);
+
 
                                     // Nút ẩn (❌) - chuyển vào đây
                                     // Nút ẩn (❌)
@@ -476,6 +502,59 @@ $this->layoutPath = "Layout.php";
                                         li.classList.add("selected-user");
 
                                         selectedUser = user;
+                                        // 👉 Cập nhật tiêu đề khung chat
+                                        const chatTitle = document.getElementById("chat-title");
+                                        const chatStatus = document.getElementById("chat-status");
+
+                                        if (chatTitle) {
+                                            const avatarColor = getColorFromName(user.user_id || user.guest_id || user.name); // đảm bảo màu đồng nhất
+                                            chatTitle.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="
+        width:30px;
+        height:30px;
+        border-radius:50%;
+        background:${avatarColor};
+        color:#fff;
+        font-weight:bold;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:16px;
+      ">
+        ${user.name.charAt(0).toUpperCase()}
+      </div>
+      <span style="font-size:18px;color:${avatarColor};font-weight:700;">
+        ${user.name}
+      </span>
+    </div>
+  `;
+                                            if (chatStatus) {
+                                                const dotColor = user.isOnline ? "#28a745" : "#aaa";
+                                                const text = user.isOnline ?
+                                                    "Đang hoạt động" :
+                                                    user.lastSeen ?
+                                                    formatLastSeen(user.lastSeen) :
+                                                    "Offline";
+
+                                                chatStatus.innerHTML = `
+        <span style="
+            display:inline-block;
+            width:10px;
+            height:10px;
+            border-radius:50%;
+            background:${dotColor};
+            margin-right:6px;
+            vertical-align:middle;
+        "></span>
+        <span style="color:${dotColor};font-size:14px;">${text}</span>
+    `;
+                                            }
+
+
+                                        }
+
+
 
                                         // Gửi socket thông báo đã xem đến người dùng
                                         socket.emit("mark seen", {
@@ -524,7 +603,12 @@ $this->layoutPath = "Layout.php";
             <!-- Khung trò chuyện -->
             <div class="chatbox-panel" id="chatbox">
 
-                <h3 class="chatbox-title">💬 Cuộc trò chuyện</h3>
+                <h3 class="chatbox-title">
+                    <span id="chat-title">💬 Cuộc trò chuyện</span>
+                    <span id="chat-status"></span>
+                </h3>
+
+
                 <ul id="messages"></ul>
                 <div id="input-area"></div>
             </div>

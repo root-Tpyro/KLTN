@@ -1,4 +1,3 @@
-
 <!-- Font Awesome CDN -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -29,6 +28,7 @@ $this->layoutPath = "LayoutTTrong.php";
             opacity: 0;
             transform: translateY(10px);
         }
+
         to {
             opacity: 1;
             transform: translateY(0);
@@ -137,6 +137,7 @@ $this->layoutPath = "LayoutTTrong.php";
         .edit-body {
             padding: 25px;
         }
+
         .edit-header {
             font-size: 22px;
         }
@@ -149,7 +150,8 @@ $this->layoutPath = "LayoutTTrong.php";
     </div>
 
     <div class="edit-body">
-        <form method="post" action="index.php?controller=account&action=editPost">
+        <form method="post" action="index.php?controller=account&action=editPost<?= isset($_GET['from']) ? '&from=' . $_GET['from'] : '' ?>">
+
             <div>
                 <label><i class="fa-solid fa-signature"></i> Họ tên</label>
                 <input type="text" name="name" required value="<?= htmlspecialchars($user->name ?? '') ?>">
@@ -179,7 +181,10 @@ $this->layoutPath = "LayoutTTrong.php";
                 <button type="submit" class="btn-save">
                     <i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
                 </button>
-                <a href="index.php?controller=account&action=profile" class="btn-cancel">
+                <a href="<?= isset($_GET['from']) && $_GET['from'] === 'order'
+                                ? 'index.php?controller=order'
+                                : 'index.php?controller=account&action=profile' ?>" class="btn-cancel">
+
                     <i class="fa-solid fa-xmark"></i> Hủy
                 </a>
             </div>

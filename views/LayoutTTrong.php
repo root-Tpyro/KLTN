@@ -214,11 +214,118 @@
             .footer-col ul li a:hover {
                 text-decoration: underline;
             }
+
+            .footer-subscribe {
+
+                background: #f8f8f8;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 40px;
+                padding: 25px 150px;
+                flex-wrap: wrap;
+            }
+
+            .subscribe-left h3,
+            .subscribe-right h3 {
+                font-size: 18px;
+                font-weight: 600;
+                margin-bottom: 10px;
+                color: #000;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .subscribe-left form {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .subscribe-left input {
+                padding: 10px 16px;
+                border-radius: 30px;
+                border: 1px solid #ddd;
+                outline: none;
+                min-width: 240px;
+                font-size: 14px;
+            }
+
+            .subscribe-left button {
+                background: #000;
+                color: #fff;
+                border: none;
+                padding: 10px 22px;
+                border-radius: 30px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: background 0.3s;
+            }
+
+            .page-content .subscribe-left button:hover {
+                background: #222;
+            }
+
+            .social-icons {
+                display: flex;
+                gap: 12px;
+            }
+
+            .social-icons a {
+                width: 38px;
+                height: 38px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                border: 1px solid #000;
+                color: #000;
+                text-decoration: none !important;
+                /* ✅ không gạch chân icon */
+                transition: all 0.3s;
+            }
+
+            .page-content .social-icons a:hover {
+                background: #000;
+                color: #fff;
+            }
+
+            @media (max-width: 768px) {
+                .footer-subscribe {
+                    flex-direction: column;
+                    text-align: center;
+                    padding: 25px 20px;
+                }
+
+                .subscribe-left form {
+                    justify-content: center;
+                }
         </style>
 
 
         <footer>
+            <div class="footer-subscribe">
+                <div class="subscribe-left">
+                    <form>
+                        <h3><i class="fa-solid fa-envelope-open-text"></i> Đăng ký nhận tin</h3>
+                        <input type="email" placeholder="Nhập email của bạn..." required>
+                        <button type="submit">Đăng ký</button>
+                    </form>
+                </div>
+                <div class="subscribe-right">
+                    <h3>Kết nối với chúng tôi</h3>
+                    <div class="social-icons">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
             <div class="container">
+
+
                 <div class="footer-row">
                     <!-- Cột 1 -->
                     <div class="footer-col">
@@ -278,4 +385,5 @@
 
     </body>
 
-    <!-- </html> -->
+
+    </html>

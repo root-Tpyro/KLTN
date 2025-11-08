@@ -262,10 +262,12 @@ io.on('connection', (socket) => {
       data.lastSeen = new Date().toISOString();
       usersOnline.set(key, data);
 
-      io.to('admin').emit('user disconnected', {
-        ...data.user,
-        isOnline: false
-      });
+ io.to('admin').emit('user disconnected', {
+  ...data.user,
+  isOnline: false,
+  lastSeen: data.lastSeen
+});
+
     }
   });
 });

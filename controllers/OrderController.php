@@ -6,6 +6,11 @@ class OrderController extends Controller
 
     public function index()
     {
+        // Kiểm tra đăng nhập
+        if (!isset($_SESSION["customer_id"])) {
+            header("location:index.php?controller=account&action=login");
+            exit;
+        }
         $customer = null;
         if (isset($_SESSION["customer_id"])) {
             $customer = $this->getCustomerInfo($_SESSION["customer_id"]);
