@@ -99,6 +99,8 @@ h2 { font-weight: 700; margin-bottom: 20px; }
 .pagination li.active a {
   background: var(--primary); color: #111; font-weight: 700; pointer-events: none;
 }
+
+a { text-decoration: none; }
 </style>
 
 <div class="col-md-12">

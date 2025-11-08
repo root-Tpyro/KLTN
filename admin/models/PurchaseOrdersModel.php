@@ -13,7 +13,6 @@ trait PurchaseOrdersModel
         $conn = Connection::getInstance();
 
         if ($key != "") {
-            // Lọc theo tên nhà cung cấp
             $query = $conn->prepare("
                 SELECT po.* 
                 FROM purchase_orders po
@@ -71,14 +70,15 @@ trait PurchaseOrdersModel
     {
         $supplier_id = $_POST["supplier_id"];
         $product_id = $_POST["product_id"];
-        $quantity = $_POST["quantity"];
-        $unit_price = $_POST["unit_price"];
+        $quantity = (int)$_POST["quantity"];
+        $unit_price = (float)$_POST["unit_price"];
         $notes = $_POST["notes"] ?? "";
         $payment_status = $_POST["payment_status"] ?? "Chưa thanh toán";
-
         $total_price = $quantity * $unit_price;
 
         $conn = Connection::getInstance();
+
+        // 1️⃣ Thêm phiếu nhập
         $query = $conn->prepare("
             INSERT INTO purchase_orders 
             (supplier_id, product_id, quantity, unit_price, total_price, import_date, payment_status, notes, created_at)
@@ -93,6 +93,13 @@ trait PurchaseOrdersModel
             ":_status" => $payment_status,
             ":_notes" => $notes
         ]);
+
+        // 2️⃣ Cập nhật tồn kho sản phẩm (cộng thêm)
+        $updateStock = $conn->prepare("UPDATE products SET stock = stock + :qty WHERE id = :pid");
+        $updateStock->execute([
+            ":qty" => $quantity,
+            ":pid" => $product_id
+        ]);
     }
 
     // ======================
@@ -100,17 +107,43 @@ trait PurchaseOrdersModel
     // ======================
     public function modelUpdate()
     {
-        $id = isset($_GET["id"]) ? $_GET["id"] : 0;
+        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
         $supplier_id = $_POST["supplier_id"];
         $product_id = $_POST["product_id"];
-        $quantity = $_POST["quantity"];
-        $unit_price = $_POST["unit_price"];
+        $quantity = (int)$_POST["quantity"];
+        $unit_price = (float)$_POST["unit_price"];
         $notes = $_POST["notes"] ?? "";
         $payment_status = $_POST["payment_status"] ?? "Chưa thanh toán";
-
         $total_price = $quantity * $unit_price;
 
         $conn = Connection::getInstance();
+
+        // 1️⃣ Lấy dữ liệu cũ để tính chênh lệch tồn kho
+        $old = $conn->prepare("SELECT product_id, quantity FROM purchase_orders WHERE id = :_id");
+        $old->execute([":_id" => $id]);
+        $oldRecord = $old->fetch(PDO::FETCH_ASSOC);
+
+        if ($oldRecord) {
+            // Nếu đổi sản phẩm
+            if ($oldRecord["product_id"] != $product_id) {
+                // Trừ tồn kho sản phẩm cũ
+                $stmt1 = $conn->prepare("UPDATE products SET stock = stock - :qty WHERE id = :pid");
+                $stmt1->execute([":qty" => $oldRecord["quantity"], ":pid" => $oldRecord["product_id"]]);
+
+                // Cộng tồn kho sản phẩm mới
+                $stmt2 = $conn->prepare("UPDATE products SET stock = stock + :qty WHERE id = :pid");
+                $stmt2->execute([":qty" => $quantity, ":pid" => $product_id]);
+            } else {
+                // Cùng sản phẩm → cập nhật chênh lệch
+                $diff = $quantity - $oldRecord["quantity"];
+                if ($diff != 0) {
+                    $stmt = $conn->prepare("UPDATE products SET stock = stock + :diff WHERE id = :pid");
+                    $stmt->execute([":diff" => $diff, ":pid" => $product_id]);
+                }
+            }
+        }
+
+        // 2️⃣ Cập nhật phiếu nhập
         $query = $conn->prepare("
             UPDATE purchase_orders SET 
                 supplier_id = :_supplier_id, 
@@ -140,8 +173,24 @@ trait PurchaseOrdersModel
     public function modelDelete($id)
     {
         $conn = Connection::getInstance();
-        $query = $conn->prepare("DELETE FROM purchase_orders WHERE id = :_id");
+
+        // 1️⃣ Lấy thông tin trước khi xóa để cập nhật lại tồn kho
+        $query = $conn->prepare("SELECT product_id, quantity FROM purchase_orders WHERE id = :_id");
         $query->execute([":_id" => $id]);
+        $record = $query->fetch(PDO::FETCH_ASSOC);
+
+        if ($record) {
+            // Trừ lại tồn kho sản phẩm
+            $updateStock = $conn->prepare("UPDATE products SET stock = stock - :qty WHERE id = :pid");
+            $updateStock->execute([
+                ":qty" => $record["quantity"],
+                ":pid" => $record["product_id"]
+            ]);
+        }
+
+        // 2️⃣ Xóa phiếu nhập
+        $delete = $conn->prepare("DELETE FROM purchase_orders WHERE id = :_id");
+        $delete->execute([":_id" => $id]);
     }
 
     // ======================

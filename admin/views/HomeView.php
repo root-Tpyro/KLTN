@@ -276,6 +276,17 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
           style="background:#1E88E5;color:white;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">
           Lọc
         </button>
+        <?php
+        $exportParams = $_GET;
+        $exportParams['controller'] = 'home';
+        $exportParams['action'] = 'exportExcel';
+        $exportUrl = 'index.php?' . http_build_query($exportParams);
+      ?>
+      <a href="<?= htmlspecialchars($exportUrl) ?>"
+        style="background:#4CAF50;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-weight:600;">
+        📊 Xuất Excel
+      </a>
+
       </form>
 
       <script>
