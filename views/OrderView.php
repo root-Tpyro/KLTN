@@ -873,18 +873,6 @@ $this->layoutPath = "LayoutTTrong.php";
 
 
 <script>
-    document.querySelector("form").addEventListener("submit", function(e) {
-        const selected = document.querySelector('input[name="payment_method"]:checked').value;
-
-        // Nếu chọn QR thì chuyển sang trang tạo link PayOS
-        if (selected === "QR") {
-            e.preventDefault(); // Ngăn form gửi mặc định
-            window.location.href = "https://lyda-rudish-gabriele.ngrok-free.dev/KLTN/qr/checkout.php";
-
-        }
-    });
-</script>
-<script>
     // Hiệu ứng đổi màu nút Áp dụng khi người dùng nhập mã
     const couponInput = document.getElementById("coupon_code");
     const applyBtn = document.getElementById("applyCouponBtn");
@@ -896,11 +884,5 @@ $this->layoutPath = "LayoutTTrong.php";
         } else {
             applyBtn.classList.remove("active");
         }
-    });
-</script>
-<script>
-    document.getElementById("editBtn").addEventListener("click", function() {
-        // Khi click -> chuyển qua trang chỉnh sửa tài khoản
-        window.location.href = "index.php?controller=account&action=edit&from=order";
     });
 </script>

@@ -33,22 +33,42 @@ class OrderController extends Controller
             $customer_id = $_SESSION["customer_id"];
             $payment_method = $_POST["payment_method"];
             $cart = $this->getCart();
+            $coupon_id = isset($_SESSION["coupon"]["id"]) ? $_SESSION["coupon"]["id"] : null;
 
             if (count($cart) > 0) {
-                $order_id = $this->createOrder($customer_id, $payment_method, $cart);
+                // Tính tổng tiền sau giảm giá nếu có coupon
+                $total = $this->cartTotal();
+                if ($coupon_id && isset($_SESSION["coupon"]["percent"])) {
+                    $discount = $total * ($_SESSION["coupon"]["percent"] / 100);
+                    $total -= $discount;
+                }
 
-                // Xóa giỏ hàng sau khi lưu thành công
-                unset($_SESSION["cart"]);
+                // Nếu chọn QR thì redirect sang trang QR checkout
+                if ($payment_method === "QR") {
+                    // Có thể truyền dữ liệu cần thiết qua GET hoặc lưu vào session
+                    $_SESSION["qr_cart"] = $cart;
+                    $_SESSION["qr_total"] = $total;
+                    $_SESSION["qr_coupon"] = isset($_SESSION["coupon"]) ? $_SESSION["coupon"] : null;
 
-                // Chuyển hướng sang trang thông báo hoặc chi tiết đơn hàng
+                    header("Location: https://lyda-rudish-gabriele.ngrok-free.dev/KLTN/qr/checkout.php");
+
+                    exit;
+                }
+
+                // Nếu là COD, Momo, Visa thì tiếp tục tạo order như bình thường
+                $order_id = $this->createOrder($customer_id, $payment_method, $cart, $total, $coupon_id);
+
+                unset($_SESSION["cart"]); // xóa giỏ hàng
                 header("Location: index.php?controller=order&action=success&id=$order_id");
                 exit;
             }
         }
 
-        // Nếu fail thì về lại trang giỏ hàng
+        // Nếu fail thì về lại giỏ hàng
         header("Location: index.php?controller=cart");
+        exit;
     }
+
     public function applyCoupon()
     {
         header('Content-Type: application/json; charset=utf-8');

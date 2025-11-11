@@ -281,11 +281,11 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
         $exportParams['controller'] = 'home';
         $exportParams['action'] = 'exportExcel';
         $exportUrl = 'index.php?' . http_build_query($exportParams);
-      ?>
-      <a href="<?= htmlspecialchars($exportUrl) ?>"
-        style="background:#4CAF50;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-weight:600;">
-        📊 Xuất Excel
-      </a>
+        ?>
+        <a href="<?= htmlspecialchars($exportUrl) ?>"
+          style="background:#4CAF50;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-weight:600;">
+          📊 Xuất Excel
+        </a>
 
       </form>
 
@@ -338,19 +338,23 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
     </div>
 
     <!-- Biểu đồ doanh thu & đơn hàng -->
+    <!-- Biểu đồ doanh thu -->
     <div class="chart-box">
       <div class="chart-header">
-        <div style="display:flex;flex-direction:column;">
-          <strong style="font-size:16px">Biểu đồ Doanh thu & Tổng đơn hàng theo tháng</strong>
-          <span style="color:var(--muted);font-size:13px;margin-top:6px">Cập nhật dữ liệu từ hệ thống</span>
-        </div>
-        <div class="legend">
-          <div style="display:flex;align-items:center;gap:8px"><span class="dot rev"></span> Doanh thu (VNĐ)</div>
-          <div style="display:flex;align-items:center;gap:8px"><span class="dot ord"></span> Tổng đơn hàng</div>
-        </div>
+        <strong style="font-size:16px">📈 Biểu đồ Doanh thu theo tháng</strong>
+        <span style="color:var(--muted);font-size:13px;">(Đơn vị: VNĐ)</span>
       </div>
-      <div id="chart"></div>
+      <div id="revenueChart"></div>
     </div>
+
+    <!-- Biểu đồ tổng đơn hàng -->
+    <div class="chart-box" style="margin-top:22px;">
+      <div class="chart-header">
+        <strong style="font-size:16px">🛒 Biểu đồ Tổng đơn hàng theo tháng</strong>
+      </div>
+      <div id="orderChart"></div>
+    </div>
+
     <!-- Biểu đồ danh mục & khách hàng thân thiết -->
     <div class="bottom-section">
 
@@ -507,33 +511,20 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
       orders = [orders[monthIndex] ?? 0];
     }
 
-    const options = {
+    // --- Biểu đồ 1: Doanh thu ---
+    const revenueChart = {
       series: [{
-          name: 'Doanh thu',
-          type: 'column',
-          data: revenues
-        },
-        {
-          name: 'Đơn hàng',
-          type: 'line',
-          data: orders
-        }
-      ],
+        name: 'Doanh thu',
+        data: revenues
+      }],
       chart: {
-        height: 460,
-        stacked: false,
+        type: 'bar',
+        height: 400,
         toolbar: {
           show: false
-        },
-        zoom: {
-          enabled: false
         }
       },
-      stroke: {
-        width: [0, 3],
-        curve: 'smooth'
-      },
-      colors: ['#4CAF50', '#1565C0'],
+      colors: ['#FFB300'],
       plotOptions: {
         bar: {
           borderRadius: 8,
@@ -544,104 +535,41 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
       dataLabels: {
         enabled: false
       },
-      markers: {
-        size: 5,
-        colors: ['#1565C0'],
-        strokeColors: '#1565C0',
-        strokeWidth: 3,
-        hover: {
-          size: 9,
-          sizeOffset: 3
-        }
-      },
       xaxis: {
         categories: months,
-        labels: {
-          style: {
-            fontSize: '13px'
-          }
-        },
         title: {
           text: 'Tháng',
           style: {
             fontSize: '13px'
           }
-        }
-      },
-      yaxis: [{
-          title: {
-            text: 'Doanh thu',
-            style: {
-              color: '#4CAF50',
-              fontSize: '14px',
-              fontWeight: 600
-            }
-          },
-          labels: {
-            style: {
-              colors: '#4CAF50'
-            },
-            formatter: val => Math.round(val).toLocaleString('vi-VN') + ' ₫'
-          },
-          min: 0
         },
-        {
-          opposite: true,
-          min: 0,
-          max: (() => {
-            const maxOrders = Math.max(...orders);
-            if (maxOrders <= 10) return Math.ceil(maxOrders / 5) * 5;
-            if (maxOrders <= 30) return Math.ceil(maxOrders / 10) * 10;
-            return Math.ceil(maxOrders / 20) * 20;
-          })(),
-          tickAmount: 5,
-          title: {
-            text: 'Đơn hàng',
-            style: {
-              color: '#1565C0',
-              fontSize: '14px',
-              fontWeight: 600
-            }
-          },
-          labels: {
-            style: {
-              colors: '#1565C0'
-            },
-            formatter: val => Math.round(val)
+        labels: {
+          style: {
+            fontSize: '13px'
           }
         }
-      ],
+      },
+      yaxis: {
+        title: {
+          text: 'Doanh thu (VNĐ)',
+          style: {
+            color: '#FFB300',
+            fontSize: '14px',
+            fontWeight: 600
+          }
+        },
+        labels: {
+          formatter: val => Math.round(val).toLocaleString('vi-VN') + ' ₫'
+        }
+      },
       tooltip: {
-        shared: true,
-        intersect: false,
-        custom: function({
-          series,
-          dataPointIndex,
-          w
-        }) {
-          const month = w.globals.labels[dataPointIndex];
-          const doanhThu = series[0][dataPointIndex].toLocaleString('vi-VN') + ' ₫';
-          const donHang = series[1][dataPointIndex] + ' đơn';
-          return `
-          <div style="background:#111;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;">
-            <div style="font-weight:600;text-align:center;margin-bottom:6px">${month}</div>
-            <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
-              <span style="width:8px;height:8px;background:#1565C0;border-radius:50%;display:inline-block"></span>
-              <span>Đơn hàng:</span>
-              <span style="margin-left:auto;font-weight:600;color:#4FC3F7">${donHang}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
-              <span style="width:8px;height:8px;background:#4CAF50;border-radius:50%;display:inline-block"></span>
-              <span>Doanh thu:</span>
-              <span style="margin-left:auto;font-weight:600;color:#81C784">${doanhThu}</span>
-            </div>
-          </div>`;
+        y: {
+          formatter: val => val.toLocaleString('vi-VN') + ' ₫'
         }
       },
       legend: {
         position: 'top',
-        horizontalAlign: 'center',
-        fontSize: '14px'
+        horizontalAlign: 'center'
       },
       grid: {
         borderColor: '#eef2f3',
@@ -651,9 +579,80 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
         }
       }
     };
+    new ApexCharts(document.querySelector("#revenueChart"), revenueChart).render();
 
-    new ApexCharts(document.querySelector("#chart"), options).render();
+    // --- Biểu đồ 2: Đơn hàng ---
+    const orderChart = {
+      series: [{
+        name: 'Đơn hàng',
+        data: orders
+      }],
+      chart: {
+        type: 'line',
+        height: 400,
+        toolbar: {
+          show: false
+        }
+      },
+      colors: ['#1565C0'],
+      stroke: {
+        width: 3,
+        curve: 'smooth'
+      },
+      markers: {
+        size: 5,
+        colors: ['#1565C0'],
+        strokeColors: '#1565C0',
+        strokeWidth: 3
+      },
+      xaxis: {
+        categories: months,
+        title: {
+          text: 'Tháng',
+          style: {
+            fontSize: '13px'
+          }
+        },
+        labels: {
+          style: {
+            fontSize: '13px'
+          }
+        }
+      },
+      yaxis: {
+        title: {
+          text: 'Số đơn hàng',
+          style: {
+            color: '#1565C0',
+            fontSize: '14px',
+            fontWeight: 600
+          }
+        },
+        min: 0,
+        labels: {
+          formatter: val => Math.round(val)
+        }
+      },
+      tooltip: {
+        y: {
+          formatter: val => Math.round(val) + ' đơn'
+        }
+      },
+      legend: {
+        position: 'top',
+        horizontalAlign: 'center'
+      },
+      grid: {
+        borderColor: '#eef2f3',
+        row: {
+          colors: ['#fafafa', 'transparent'],
+          opacity: 0.6
+        }
+      }
+    };
+    new ApexCharts(document.querySelector("#orderChart"), orderChart).render();
   </script>
+
 
   <script>
     const pieOptions = {
