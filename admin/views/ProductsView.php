@@ -285,6 +285,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <th style="width: 100px; text-align:center;">Ảnh</th>
       <th>Tên</th>
       <th style="width: 160px; text-align:center;">Danh mục</th>
+      <th style="width: 160px; text-align:center;">Thương hiệu</th> 
       <th style="width: 120px; text-align:center;">Giá</th>
       <th style="width: 100px; text-align:center;">Giảm giá</th>
       <th style="width: 80px; text-align:center;">Hot</th>
@@ -300,6 +301,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
           </td>
           <td><?php echo $rows->name; ?></td>
           <td style="text-align:center;"><?php echo $this->getCategory($rows->category_id); ?></td>
+          <td style="text-align:center;"><?php echo $this->getBrand($rows->brand_id); ?></td>
           <td style="text-align:center;"><?php echo number_format($rows->price); ?>₫</td>
           <td style="text-align:center;"><?php echo $rows->discount; ?>%</td>
           <td style="text-align:center;">

@@ -266,13 +266,9 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     <tr>
       <th style="width:70px; text-align:center;">Logo</th>
       <th>Tên thương hiệu</th>
-      <th>Slug</th>
       <th>Quốc gia</th>
       <th>Email</th>
       <th>Website</th>
-      <th>Trạng thái</th>
-      <th>Nổi bật</th>
-      <th>Thứ tự</th>
       <th style="width:120px; text-align:center;">Chức năng</th>
     </tr>
     <?php if (!empty($data)): ?>
@@ -284,23 +280,9 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
             <?php endif; ?>
           </td>
           <td><?php echo htmlspecialchars($rows->name); ?></td>
-          <td><?php echo htmlspecialchars($rows->slug); ?></td>
           <td><?php echo htmlspecialchars($rows->country); ?></td>
           <td><?php echo htmlspecialchars($rows->email); ?></td>
           <td><a href="<?php echo htmlspecialchars($rows->website_url); ?>" target="_blank"><?php echo htmlspecialchars($rows->website_url); ?></a></td>
-          <td>
-            <span class="badge <?php echo $rows->status ? 'badge-active' : 'badge-inactive'; ?>">
-              <?php echo $rows->status ? 'Hiển thị' : 'Ẩn'; ?>
-            </span>
-          </td>
-          <td>
-            <?php if ($rows->featured): ?>
-              <span class="badge badge-featured">Nổi bật</span>
-            <?php else: ?>
-              <span class="badge badge-inactive">Thường</span>
-            <?php endif; ?>
-          </td>
-          <td style="text-align:center;"><?php echo (int)$rows->order_index; ?></td>
           <td style="text-align:center;">
             <a href="index.php?controller=brands&action=update&id=<?php echo $rows->id; ?>" 
                class="action-btn btn-edit" title="Sửa">

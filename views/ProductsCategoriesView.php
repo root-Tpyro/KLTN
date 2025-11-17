@@ -376,6 +376,41 @@ a { color: inherit; text-decoration: none; }
 body, button, input, select, textarea {
   font-family: 'Quicksand', sans-serif !important;
 }
+
+/* Star Rating */
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.star-wrap {
+    width: 16px;
+    height: 16px;
+    position: relative;
+    display: inline-block;
+}
+
+.star-wrap svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.star-outline {
+    z-index: 1;
+}
+
+.star-fill {
+    z-index: 2;
+    overflow: hidden;
+}
+
+.rating-count {
+    font-size: 13px;
+    color: #777;
+}
+
 </style>
 <!-- END: Styles -->
 
@@ -447,19 +482,23 @@ body, button, input, select, textarea {
       </div>
       <div class="section-content" style="max-height:1000px;">
         <ul class="filter-list">
-          <?php
-            // Lấy danh sách thương hiệu duy nhất từ bảng products
+         <?php
+            // Lấy danh sách thương hiệu theo category
             $brands = $this->modelGetBrands($category_id);
             foreach ($brands as $b):
           ?>
             <li>
               <label>
-                <input type="checkbox" name="brandFilter" value="<?php echo htmlspecialchars($b->brand); ?>">
-                <?php echo htmlspecialchars($b->brand); ?>
+                <input type="checkbox" name="brandFilter" value="<?php echo $b->id; ?>">
+                <?php echo htmlspecialchars($b->name); ?>
               </label>
             </li>
           <?php endforeach; ?>
-          <li><label><input type="checkbox" name="brandFilter" value="all" checked> Tất cả</label></li>
+
+          <li>
+            <label><input type="checkbox" name="brandFilter" value="all" checked> Tất cả</label>
+          </li>
+
         </ul>
       </div>
     </div>
@@ -493,7 +532,7 @@ body, button, input, select, textarea {
 
       <div class="product-grid">
         <?php foreach ($data as $rows): ?>
-          <div class="product-card">
+          <div class="product-card" data-brand="<?php echo $rows->brand_id; ?>">
             <!-- discount badge -->
             <?php if (isset($rows->discount) && $rows->discount > 0): ?>
               <div class="badge">-<?php echo $rows->discount; ?>%</div>
@@ -507,17 +546,39 @@ body, button, input, select, textarea {
             </div>
 
             <!-- brand (if available) -->
-            <?php if (isset($rows->brand) && $rows->brand): ?>
-              <div class="brand center"><?php echo htmlspecialchars($rows->brand); ?></div>
-            <?php else: ?>
-              <div class="brand center">&nbsp;</div>
-            <?php endif; ?>
+            <div class="brand center">
+                <?php echo $rows->brand_name ?? ""; ?>
+            </div>
 
             <!-- info -->
             <div class="info">
               <div class="name">
                 <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>"><?php echo htmlspecialchars($rows->name); ?></a>
               </div>
+              <?php 
+                $rating = $this->modelGetRating($rows->id);
+                $avg = floatval($rating->avg_rating);
+                $count = intval($rating->total_reviews);
+              ?>
+
+              <?php if ($count > 0): ?>
+                <div class="product-rating">
+                    <?php for ($i = 1; $i <= 5; $i++):
+                        $fill = min(max($avg - ($i - 1), 0), 1) * 100;
+                    ?>
+                        <div class="star-wrap">
+                            <svg viewBox="0 0 20 20" class="star-outline">
+                                <path fill="#ccc" d="M10 1.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L10 15.5l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9L10 1.5z"/>
+                            </svg>
+                            <svg viewBox="0 0 20 20" class="star-fill" style="width:<?php echo $fill; ?>%">
+                                <path fill="#ffcc00" d="M10 1.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L10 15.5l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9L10 1.5z"/>
+                            </svg>
+                        </div>
+                    <?php endfor; ?>
+                    <span class="rating-count"> | <?php echo $count; ?></span>
+                </div>
+              <?php endif; ?>
+
 
               <div class="price-row">
                 <div class="price-new"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</div>
@@ -553,129 +614,92 @@ body, button, input, select, textarea {
 
 <!-- START: JS (collapse + mobile improvements) -->
 <script>
+/* ======================= COLLAPSE SECTIONS ======================= */
 (function () {
-  // Collapse toggle for filter sections
   var sections = document.querySelectorAll('.filter-section');
   sections.forEach(function(section){
     var head = section.querySelector('.section-head');
     var content = section.querySelector('.section-content');
     if(!content) return;
+
     head.addEventListener('click', function(){
       var isOpen = section.classList.toggle('open');
-      // Toggle max-height for smooth collapse
-      if(isOpen) {
-        content.style.maxHeight = content.scrollHeight + 'px';
-      } else {
-        content.style.maxHeight = '0px';
-      }
+      content.style.maxHeight = isOpen ? content.scrollHeight + 'px' : '0px';
     });
-    // init: if not open, collapse
-    if(!section.classList.contains('open')) {
-      content.style.maxHeight = '0px';
-    } else {
+
+    // initialize
+    if(section.classList.contains('open'))
       content.style.maxHeight = content.scrollHeight + 'px';
-    }
+    else
+      content.style.maxHeight = '0px';
   });
 
-  // Make product images lazy-ish: add loading attr (if browser supports)
-  var imgs = document.querySelectorAll('.image-wrap img');
-  imgs.forEach(function(img){
-    if('loading' in HTMLImageElement.prototype) {
+  // Lazy loading for images
+  document.querySelectorAll('.image-wrap img').forEach(function(img){
+    if('loading' in HTMLImageElement.prototype)
       img.setAttribute('loading','lazy');
-    }
   });
-
-  // Optional: clicking checkbox could submit or filter via JS.
-  // Right now, checkboxes are static: implement server-side or AJAX filter as needed.
 })();
 
-  // --- Lọc sản phẩm theo mức giá ---
-  var priceRadios = document.querySelectorAll('input[name="priceRange"]');
-  priceRadios.forEach(function(radio){
-    radio.addEventListener('change', function(){
-      filterProducts();
-    });
+
+
+/* ======================= FILTER ======================= */
+const priceRadios   = document.querySelectorAll('input[name="priceRange"]');
+const brandCheckbox = document.querySelectorAll('input[name="brandFilter"]');
+const productCards  = document.querySelectorAll('.product-card');
+
+/* Sự kiện */
+priceRadios.forEach(r => r.addEventListener("change", filterProducts));
+brandCheckbox.forEach(cb => cb.addEventListener("change", filterProducts));
+
+/* Hàm lọc */
+function filterProducts() {
+  
+  // --- 1. Price filtering ---
+  const priceValue = document.querySelector('input[name="priceRange"]:checked')?.value;
+  
+  // --- 2. Brand filtering ---
+  let selectedBrands = Array.from(
+    document.querySelectorAll('input[name="brandFilter"]:checked')
+  ).map(cb => cb.value);
+
+  const isAllBrand = selectedBrands.includes("all");
+
+  productCards.forEach(card => {
+    
+    // ---- GET DATA ----
+    const brandId = card.getAttribute("data-brand");
+
+    const priceText = card.querySelector('.price-new').textContent.replace(/[₫,.]/g,'');
+    const price = parseInt(priceText) || 0;
+
+
+    /* ----- CHECK PRICE ----- */
+    let passPrice = false;
+    if(priceValue === "all") {
+      passPrice = true;
+    } else {
+      const [min, max] = priceValue.split("-").map(Number);
+      if(price >= min && price <= max) passPrice = true;
+    }
+
+
+    /* ----- CHECK BRAND (BY ID) ----- */
+    let passBrand = false;
+    if(isAllBrand) {
+      passBrand = true;
+    } else {
+      passBrand = selectedBrands.includes(brandId);
+    }
+
+
+    /* ----- APPLY FINAL FILTER ----- */
+    if(passPrice && passBrand)
+      card.style.display = "flex";
+    else
+      card.style.display = "none";
   });
-
-  function filterProducts() {
-    var selected = document.querySelector('input[name="priceRange"]:checked').value;
-    var cards = document.querySelectorAll('.product-card');
-
-    cards.forEach(function(card){
-      var priceNewEl = card.querySelector('.price-new');
-      if(!priceNewEl) return;
-      var priceText = priceNewEl.textContent.replace(/[₫,.]/g,'');
-      var price = parseInt(priceText) || 0;
-
-      if(selected === "all") {
-        card.style.display = "flex";
-      } else {
-        var range = selected.split('-').map(Number);
-        if(price >= range[0] && price <= range[1]) {
-          card.style.display = "flex";
-        } else {
-          card.style.display = "none";
-        }
-      }
-    });
-  }
-
-
-  (function () {
-    // (đoạn code collapse cũ giữ nguyên)
-  })();
-
-  // --- Lọc theo giá ---
-  var priceRadios = document.querySelectorAll('input[name="priceRange"]');
-  priceRadios.forEach(function(radio){
-    radio.addEventListener('change', function(){
-      filterProducts();
-    });
-  });
-
-  // --- Lọc theo thương hiệu ---
-  var brandCheckboxes = document.querySelectorAll('input[name="brandFilter"]');
-  brandCheckboxes.forEach(function(cb){
-    cb.addEventListener('change', function(){
-      filterProducts();
-    });
-  });
-
-  function filterProducts() {
-    // 1. Lọc theo giá
-    var selected = document.querySelector('input[name="priceRange"]:checked').value;
-    var cards = document.querySelectorAll('.product-card');
-
-    // 2. Lọc theo thương hiệu
-    var selectedBrands = Array.from(document.querySelectorAll('input[name="brandFilter"]:checked'))
-      .map(cb => cb.value);
-
-    cards.forEach(function(card){
-      var priceNewEl = card.querySelector('.price-new');
-      var brandEl = card.querySelector('.brand');
-      if(!priceNewEl || !brandEl) return;
-
-      var priceText = priceNewEl.textContent.replace(/[₫,.]/g,'');
-      var price = parseInt(priceText) || 0;
-      var brand = brandEl.textContent.trim();
-
-      // Điều kiện giá
-      var priceMatch = false;
-      if(selected === "all") priceMatch = true;
-      else {
-        var range = selected.split('-').map(Number);
-        if(price >= range[0] && price <= range[1]) priceMatch = true;
-      }
-
-      // Điều kiện thương hiệu
-      var brandMatch = selectedBrands.includes("all") || selectedBrands.includes(brand);
-
-      // Hiển thị nếu cả 2 điều kiện đều đúng
-      if(priceMatch && brandMatch) card.style.display = "flex";
-      else card.style.display = "none";
-    });
-  }
-
-
+}
 </script>
+
 <!-- END: JS -->

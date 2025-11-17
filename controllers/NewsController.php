@@ -1,26 +1,47 @@
-<?php 
-	//load file model
-	include "models/NewsModel.php";
-	class NewsController extends Controller{
-		//ke thua class NewsModel
-		use NewsModel;
-		//liet ke so ban ghi
-		public function index(){
-			//quy dinh so ban ghi mot trang
-			$recordPerPage = 20;
-			//tinh so trang
-			//ham ceil la ham lay tran. VD: ceil(2.1) = 3
-			$numPage = ceil($this->modelTotal()/$recordPerPage);
-			//lay danh sach cac ban ghi co phan trang
-			$data = $this->modelRead($recordPerPage);
-			//goi view, truyen du lieu ra view
-			$this->loadView("NewsView.php",["data"=>$data,"numPage"=>$numPage]);
-		}
-		public function detail(){
-			$id = isset($_GET["id"]) ? $_GET["id"]: 0;
-			$record = $this->modelGetRecord($id);
-			//goi view, truyen du lieu ra view
-			$this->loadView("NewsDetailView.php",["record"=>$record]);
-		}		
-	}
- ?>
+<?php
+// Load file model
+include "models/NewsModel.php";
+
+class NewsController extends Controller
+{
+    use NewsModel;
+
+    // Danh sách tin tức (có phân trang)
+    public function index()
+    {
+        $recordPerPage = 20;
+
+        // Tổng số bản ghi
+        $totalRecords = $this->modelTotal();
+        $numPage = ceil($totalRecords / $recordPerPage);
+
+        // Lấy dữ liệu tin tức
+        $data = $this->modelRead($recordPerPage);
+
+        // Gọi View
+        $this->loadView("NewsView.php", [
+            "data" => $data,
+            "numPage" => $numPage
+        ]);
+    }
+
+    // Trang chi tiết tin tức
+    public function detail()
+    {
+        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+
+        // Lấy thông tin bài viết
+        $record = $this->modelGetRecord($id);
+
+        // Kiểm tra tồn tại
+        if (!$record) {
+            die("Bài viết không tồn tại hoặc đã bị xóa.");
+        }
+
+        // Load View
+        $this->loadView("NewsDetailView.php", [
+            "record" => $record
+        ]);
+    }
+}
+?>

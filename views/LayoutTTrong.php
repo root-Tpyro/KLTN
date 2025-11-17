@@ -345,8 +345,8 @@
                         <ul>
                             <li><a href="#">Giới thiệu</a></li>
                             <li><a href="#">Tuyển dụng</a></li>
-                            <li><a href="#">Liên hệ</a></li>
-                            <li><a href="#">Tin tức / Blog</a></li>
+                            <li><a href="index.php?controller=contact">Liên hệ</a></li>
+                            <li><a href="index.php?controller=news">Tin tức / Blog</a></li>
                             <li><a href="#">Hệ thống cửa hàng</a></li>
                         </ul>
                     </div>

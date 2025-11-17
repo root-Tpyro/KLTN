@@ -10,14 +10,12 @@ class PurchaseOrdersController extends Controller {
     // ======================
     public function index() {
         $recordPerPage = 20;
-        $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
-        $numPage = ceil($this->modelTotal($key) / $recordPerPage);
-        $data = $this->modelRead($recordPerPage, $key);
+        $data = $this->modelRead($recordPerPage);
+        $numPage = ceil($this->modelTotal() / $recordPerPage);
 
         $this->loadView("PurchaseOrdersView.php", [
             "data" => $data,
-            "numPage" => $numPage,
-            "key" => $key
+            "numPage" => $numPage
         ]);
     }
 
@@ -27,7 +25,8 @@ class PurchaseOrdersController extends Controller {
     public function create() {
         $action = "index.php?controller=purchaseorders&action=createPost";
         $suppliers = $this->listSuppliers();
-        $products = $this->listProducts();
+        // Khi chưa chọn nhà cung cấp → chưa load sản phẩm
+        $products = [];
 
         $this->loadView("PurchaseOrdersForm.php", [
             "action" => $action,
@@ -37,58 +36,46 @@ class PurchaseOrdersController extends Controller {
     }
 
     // ======================
-    //  XỬ LÝ THÊM MỚI
+    //  XỬ LÝ THÊM MỚI PHIẾU NHẬP
     // ======================
     public function createPost() {
-        if (empty($_POST["supplier_id"]) || empty($_POST["product_id"])) {
-            $_SESSION["error"] = "Vui lòng chọn nhà cung cấp và sản phẩm.";
+        if (empty($_POST["supplier_id"])) {
+            $_SESSION["error"] = "Vui lòng chọn nhà cung cấp.";
+            $this->redirect("index.php?controller=purchaseorders&action=create");
+            return;
+        }
+
+        if (empty($_POST["products"]) || !is_array($_POST["products"])) {
+            $_SESSION["error"] = "Vui lòng chọn ít nhất một sản phẩm để nhập.";
             $this->redirect("index.php?controller=purchaseorders&action=create");
             return;
         }
 
         $this->modelCreate();
-        $_SESSION["success"] = "Đã thêm phiếu nhập thành công!";
+        $_SESSION["success"] = "✅ Đã thêm phiếu nhập thành công!";
         $this->redirect("index.php?controller=purchaseorders");
     }
 
     // ======================
-    //  FORM CHỈNH SỬA
+    //  CHI TIẾT PHIẾU NHẬP
     // ======================
-    public function update() {
+    public function detail() {
         $id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? (int)$_GET["id"] : 0;
         $record = $this->modelGetRecord($id);
 
         if (!$record) {
-            $_SESSION["error"] = "Không tìm thấy phiếu nhập cần sửa.";
+            $_SESSION["error"] = "Không tìm thấy phiếu nhập có ID: $id.";
             $this->redirect("index.php?controller=purchaseorders");
             return;
         }
 
-        $action = "index.php?controller=purchaseorders&action=updatePost&id=$id";
-        $suppliers = $this->listSuppliers();
-        $products = $this->listProducts();
+        $details = $this->getOrderDetails($id);
 
-        $this->loadView("PurchaseOrdersForm.php", [
+        // ⚠️ Đảm bảo View file đúng tên: PurchaseOrdersDetailView.php
+        $this->loadView("PurchaseOrdersDetailView.php", [
             "record" => $record,
-            "action" => $action,
-            "suppliers" => $suppliers,
-            "products" => $products
+            "details" => $details
         ]);
-    }
-
-    // ======================
-    //  XỬ LÝ CẬP NHẬT
-    // ======================
-    public function updatePost() {
-        if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
-            $_SESSION["error"] = "ID phiếu nhập không hợp lệ.";
-            $this->redirect("index.php?controller=purchaseorders");
-            return;
-        }
-
-        $this->modelUpdate();
-        $_SESSION["success"] = "Cập nhật phiếu nhập thành công!";
-        $this->redirect("index.php?controller=purchaseorders");
     }
 
     // ======================
@@ -99,7 +86,7 @@ class PurchaseOrdersController extends Controller {
 
         if ($id > 0) {
             $this->modelDelete($id);
-            $_SESSION["success"] = "Đã xóa phiếu nhập.";
+            $_SESSION["success"] = "🗑️ Đã xóa phiếu nhập thành công.";
         } else {
             $_SESSION["error"] = "Không thể xóa phiếu nhập này.";
         }
@@ -108,7 +95,33 @@ class PurchaseOrdersController extends Controller {
     }
 
     // ======================
-    //  HÀM HỖ TRỢ CHUYỂN HƯỚNG
+    //  AJAX: LẤY SẢN PHẨM THEO NHÀ CUNG CẤP
+    // ======================
+    public function getProductsBySupplier() {
+        header("Content-Type: application/json; charset=UTF-8");
+
+        $supplier_id = isset($_GET["supplier_id"]) ? (int)$_GET["supplier_id"] : 0;
+        if ($supplier_id <= 0) {
+            echo json_encode([]);
+            exit;
+        }
+
+        // 🔹 Lấy sản phẩm theo supplier (có cả giá nhập)
+        $products = $this->listProductsBySupplier($supplier_id);
+
+        // 🔹 Chuyển về JSON, format đẹp
+        echo json_encode(array_map(function($p) {
+            return [
+                "id" => (int)$p->id,
+                "name" => $p->name,
+                "import_price" => (float)$p->import_price
+            ];
+        }, $products), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // ======================
+    //  HỖ TRỢ CHUYỂN HƯỚNG
     // ======================
     private function redirect($url) {
         header("Location: $url");

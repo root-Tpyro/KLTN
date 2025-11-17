@@ -154,6 +154,11 @@ input[type="checkbox"] {
   }
 }
 </style>
+<?php
+$brands = $this->modelListBrands();
+$suppliers = $this->modelListSuppliers();
+$categories = $this->modelListCategories();
+?>
 
 <div class="col-md-12">  
   <div class="panel">
@@ -192,6 +197,42 @@ input[type="checkbox"] {
             </select>
           </div>
         </div>
+        
+        <!-- Thương hiệu -->
+        <div class="row">
+            <div class="col-md-2" style="padding-bottom: 5px;">Thương hiệu</div>
+            <div class="col-md-10">
+                <select name="brand_id" class="form-control" style="max-width:300px;">
+                    <option value="">-- Chọn thương hiệu --</option>
+                    <?php foreach($brands as $b): ?>
+                        <option value="<?php echo $b->id; ?>" 
+                            <?php echo isset($record->brand_id) && $record->brand_id == $b->id ? "selected" : ""; ?>>
+                            <?php echo $b->name; ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+
+        <!-- Nhà cung cấp -->
+        <div class="row">
+            <div class="col-md-2" style="padding-bottom: 5px;">Nhà cung cấp</div>
+            <div class="col-md-10">
+                <select name="supplier_id" class="form-control" style="max-width:300px;">
+                    <option value="">-- Chọn nhà cung cấp --</option>
+                    <?php foreach($suppliers as $s): ?>
+                        <option value="<?php echo $s->id; ?>"
+                            <?php echo isset($record->supplier_id) && $record->supplier_id == $s->id ? "selected" : ""; ?>>
+                            <?php echo $s->supplier_name; ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+
+
+
+
 
         <!-- Giá -->
         <div class="row">
@@ -233,6 +274,8 @@ input[type="checkbox"] {
             <?php endif; ?>
           </div>
         </div>
+
+        
 
         <!-- Mô tả -->
         <div class="row">
