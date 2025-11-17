@@ -1,165 +1,285 @@
 <?php
 trait ProductsModel
 {
+	/* ====================== CATEGORY ====================== */
+
 	public function modelTotalCategories()
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->query("SELECT COUNT(*) as total FROM categories WHERE parent_id = 0");
-		$result = $query->fetch();
-		return $result->total;
+		$stmt = $conn->query("
+			SELECT COUNT(*) 
+			FROM categories 
+			WHERE parent_id = 0
+		");
+		return $stmt->fetchColumn();
 	}
 
 	public function modelGetCategoriesPaginated($limit, $offset)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->prepare("SELECT * FROM categories WHERE parent_id = 0 ORDER BY id DESC LIMIT :limit OFFSET :offset");
-		$query->bindParam(':limit', $limit, PDO::PARAM_INT);
-		$query->bindParam(':offset', $offset, PDO::PARAM_INT);
-		$query->execute();
-		return $query->fetchAll();
+		$stmt = $conn->prepare("
+			SELECT * 
+			FROM categories 
+			WHERE parent_id = 0
+			ORDER BY id DESC
+			LIMIT :limit OFFSET :offset
+		");
+
+		$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+		$stmt->execute();
+
+		return $stmt->fetchAll(PDO::FETCH_OBJ);
 	}
+
+	/* ====================== PRODUCT LIST ====================== */
 
 	public function modelGetProducts($categoryId)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->prepare("SELECT * FROM products WHERE category_id IN (SELECT id FROM categories WHERE id = :category_id OR parent_id = :category_id) ORDER BY id DESC");
-		$query->execute(['category_id' => $categoryId]);
-		return $query->fetchAll();
+		$stmt = $conn->prepare("
+			SELECT 
+				p.*, 
+				b.name AS brand_name
+			FROM products p
+			LEFT JOIN brands b ON p.brand_id = b.id
+			WHERE p.category_id IN (
+				SELECT id 
+				FROM categories 
+				WHERE id = :cid OR parent_id = :cid
+			)
+			ORDER BY p.id DESC
+		");
+
+		$stmt->execute(['cid' => $categoryId]);
+		return $stmt->fetchAll(PDO::FETCH_OBJ);
 	}
+
+	/* ====================== PRODUCT LIST (READ / PAGINATION) ====================== */
 
 	public function modelRead($recordPerPage)
 	{
-		$category_id = isset($_GET["category_id"]) && is_numeric($_GET["category_id"]) ? (int)$_GET["category_id"] : 0;
-		$subcategory_id = isset($_GET["subcategory_id"]) && is_numeric($_GET["subcategory_id"]) ? (int)$_GET["subcategory_id"] : 0;
+		$category_id    = isset($_GET["category_id"]) ? (int)$_GET["category_id"] : 0;
+		$subcategory_id = isset($_GET["subcategory_id"]) ? (int)$_GET["subcategory_id"] : 0;
 
-		$page = isset($_GET["page"]) && is_numeric($_GET["page"]) && $_GET["page"] > 0 ? $_GET["page"] - 1 : 0;
-		$from = $page * $recordPerPage;
+		$page  = (isset($_GET["page"]) && $_GET["page"] > 0) ? ($_GET["page"] - 1) : 0;
+		$from  = $page * $recordPerPage;
 
-		$sqlOrder = " ORDER BY id DESC ";
-		$order = isset($_GET["order"]) ? $_GET["order"] : "";
-		switch ($order) {
-			case "priceAsc":
-				$sqlOrder = " ORDER BY price ASC ";
-				break;
-			case "priceDesc":
-				$sqlOrder = " ORDER BY price DESC ";
-				break;
-			case "nameAsc":
-				$sqlOrder = " ORDER BY name ASC ";
-				break;
-			case "nameDesc":
-				$sqlOrder = " ORDER BY name DESC ";
-				break;
+		// Order
+		$order = " ORDER BY p.id DESC ";
+		if (isset($_GET["order"])) {
+			switch ($_GET["order"]) {
+				case "priceAsc":  $order = " ORDER BY p.price ASC "; break;
+				case "priceDesc": $order = " ORDER BY p.price DESC "; break;
+				case "nameAsc":   $order = " ORDER BY p.name ASC "; break;
+				case "nameDesc":  $order = " ORDER BY p.name DESC "; break;
+			}
 		}
 
 		$conn = Connection::getInstance();
 
 		if ($subcategory_id > 0) {
-			$query = $conn->query("SELECT * FROM products WHERE category_id = $subcategory_id $sqlOrder LIMIT $from, $recordPerPage");
+			// Lọc theo subcategory
+			$sql = "
+				SELECT 
+					p.*, 
+					b.name AS brand_name
+				FROM products p
+				LEFT JOIN brands b ON p.brand_id = b.id
+				WHERE p.category_id = :sid
+				$order
+				LIMIT :from, :limit
+			";
+			$stmt = $conn->prepare($sql);
+			$stmt->bindValue(':sid', $subcategory_id, PDO::PARAM_INT);
+
 		} else {
-			$query = $conn->query("SELECT * FROM products WHERE category_id IN (SELECT id FROM categories WHERE id = $category_id OR parent_id = $category_id) $sqlOrder LIMIT $from, $recordPerPage");
+			// Lọc theo category cha
+			$sql = "
+				SELECT 
+					p.*, 
+					b.name AS brand_name
+				FROM products p
+				LEFT JOIN brands b ON p.brand_id = b.id
+				WHERE p.category_id IN (
+					SELECT id 
+					FROM categories 
+					WHERE id = :cid OR parent_id = :cid
+				)
+				$order
+				LIMIT :from, :limit
+			";
+			$stmt = $conn->prepare($sql);
+			$stmt->bindValue(':cid', $category_id, PDO::PARAM_INT);
 		}
 
-		return $query->fetchAll();
+		$stmt->bindValue(':from', $from, PDO::PARAM_INT);
+		$stmt->bindValue(':limit', $recordPerPage, PDO::PARAM_INT);
+		$stmt->execute();
+
+		return $stmt->fetchAll(PDO::FETCH_OBJ);
 	}
 
 	public function modelTotal()
 	{
-		$category_id = isset($_GET["category_id"]) && is_numeric($_GET["category_id"]) ? (int)$_GET["category_id"] : 0;
-		$subcategory_id = isset($_GET["subcategory_id"]) && is_numeric($_GET["subcategory_id"]) ? (int)$_GET["subcategory_id"] : 0;
+		$category_id    = isset($_GET["category_id"]) ? (int)$_GET["category_id"] : 0;
+		$subcategory_id = isset($_GET["subcategory_id"]) ? (int)$_GET["subcategory_id"] : 0;
 
 		$conn = Connection::getInstance();
 
 		if ($subcategory_id > 0) {
-			$query = $conn->query("SELECT id FROM products WHERE category_id = $subcategory_id");
+			$stmt = $conn->prepare("
+				SELECT COUNT(*)
+				FROM products 
+				WHERE category_id = :sid
+			");
+			$stmt->execute(['sid' => $subcategory_id]);
+
 		} else {
-			$query = $conn->query("SELECT id FROM products WHERE category_id IN (SELECT id FROM categories WHERE id = $category_id OR parent_id = $category_id)");
+			$stmt = $conn->prepare("
+				SELECT COUNT(*)
+				FROM products 
+				WHERE category_id IN (
+					SELECT id FROM categories 
+					WHERE id = :cid OR parent_id = :cid
+				)
+			");
+			$stmt->execute(['cid' => $category_id]);
 		}
 
-		return $query->rowCount();
+		return $stmt->fetchColumn();
 	}
+
+	/* ====================== SINGLE PRODUCT ====================== */
 
 	public function modelGetRecord($id)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->query("SELECT * FROM products WHERE id = $id");
-		return $query->fetch();
+		$stmt = $conn->prepare("
+			SELECT 
+				p.*, 
+				b.name AS brand_name
+			FROM products p
+			LEFT JOIN brands b ON p.brand_id = b.id
+			WHERE p.id = :id
+		");
+		$stmt->execute(['id' => $id]);
+		return $stmt->fetch(PDO::FETCH_OBJ);
 	}
 
 	public function getCategory($category_id)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->query("SELECT name FROM categories WHERE id = $category_id");
-		$record = $query->fetch();
-		return $query->rowCount() > 0 ? $record->name : "";
+		$stmt = $conn->prepare("SELECT name FROM categories WHERE id = :id");
+		$stmt->execute(['id' => $category_id]);
+		$row = $stmt->fetch(PDO::FETCH_OBJ);
+
+		return $row ? $row->name : "";
 	}
+
+	/* ====================== COMMENTS ====================== */
 
 	public function modelAddComment($productId, $comment, $rating, $customerId)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->prepare("INSERT INTO comments (product_id, customer_id, comment, rating, created_at) VALUES (:product_id, :customer_id, :comment, :rating, NOW())");
-		$query->execute([
-			'product_id' => $productId,
+		$stmt = $conn->prepare("
+			INSERT INTO comments (product_id, customer_id, comment, rating, created_at)
+			VALUES (:product_id, :customer_id, :comment, :rating, NOW())
+		");
+		$stmt->execute([
+			'product_id'  => $productId,
 			'customer_id' => $customerId,
-			'comment' => $comment,
-			'rating' => $rating
+			'comment'     => $comment,
+			'rating'      => $rating
 		]);
 	}
 
 	public function modelGetComments($productId)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->prepare("
+		$stmt = $conn->prepare("
 			SELECT 
-				c.comment, 
-				c.rating, 
-				c.created_at, 
-				c.admin_reply, 
-		          
-				cu.name AS customer_name
+				c.comment,
+				c.rating,
+				c.created_at,
+				c.admin_reply,
+				IFNULL(cu.name, 'Khách hàng') AS customer_name
 			FROM comments c
 			LEFT JOIN customers cu ON c.customer_id = cu.id
-			WHERE c.product_id = :product_id
+			WHERE c.product_id = :pid
 			ORDER BY c.created_at DESC
 		");
-		$query->execute(['product_id' => $productId]);
-		return $query->fetchAll(PDO::FETCH_OBJ);
+		$stmt->execute(['pid' => $productId]);
+		return $stmt->fetchAll(PDO::FETCH_OBJ);
 	}
 
-	public function modelGetCustomerName($customerId)
+	public function modelGetRating($product_id)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->prepare("SELECT name FROM customers WHERE id = :customer_id");
-		$query->execute(['customer_id' => $customerId]);
-		$result = $query->fetch();
-		return $result ? $result->name : 'Khách hàng không xác định';
+		$stmt = $conn->prepare("
+			SELECT 
+				COALESCE(AVG(rating), 0) AS avg_rating,
+				COUNT(*) AS total_reviews
+			FROM comments
+			WHERE product_id = :pid
+		");
+		$stmt->execute(['pid' => $product_id]);
+		return $stmt->fetch(PDO::FETCH_OBJ);
 	}
 
-	public function getCommentsByProductId($product_id)
+	/* ====================== SOLD COUNT ====================== */
+
+	public function modelGetSold($product_id)
 	{
 		$conn = Connection::getInstance();
-		$query = $conn->prepare("SELECT * FROM comments WHERE product_id = :product_id");
-		$query->execute(['product_id' => $product_id]);
-		return $query->fetchAll(PDO::FETCH_OBJ);
+		$stmt = $conn->prepare("
+			SELECT sold 
+			FROM products 
+			WHERE id = :id
+		");
+		$stmt->execute(['id' => $product_id]);
+		$row = $stmt->fetch(PDO::FETCH_OBJ);
+		return $row ? (int)$row->sold : 0;
 	}
+
+	/* ====================== BRAND FILTER ====================== */
 
 	public function modelGetBrands($category_id = 0)
 	{
 		$conn = Connection::getInstance();
-		$sql = "SELECT DISTINCT brand FROM products WHERE brand IS NOT NULL AND brand <> ''";
+
+		$sql = "
+			SELECT DISTINCT b.id, b.name
+			FROM products p
+			INNER JOIN brands b ON p.brand_id = b.id
+			WHERE p.brand_id IS NOT NULL
+		";
+
 		if ($category_id > 0) {
-			$sql .= " AND category_id IN (SELECT id FROM categories WHERE id = $category_id OR parent_id = $category_id)";
+			$sql .= "
+				AND p.category_id IN (
+					SELECT id FROM categories 
+					WHERE id = :cid OR parent_id = :cid
+				)
+			";
+
+			$stmt = $conn->prepare($sql);
+			$stmt->execute(['cid' => $category_id]);
+		} else {
+			$stmt = $conn->query($sql);
 		}
-		$query = $conn->query($sql);
-		return $query->fetchAll(PDO::FETCH_OBJ);
+
+		return $stmt->fetchAll(PDO::FETCH_OBJ);
 	}
+
+	/* ====================== SUB CATEGORY FILTER ====================== */
 
 	public function modelGetSubCategories($category_id)
 	{
 		$conn = Connection::getInstance();
 		$stmt = $conn->prepare("
-			SELECT id, name 
-			FROM categories 
+			SELECT id, name
+			FROM categories
 			WHERE parent_id = :cid OR id = :cid
 			ORDER BY id ASC
 		");

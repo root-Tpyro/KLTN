@@ -254,7 +254,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     <tr>
       <th style="width:100px; text-align:center;">Logo</th>
       <th>Tên nhà cung cấp</th>
-      <th style="width:160px; text-align:center;">Thương hiệu</th>
       <th style="width:160px; text-align:center;">Điện thoại</th>
       <th style="width:200px; text-align:center;">Email</th>
       <th style="width:100px; text-align:center;">Trạng thái</th>
@@ -271,7 +270,6 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
             <?php endif; ?>
           </td>
           <td><?php echo htmlspecialchars($rows->supplier_name); ?></td>
-          <td style="text-align:center;"><?php echo htmlspecialchars($rows->brand_name); ?></td>
           <td style="text-align:center;"><?php echo htmlspecialchars($rows->phone); ?></td>
           <td style="text-align:center;"><?php echo htmlspecialchars($rows->email); ?></td>
           <td style="text-align:center;">

@@ -2,6 +2,7 @@
 // load LayoutTrangMoi.php
 $this->layoutPath = "LayoutTChu.php";
 ?>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -1113,6 +1114,48 @@ $this->layoutPath = "LayoutTChu.php";
   }
 }
 
+/* Rating stars & sold count */
+/* Star Rating */
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.star-wrap {
+    width: 16px;
+    height: 16px;
+    position: relative;
+    display: inline-block;
+}
+
+.star-wrap svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.star-outline {
+    z-index: 1;
+}
+
+.star-fill {
+    z-index: 2;
+    overflow: hidden;
+}
+
+.rating-count {
+    font-size: 13px;
+    color: #777;
+}
+
+
+
+
+
+
+
+
   
 </style>
 
@@ -1344,7 +1387,7 @@ foreach ($categories as $rowsCategories):
   <div class="product-slider" id="slider-<?php echo $rowsCategories->id; ?>">
     <div class="product-track">
       <?php
-      $products = $this->modelGetProducts($rowsCategories->id);
+      $products = $categoryProducts[$rowsCategories->id];
       foreach ($products as $rows):
       ?>
         <div class="product-card">
@@ -1357,25 +1400,64 @@ foreach ($categories as $rowsCategories):
             </a>
           </div>
           <div class="info">
-            <span class="brand"><?php echo htmlspecialchars($rows->brand); ?></span>
+
+            <!-- BRAND -->
+            <span class="brand"><?php echo htmlspecialchars($rows->brand_name); ?></span>
+
+            <!-- PRODUCT NAME -->
             <h3 class="name">
-              <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
-                <?php echo $rows->name; ?>
-              </a>
+                <a href="index.php?controller=products&action=detail&id=<?php echo $rows->id; ?>">
+                    <?php echo htmlspecialchars($rows->name); ?>
+                </a>
             </h3>
+
+                          <?php 
+                $rating = $this->modelGetRating($rows->id);
+                $avg = floatval($rating->avg_rating);
+                $count = intval($rating->total_reviews);
+              ?>
+
+              <?php if ($count > 0): ?>
+                <div class="product-rating">
+                    <?php for ($i = 1; $i <= 5; $i++):
+                        $fill = min(max($avg - ($i - 1), 0), 1) * 100;
+                    ?>
+                        <div class="star-wrap">
+                            <svg viewBox="0 0 20 20" class="star-outline">
+                                <path fill="#ccc" d="M10 1.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L10 15.5l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9L10 1.5z"/>
+                            </svg>
+                            <svg viewBox="0 0 20 20" class="star-fill" style="width:<?php echo $fill; ?>%">
+                                <path fill="#ffcc00" d="M10 1.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L10 15.5l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9L10 1.5z"/>
+                            </svg>
+                        </div>
+                    <?php endfor; ?>
+                    <span class="rating-count"> | <?php echo $count; ?></span>
+                </div>
+              <?php endif; ?>
+
+            <!-- PRICE NEW -->
             <div class="price-row">
-              <span class="price-new"><?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫</span>
+                <div class="price-new">
+                    <?php echo number_format($rows->price - ($rows->price * $rows->discount) / 100); ?>₫
+                </div>
             </div>
-             <div class="price-row">
-              <span class="price-old"><?php echo number_format($rows->price); ?>₫</span>
+
+            <!-- PRICE OLD -->
+            <div class="price-row">
+                <div class="price-old">
+                    <?php echo number_format($rows->price); ?>₫
+                </div>
             </div>
+
+            <!-- ADD TO CART -->
             <div class="action-row">
-              <a href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>" class="add-cart-btn">
-                <i class="fas fa-shopping-cart cart-icon"></i> Thêm vào giỏ
-              </a>
+                <a class="add-cart-btn" href="index.php?controller=cart&action=create&id=<?php echo $rows->id; ?>">
+                    <span class="cart-icon">🛒</span> THÊM VÀO GIỎ
+                </a>
             </div>
-            
-          </div>
+
+        </div>
+
         </div>
       <?php endforeach; ?>
     </div>

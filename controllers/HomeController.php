@@ -11,24 +11,27 @@ class HomeController extends Controller
         // Lấy sản phẩm nổi bật
         $hotProducts = $this->modelHotProducts();
 
-        // Lấy toàn bộ danh mục hiển thị ở trang chủ
+        // Lấy đúng 3 danh mục hiển thị
         $categories = $this->modelGetCategories();
 
-        // 👉 Giữ lại đúng 3 danh mục cần hiển thị
-        $allowedCategoryIds = [42, 43, 41]; // Chăm Sóc Da Mặt, Make Up, Nước hoa
+        // Danh mục hợp lệ cho trang chủ
+        $allowedCategoryIds = [42, 43, 41];
 
+        // Lọc các danh mục hợp lệ (phòng trường hợp trong DB thay đổi)
         $filteredCategories = array_filter($categories, function($cat) use ($allowedCategoryIds) {
             return in_array($cat->id, $allowedCategoryIds);
         });
 
-        // Lấy sản phẩm cho từng danh mục
+        // Lấy sản phẩm theo từng danh mục
         $categoryProducts = [];
         foreach ($filteredCategories as $category) {
-            if ($category->id == 41) { // Nước hoa
-                // Hiển thị toàn bộ (gồm cả con như 46, 47)
+
+            // ID 41 = Nước hoa → lấy toàn bộ
+            if ($category->id == 41) {
                 $categoryProducts[$category->id] = $this->modelGetProducts($category->id);
-            } else {
-                // Chăm sóc da mặt & Make up: tối đa 6 sản phẩm
+            }
+            // Các danh mục khác lấy tối đa 6
+            else {
                 $categoryProducts[$category->id] = $this->modelGetProductsLimit($category->id, 6);
             }
         }
@@ -36,19 +39,20 @@ class HomeController extends Controller
         // Tin tức nổi bật
         $hotNews = $this->modelGetHotNews();
 
-        // Gọi view
+        // Gọi view + truyền dữ liệu
         $this->loadView("HomeView.php", [
-            "hotProducts" => $hotProducts,
-            "categories" => $filteredCategories,
-            "categoryProducts" => $categoryProducts,
-            "hotNews" => $hotNews
+            "hotProducts"       => $hotProducts,
+            "categories"        => $filteredCategories,
+            "categoryProducts"  => $categoryProducts,
+            "hotNews"           => $hotNews
         ]);
     }
 
-    // === API: dữ liệu biểu đồ doanh thu 15 ngày gần nhất ===
+    // API trả dữ liệu biểu đồ doanh thu (15 ngày gần nhất)
     public function revenueChartData()
     {
         $data = $this->modelRevenueLast15Days();
+
         $labels = [];
         $revenues = [];
 
