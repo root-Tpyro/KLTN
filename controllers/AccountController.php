@@ -5,6 +5,101 @@ class AccountController extends Controller
 {
 	use AccountModel;
 
+	// ===========================
+	// FORM QUÊN MẬT KHẨU
+	// ===========================
+	public function forgot()
+	{
+		$this->loadView("ForgotPasswordView.php");
+	}
+
+	// ===========================
+	// XỬ LÝ FORM QUÊN MẬT KHẨU
+	// ===========================
+	public function forgotPost()
+	{
+		$email = $_POST["email"] ?? '';
+		if (!$email) {
+			header("location:index.php?controller=account&action=forgot&notify=empty");
+			exit;
+		}
+
+		$customer = $this->getCustomerByEmail($email);
+		if (!$customer) {
+			header("location:index.php?controller=account&action=forgot&notify=notfound");
+			exit;
+		}
+
+		$success = $this->forgotPassword($email);
+		if ($success) {
+			header("location:index.php?controller=account&action=forgot&notify=sent");
+		} else {
+			header("location:index.php?controller=account&action=forgot&notify=error");
+		}
+		exit;
+	}
+
+	// ===========================
+	// FORM RESET MẬT KHẨU
+	// ===========================
+	// Hiển thị form reset mật khẩu
+	public function reset()
+	{
+		$token = $_GET['token'] ?? '';
+		if (!$token) {
+			echo "Token không hợp lệ";
+			return;
+		}
+
+		// Kiểm tra token hợp lệ
+		$row = $this->validateResetToken($token);
+		if (!$row) {
+			echo "Token đã hết hạn hoặc không hợp lệ.";
+			return;
+		}
+
+		// Nếu hợp lệ, load form đặt mật khẩu mới
+		$this->loadView("ResetPasswordView.php", ["token" => $token]);
+	}
+
+	// Xử lý POST form reset mật khẩu
+	public function resetPost()
+	{
+		$token = $_POST['token'] ?? '';
+		$password = $_POST['password'] ?? '';
+		$confirm = $_POST['password_confirm'] ?? ''; // sửa ở đây
+
+		if (!$token || !$password || !$confirm) {
+			$_SESSION['toast_message'] = 'Vui lòng điền đầy đủ thông tin.';
+			$_SESSION['toast_type'] = 'error';
+			header("location:index.php?controller=account&action=reset&token=$token");
+			exit;
+		}
+
+		if ($password !== $confirm) {
+			$_SESSION['toast_message'] = 'Mật khẩu xác nhận không khớp.';
+			$_SESSION['toast_type'] = 'error';
+			header("location:index.php?controller=account&action=reset&token=$token");
+			exit;
+		}
+
+		$record = $this->validateResetToken($token);
+		if (!$record) {
+			$_SESSION['toast_message'] = 'Token không hợp lệ hoặc đã hết hạn.';
+			$_SESSION['toast_type'] = 'error';
+			header("location:index.php?controller=account&action=forgot");
+			exit;
+		}
+
+		$this->updatePassword($record->customer_id, $password);
+
+		$_SESSION['toast_message'] = 'Đổi mật khẩu thành công! Bạn có thể đăng nhập.';
+		$_SESSION['toast_type'] = 'success';
+		header("location:index.php?controller=account&action=login");
+		exit;
+	}
+
+
 	public function register()
 	{
 		$this->loadView("AccountRegisterView.php");

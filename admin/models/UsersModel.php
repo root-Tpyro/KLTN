@@ -52,48 +52,7 @@ trait UsersModel
 	}
 
 	// ====== TẠO MỚI USER ======
-	public function modelCreate()
-	{
-		$name = $_POST["name"];
-		$email = $_POST["email"];
-		$password = md5($_POST["password"]);
-		$role_id = $_POST["role_id"];
 
-		$conn = Connection::getInstance();
-		$query = $conn->prepare("INSERT INTO users SET name=:_name, email=:_email, password=:_password, role_id=:_role_id");
-		$query->execute([
-			":_name" => $name,
-			":_email" => $email,
-			":_password" => $password,
-			":_role_id" => $role_id
-		]);
-	}
-
-	// ====== CẬP NHẬT USER ======
-	public function modelUpdate($id)
-	{
-		$name = $_POST["name"];
-		$password = $_POST["password"];
-		$role_id = $_POST["role_id"];
-		$conn = Connection::getInstance();
-
-		// Cập nhật tên + role
-		$query = $conn->prepare("UPDATE users SET name=:_name, role_id=:_role_id WHERE id=:_id");
-		$query->execute([
-			":_name" => $name,
-			":_role_id" => $role_id,
-			":_id" => $id
-		]);
-
-		// Nếu nhập mật khẩu mới thì cập nhật thêm
-		if ($password != "") {
-			$query = $conn->prepare("UPDATE users SET password=:_password WHERE id=:_id");
-			$query->execute([
-				":_password" => md5($password),
-				":_id" => $id
-			]);
-		}
-	}
 	public function activateUser($id)
 	{
 		$conn = Connection::getInstance();
@@ -106,5 +65,78 @@ trait UsersModel
 		$conn = Connection::getInstance();
 		$query = $conn->prepare("UPDATE users SET status = 0 WHERE id = :id");
 		$query->execute(["id" => $id]);
+	}
+	// ====== TẠO MỚI USER ======
+	public function modelCreate()
+	{
+		$name = $_POST["name"];
+		$email = $_POST["email"];
+		$password = md5($_POST["password"]);
+		$role_id = $_POST["role_id"];
+		$phone = $_POST["phone"] ?? null;
+		$address = $_POST["address"] ?? null;
+
+		// Chuyển gender từ form sang ENUM
+		$gender_input = $_POST["gender"] ?? null;
+		$gender = null;
+		if ($gender_input == 'male' || $gender_input == 'female' || $gender_input == 'other') {
+			$gender = $gender_input;
+		}
+
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("
+        INSERT INTO users 
+        SET name=:_name, email=:_email, password=:_password, role_id=:_role_id,
+            phone=:_phone, address=:_address, gender=:_gender
+    ");
+		$query->execute([
+			":_name" => $name,
+			":_email" => $email,
+			":_password" => $password,
+			":_role_id" => $role_id,
+			":_phone" => $phone,
+			":_address" => $address,
+			":_gender" => $gender
+		]);
+	}
+
+	// ====== CẬP NHẬT USER ======
+	public function modelUpdate($id)
+	{
+		$name = $_POST["name"];
+		$password = $_POST["password"];
+		$role_id = $_POST["role_id"];
+		$phone = $_POST["phone"] ?? null;
+		$address = $_POST["address"] ?? null;
+
+		$gender_input = $_POST["gender"] ?? null;
+		$gender = null;
+		if ($gender_input == 'male' || $gender_input == 'female' || $gender_input == 'other') {
+			$gender = $gender_input;
+		}
+
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("
+        UPDATE users 
+        SET name=:_name, role_id=:_role_id,
+            phone=:_phone, address=:_address, gender=:_gender
+        WHERE id=:_id
+    ");
+		$query->execute([
+			":_name" => $name,
+			":_role_id" => $role_id,
+			":_phone" => $phone,
+			":_address" => $address,
+			":_gender" => $gender,
+			":_id" => $id
+		]);
+
+		if ($password != "") {
+			$query = $conn->prepare("UPDATE users SET password=:_password WHERE id=:_id");
+			$query->execute([
+				":_password" => md5($password),
+				":_id" => $id
+			]);
+		}
 	}
 }

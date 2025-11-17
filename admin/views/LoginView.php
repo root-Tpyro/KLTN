@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -105,6 +106,7 @@
         opacity: 0;
         transform: translateY(10px);
       }
+
       to {
         opacity: 1;
         transform: translateY(0);
@@ -131,8 +133,10 @@
     </form>
 
     <p class="footer-text">
-      Quên mật khẩu? <a href="#">Khôi phục ngay</a>
+      Quên mật khẩu? <a href="index.php?controller=login&action=forgot">Khôi phục ngay</a>
     </p>
+
   </div>
 </body>
+
 </html>

@@ -1,8 +1,6 @@
 <?php
 $this->layoutPath = "Layout.php";
-$order = $this->modelGetOrders($id);
-$customer = $this->modelGetCustomers($order->customer_id);
-$total = $this->modelTotalOrder($id);
+
 ?>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

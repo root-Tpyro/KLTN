@@ -217,6 +217,9 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
                 <th width="60" class="text-center">ID</th>
                 <th width="180">Tên vai trò</th>
                 <th>Mô tả</th>
+                <th width="140" class="text-center">Ngày tạo</th>
+                <th width="140" class="text-center">Cập nhật</th>
+                <th width="100" class="text-center">Trạng thái</th>
                 <th width="100" class="text-center">Quyền</th>
                 <th width="100" class="text-center">Người dùng</th>
                 <th width="180" class="text-center">Hành động</th>
@@ -227,6 +230,13 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
                     <td class="text-center"><?php echo $role->id; ?></td>
                     <td><?php echo htmlspecialchars($role->name); ?></td>
                     <td><?php echo htmlspecialchars($role->description ?? '—'); ?></td>
+                    <td class="text-center"><?php echo $role->created_at ?? '—'; ?></td>
+                    <td class="text-center"><?php echo $role->updated_at ?? '—'; ?></td>
+                    <td class="text-center">
+                        <span style="display:inline-block; padding:4px 10px; border-radius:50px; font-size:13px; color:#fff; background:<?= ($role->status ?? 'Active') == 'Active' ? '#10B981' : '#EF4444' ?>;">
+                            <?= $role->status ?? 'Active' ?>
+                        </span>
+                    </td>
                     <td class="text-center">
                         <span class="badge-count">
                             <?php echo isset($role->permission_count) ? $role->permission_count : 0; ?>
@@ -253,6 +263,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
                         </a>
                     </td>
                 </tr>
+
             <?php endforeach; ?>
         </table>
 

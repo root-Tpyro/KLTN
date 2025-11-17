@@ -61,9 +61,25 @@ class OrdersController extends Controller
     public function detail()
     {
         $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+
+        // Lấy chi tiết đơn hàng
         $data = $this->modelListOrderDetails($id);
+
+        // Lấy thông tin đơn hàng
+        $order = $this->modelGetOrders($id);
+
+        // Lấy thông tin khách hàng
+        $customer = $this->modelGetCustomers($order->customer_id);
+
+        // Tổng tiền
+        $total = $this->modelTotalOrder($id);
+
+        // Gửi sang view
         $this->loadView("OrderDetailView.php", [
             "data" => $data,
+            "order" => $order,
+            "customer" => $customer,
+            "total" => $total,
             "id" => $id
         ]);
     }

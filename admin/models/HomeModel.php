@@ -1,6 +1,28 @@
 <?php
 trait HomeModel
 {
+    // ======================
+    // Biểu đồ cột: Số lượng bán theo danh mục
+    // ======================
+    public function getProductSalesByCategory($categoryId)
+    {
+        $conn = Connection::getInstance();
+        $query = $conn->prepare("
+        SELECT 
+            p.name AS product_name,
+            COALESCE(SUM(od.number), 0) AS total_sold
+        FROM products p
+        LEFT JOIN orderdetails od ON od.product_id = p.id
+        LEFT JOIN orders o ON o.id = od.order_id
+        WHERE p.category_id = :category_id
+          AND (o.status <> 'canceled' OR o.status IS NULL)
+        GROUP BY p.id
+        ORDER BY total_sold DESC
+    ");
+        $query->execute([':category_id' => $categoryId]);
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     // Tổng số đơn hàng
     public function getTotalOrders()
     {
@@ -306,9 +328,10 @@ trait HomeModel
         $topProducts = $topProducts->fetchAll(PDO::FETCH_OBJ);
 
         // --- Doanh số theo danh mục ---
-        // --- Doanh thu theo danh mục ---
+
         $categorySales = $conn->prepare("
     SELECT 
+        c.id,                   -- thêm dòng này
         c.name AS category_name,
         COALESCE(SUM(od.number * od.price), 0) AS total_revenue
     FROM categories c
@@ -321,6 +344,7 @@ trait HomeModel
     ORDER BY total_revenue DESC
     LIMIT 7
 ");
+
 
         $categorySales->execute([':start' => $start, ':end' => $end]);
         $categorySales = $categorySales->fetchAll(PDO::FETCH_OBJ);

@@ -1,5 +1,6 @@
 <?php
 include "models/HomeModel.php";
+
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -8,85 +9,94 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class HomeController extends Controller
 {
-  use HomeModel;
+	use HomeModel;
 
-  public function __construct()
-  {
-    $this->authentication();
-  }
+	public function __construct()
+	{
+		$this->authentication();
+	}
 
-  // ==============================
-  // DASHBOARD HIỂN THỊ CHÍNH
-  // ==============================
-  public function index()
-  {
-    $filterType = $_GET['filter_type'] ?? '';
-    $year       = $_GET['year'] ?? date('Y');
-    $month      = $_GET['month'] ?? '';
-    $quarter    = $_GET['quarter'] ?? '';
-    $yearOnly   = $_GET['year_only'] ?? '';
+	// ==============================
+	// DASHBOARD HIỂN THỊ CHÍNH
+	// ==============================
+	public function index()
+	{
+		$filterType = $_GET['filter_type'] ?? '';
+		$year       = $_GET['year'] ?? date('Y');
+		$month      = $_GET['month'] ?? '';
+		$yearOnly   = $_GET['year_only'] ?? '';
+		$selectedCategoryId = $_GET['category'] ?? null;
 
-    $selectedYear = !empty($yearOnly) ? $yearOnly : $year;
+		$selectedYear = !empty($yearOnly) ? $yearOnly : $year;
 
-    // ✅ Tổng đơn hàng theo năm
-    $totalOrders = $this->getTotalOrdersByYear($selectedYear);
+		// ====== Tổng quan ======
+		$totalOrders    = $this->getTotalOrdersByYear($selectedYear);
+		$topCustomers   = $this->getTopCustomersByYear($selectedYear);
+		$totalPosts     = $this->getTotalPosts();
+		$totalProducts  = $this->getTotalProducts();
+		$totalCustomers = $this->getTotalCustomers();
 
-    // ✅ Top khách hàng theo năm
-    $topCustomers = $this->getTopCustomersByYear($selectedYear);
+		if (empty($filterType)) {
+			$filterType = 'default_year';
+		}
 
-    // ✅ Các thống kê khác
-    $totalPosts     = $this->getTotalPosts();
-    $totalProducts  = $this->getTotalProducts();
-    $totalCustomers = $this->getTotalCustomers();
+		// ====== Thống kê lọc theo năm/tháng ======
+		$filterData = $this->getFilteredStatistics(
+			$filterType,
+			$year,
+			$month,
+			$yearOnly
+		);
 
-    if (empty($filterType)) {
-      $filterType = 'default_year';
-    }
+		// ====== Gom dữ liệu category ======
+		// ====== Gom dữ liệu category (biểu đồ tròn - không phụ thuộc danh mục chọn) ======
+		$categorySales = [];
+		if (!empty($filterData["category_sales"])) {
+			foreach ($filterData["category_sales"] as $item) {
+				$categorySales[$item->category_name] = (float)$item->total_revenue;
+			}
+		}
 
-    // ✅ Lấy dữ liệu thống kê theo bộ lọc
-    $filterData = $this->getFilteredStatistics(
-      $filterType,
-      $year,
-      $month,
-      $yearOnly,
-      $_GET['week_option'] ?? null,
-      $_GET['from'] ?? null,
-      $_GET['to'] ?? null
-    );
+		// ====== Nếu có chọn danh mục thì lấy dữ liệu bán theo danh mục ======
+		$productSales = [];
+		if ($selectedCategoryId) {
+			$productSales = $this->getProductSalesByCategory($selectedCategoryId);
+		}
 
-    // ✅ Gom dữ liệu category
-    $categorySales = [];
-    if (!empty($filterData["category_sales"])) {
-      foreach ($filterData["category_sales"] as $item) {
-        $categorySales[$item->category_name] = (float)$item->total_revenue;
-      }
-    }
+		// ====== Top sản phẩm ======
+		$recordPerPage = 10;
+		$topProducts = $this->getTopProducts($recordPerPage, $selectedYear);
+		$numPages    = $this->getTopProductsTotalPage($recordPerPage);
 
-    // ✅ Lấy top sản phẩm
-    $recordPerPage = 10;
-    $topProducts = $this->getTopProducts($recordPerPage, $selectedYear);
-    $numPages = $this->getTopProductsTotalPage($recordPerPage);
+		// ====== Danh mục sản phẩm ======
+		$conn = Connection::getInstance();
+		$categoriesQuery = $conn->query("SELECT id, name FROM categories ORDER BY name ASC");
+		$categories = $categoriesQuery->fetchAll(PDO::FETCH_ASSOC);
 
-    // ✅ Gửi dữ liệu ra view
-    $this->loadView("HomeView.php", [
-      "totalOrders"     => $totalOrders,
-      "totalPosts"      => $totalPosts,
-      "totalProducts"   => $totalProducts,
-      "totalCustomers"  => $totalCustomers,
-      "filterType"      => $filterType,
-      "monthlyRevenue"  => $filterData["revenue"],
-      "monthlyOrders"   => $filterData["orders"],
-      "categorySales"   => $categorySales,
-      "topCustomers"    => $topCustomers,
-      "topProducts"     => $topProducts,
-      "numPages"        => $numPages
-    ]);
-  }
+		$this->loadView("HomeView.php", [
+			"totalOrders"        => $totalOrders,
+			"totalPosts"         => $totalPosts,
+			"totalProducts"      => $totalProducts,
+			"totalCustomers"     => $totalCustomers,
+			"filterType"         => $filterType,
+			"monthlyRevenue"     => $filterData["revenue"],
+			"monthlyOrders"      => $filterData["orders"],
+			"categorySales"      => $categorySales,
+			"topCustomers"       => $topCustomers,
+			"topProducts"        => $topProducts,
+			"numPages"           => $numPages,
+			"categories"         => $categories,
+			"selectedCategoryId" => $selectedCategoryId,
+			"productSales"       => $productSales, // 👈 thêm dòng này
+		]);
+	}
 
-  // ==============================
-  // XUẤT FILE EXCEL
-  // ==============================
-  public function exportExcel()
+
+
+	// ==============================
+	// XUẤT FILE EXCEL
+	// ==============================
+	public function exportExcel()
 	{
 		require_once __DIR__ . '/../../vendor/autoload.php';
 
@@ -116,6 +126,8 @@ class HomeController extends Controller
 		$categorySales = [];
 		if (!empty($filterData["category_sales"])) {
 			foreach ($filterData["category_sales"] as $item) {
+				// nếu đã chọn danh mục thì chỉ lấy danh mục đó, còn không lấy tất cả
+				if ($selectedCategoryId && $item->id != $selectedCategoryId) continue;
 				$categorySales[$item->category_name] = (float)$item->total_revenue;
 			}
 		}
@@ -242,7 +254,7 @@ class HomeController extends Controller
 		$sheet2->setTitle("Doanh thu tháng");
 		$sheet2->fromArray(['Tháng', 'Doanh thu (₫)', 'Đơn hàng'], NULL, 'A1');
 		$sheet2->getStyle('A1:C1')->applyFromArray($headerStyle);
-		$months = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+		$months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
 		$r = 2;
 		for ($i = 0; $i < 12; $i++) {
 			$sheet2->fromArray([
@@ -264,7 +276,7 @@ class HomeController extends Controller
 		// ==================== SHEET 3: TOP SẢN PHẨM ====================
 		$sheet3 = $spreadsheet->createSheet();
 		$sheet3->setTitle("Top sản phẩm");
-		$sheet3->fromArray(['#','Tên sản phẩm','Giá bán (₫)','Số lượng','Tổng tiền (₫)'], null, 'A1');
+		$sheet3->fromArray(['#', 'Tên sản phẩm', 'Giá bán (₫)', 'Số lượng', 'Tổng tiền (₫)'], null, 'A1');
 		$sheet3->getStyle('A1:E1')->applyFromArray($headerStyle);
 		$row = 2;
 		foreach ($topProducts as $idx => $p) {
@@ -286,7 +298,7 @@ class HomeController extends Controller
 		// ==================== SHEET 4: KHÁCH HÀNG ====================
 		$sheet4 = $spreadsheet->createSheet();
 		$sheet4->setTitle("Khách hàng");
-		$sheet4->fromArray(['Khách hàng','Số đơn','Tổng chi (₫)'], NULL, 'A1');
+		$sheet4->fromArray(['Khách hàng', 'Số đơn', 'Tổng chi (₫)'], NULL, 'A1');
 		$sheet4->getStyle('A1:C1')->applyFromArray($headerStyle);
 		$r = 2;
 		foreach ($topCustomers as $c) {
@@ -301,7 +313,7 @@ class HomeController extends Controller
 		// ==================== SHEET 5: DANH MỤC ====================
 		$sheet5 = $spreadsheet->createSheet();
 		$sheet5->setTitle("Danh mục");
-		$sheet5->fromArray(['Danh mục','Doanh thu (₫)'], NULL, 'A1');
+		$sheet5->fromArray(['Danh mục', 'Doanh thu (₫)'], NULL, 'A1');
 		$sheet5->getStyle('A1:B1')->applyFromArray($headerStyle);
 		$r = 2;
 		foreach ($categorySales as $cate => $rev) {
@@ -310,7 +322,7 @@ class HomeController extends Controller
 		}
 		$sheet5->getStyle("A1:B{$r}")->applyFromArray($borderStyle);
 		$sheet5->getStyle("B2:B{$r}")->getNumberFormat()->setFormatCode('#,##0 "₫"');
-		foreach (['A','B'] as $col) $sheet5->getColumnDimension($col)->setAutoSize(true);
+		foreach (['A', 'B'] as $col) $sheet5->getColumnDimension($col)->setAutoSize(true);
 		$sheet5->freezePane('A2');
 
 		// ====== CÀI ĐẶT CHUNG ======
@@ -329,5 +341,4 @@ class HomeController extends Controller
 		$writer->save('php://output');
 		exit;
 	}
-
 }

@@ -1,36 +1,150 @@
 <?php
 trait AccountModel
 {
+
+	public function validateResetToken($token)
+	{
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("SELECT customer_id FROM tokens WHERE token = :token AND type = 'reset_password'");
+		$query->execute(["token" => $token]);
+		return $query->fetch();
+	}
+
+	public function updatePassword($customer_id, $password)
+	{
+		$hashed = password_hash($password, PASSWORD_BCRYPT);
+		$conn = Connection::getInstance();
+		$update = $conn->prepare("UPDATE customers SET password = :pw WHERE id = :id");
+		$update->execute([
+			"pw" => $hashed,
+			"id" => $customer_id
+		]);
+
+		$del = $conn->prepare("DELETE FROM tokens WHERE customer_id = :id AND type='reset_password'");
+		$del->execute(["id" => $customer_id]);
+	}
+
+	public function getCustomerByEmail($email)
+	{
+		$conn = Connection::getInstance();
+		$query = $conn->prepare("SELECT * FROM customers WHERE email = :email");
+		$query->execute(["email" => $email]);
+		return $query->fetch();
+	}
+
+	// ============================
+	// TẠO TOKEN RESET PASSWORD
+	// ============================
+	public function createResetToken($customer_id)
+	{
+		$token = bin2hex(random_bytes(32));
+		$conn = Connection::getInstance();
+
+		$insert = $conn->prepare("
+            INSERT INTO tokens (customer_id, token, type) 
+            VALUES (:cid, :token, 'reset_password')
+        ");
+		$insert->execute([
+			"cid" => $customer_id,
+			"token" => $token
+		]);
+
+		return $token;
+	}
+
+	// ============================
+	// KIỂM TRA TOKEN RESET PASSWORD
+	// ============================
+
+
+	// ============================
+	// CẬP NHẬT MẬT KHẨU MỚI
+	// ============================
+
+
+	// ============================
+	// QUÊN MẬT KHẨU – GỬI EMAIL RESET
+	// ============================
+	public function forgotPassword($email)
+	{
+		$customer = $this->getCustomerByEmail($email);
+		if (!$customer) return false;
+
+		$token = $this->createResetToken($customer->id);
+		$resetLink = "http://localhost/KLTN/index.php?controller=account&action=reset&token=$token";
+
+		require("PHPMailer-master/src/PHPMailer.php");
+		require("PHPMailer-master/src/SMTP.php");
+		require("PHPMailer-master/src/Exception.php");
+
+		$mail = new PHPMailer\PHPMailer\PHPMailer();
+		$mail->IsSMTP();
+		$mail->SMTPDebug = 0; // bật debug để xem lỗi
+		$mail->Debugoutput = 'html';
+		$mail->SMTPAuth = true;
+		$mail->SMTPSecure = 'ssl'; // hoặc thử 'tls'
+		$mail->Host = "smtp.gmail.com";
+		$mail->Port = 465; // ssl
+		$mail->IsHTML(true);
+		$mail->Username = "ngiangdo76@gmail.com";
+		$mail->Password = "ssxjzgrvaehumuyj";
+		$mail->SetFrom("ngiangdo76@gmail.com", "AB Beauty World");
+		$mail->AddAddress($email);
+		$mail->CharSet = "UTF-8";
+		$mail->Subject = "Khôi phục mật khẩu - AB Beauty World";
+
+		$mail->Body = "
+        <div>
+            <p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu.</p>
+            <p>Nhấp vào liên kết sau để tạo mật khẩu mới:</p>
+            <a href='$resetLink'>$resetLink</a>
+            <p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>
+        </div>
+    ";
+
+		$mail->AltBody = "Chúng tôi nhận được yêu cầu đặt lại mật khẩu. Link: $resetLink";
+
+		if (!$mail->Send()) {
+			echo "Mailer Error: " . $mail->ErrorInfo;
+			return false;
+		}
+
+		return true;
+	}
+
 	public function modelLogin()
 	{
 		$email = $_POST["email"];
 		$password = $_POST["password"];
 		$conn = Connection::getInstance();
 
-		// Lấy thông tin người dùng theo email
 		$query = $conn->prepare("SELECT id, email, name, password, is_verified FROM customers WHERE email = :email");
 		$query->execute(["email" => $email]);
 
 		if ($query->rowCount() > 0) {
 			$record = $query->fetch();
 
-			// 🔒 So sánh mật khẩu nhập với mật khẩu hash trong DB
-			if (password_verify($password, $record->password)) {
+			if ($record->email === 'ngiangdo76@gmail.com') {
+				// Tài khoản chính: BCRYPT + xác minh
+				if (!password_verify($password, $record->password)) return false;
 
-				// 🚫 Kiểm tra xem đã xác minh email chưa
 				if ($record->is_verified == 0) {
 					$_SESSION['toast_message'] = 'Tài khoản chưa được xác minh. Vui lòng kiểm tra email!';
 					$_SESSION['toast_type'] = 'warning';
 					header("location:index.php?controller=account&action=login");
 					exit;
 				}
-
-				$_SESSION["customer_email"] = $record->email;
-				$_SESSION["customer_id"] = $record->id;
-				$_SESSION["customer_name"] = $record->name;
-
-				return true;
+			} else {
+				// Tài khoản fake/demo: MD5
+				if (md5($password) !== $record->password) return false;
 			}
+
+			// Đăng nhập thành công
+			$_SESSION["customer_email"] = $record->email;
+			$_SESSION["customer_id"] = $record->id;
+			$_SESSION["customer_name"] = $record->name;
+
+			return true;
 		}
 
 		return false;

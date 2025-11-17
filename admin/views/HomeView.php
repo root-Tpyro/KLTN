@@ -397,6 +397,164 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
 
         </table>
       </div>
+      <!-- ----- -->
+      <!-- Biểu đồ cột: Số lượng bán theo danh mục -->
+      <div class="chart-box" id="product-sales-chart" style="width: 100%; margin-top: 22px; grid-column: span 2;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:16px;font-weight:600;">📦 Số lượng bán theo danh mục</div>
+          <select id="categorySelect" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;" onchange="redirectCategory(this)">
+            <option value="">-- Chọn danh mục --</option>
+            <?php foreach ($categories as $cat): ?>
+              <option value="<?= $cat['id'] ?>" <?= ($selectedCategoryId == $cat['id']) ? 'selected' : '' ?>>
+                <?= htmlspecialchars($cat['name']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+
+        <div id="categoryBarChart" style="height: 500px;"></div>
+      </div>
+
+      <script>
+        function redirectCategory(select) {
+          const category = select.value;
+
+          // 👉 Lưu vị trí cuộn hiện tại vào sessionStorage
+          sessionStorage.setItem('scrollPosition', window.scrollY);
+
+          const url = new URL(window.location.href);
+          url.searchParams.set('category', category);
+          url.hash = 'product-sales-chart';
+
+          // Dùng replace để không tạo lịch sử mới
+          window.location.replace(url.toString());
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+          // 👉 Khôi phục vị trí cuộn nếu có
+          const savedPosition = sessionStorage.getItem('scrollPosition');
+          if (savedPosition) {
+            window.scrollTo(0, parseInt(savedPosition));
+            sessionStorage.removeItem('scrollPosition');
+          }
+        });
+      </script>
+
+
+
+
+
+      <script>
+        // ====== DỮ LIỆU PHP TRUYỀN VÀO JS ======
+        const productSales = <?= json_encode($productSales ?? []) ?>;
+
+        // Lấy mảng tên sản phẩm và số lượng
+        const productNames = productSales.map(item => item.product_name);
+        const productQuantities = productSales.map(item => parseInt(item.total_sold));
+
+        const categorySelect = document.getElementById('categorySelect');
+        const ctx = document.querySelector("#categoryBarChart");
+
+        let chart;
+
+        function renderProductChart() {
+          const options = {
+            series: [{
+              name: 'Số lượng bán',
+              data: productQuantities
+            }],
+            chart: {
+              type: 'bar',
+              height: 450,
+              toolbar: {
+                show: false
+              },
+              animations: {
+                enabled: true,
+                easing: 'easeInOut',
+                speed: 800
+              }
+            },
+            colors: ['#42A5F5'],
+            fill: {
+              type: 'gradient',
+              gradient: {
+                type: "vertical",
+                shadeIntensity: 0.4,
+                gradientToColors: ['#1E88E5'],
+                opacityFrom: 0.9,
+                opacityTo: 0.7,
+                stops: [0, 100]
+              }
+            },
+            plotOptions: {
+              bar: {
+                borderRadius: 8,
+                columnWidth: '45%',
+                distributed: true,
+              }
+            },
+            dataLabels: {
+              enabled: true,
+              formatter: val => val.toLocaleString('vi-VN'),
+              style: {
+                fontSize: '13px',
+                fontWeight: 600
+              }
+            },
+            xaxis: {
+              categories: productNames,
+              labels: {
+                style: {
+                  fontSize: '12px',
+                  colors: '#555'
+                },
+                rotate: -45,
+                trim: false
+              },
+              title: {
+                text: 'Sản phẩm',
+                style: {
+                  fontWeight: 600
+                }
+              }
+            },
+            yaxis: {
+              title: {
+                text: 'Số lượng bán',
+                style: {
+                  color: '#1E88E5',
+                  fontWeight: 600
+                }
+              },
+              labels: {
+                formatter: val => Math.round(val)
+              }
+            },
+            tooltip: {
+              y: {
+                formatter: val => Math.round(val) + ' sản phẩm'
+              },
+              theme: 'light'
+            }
+          };
+
+          if (chart) chart.destroy();
+          chart = new ApexCharts(ctx, options);
+          chart.render();
+        }
+
+        // Render lần đầu
+        renderProductChart();
+
+        // Khi chọn danh mục khác
+        categorySelect.addEventListener('change', (e) => {
+          const selectedId = e.target.value;
+          window.location = `index.php?controller=home&category=${selectedId}`;
+        });
+      </script>
+
+
 
     </div>
 
@@ -503,7 +661,6 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
     let revenues = <?= json_encode($monthlyRevenue) ?>;
     let orders = <?= json_encode($monthlyOrders ?? array_fill(0, 12, 0)) ?>;
 
-    // Nếu lọc theo tháng thì chỉ hiển thị 1 cột duy nhất
     if (filterType === 'month' && selectedMonth) {
       const monthIndex = parseInt(selectedMonth) - 1;
       months = [`Tháng ${selectedMonth}`];
@@ -511,10 +668,11 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
       orders = [orders[monthIndex] ?? 0];
     }
 
-    // --- Biểu đồ 1: Doanh thu ---
+    // ======== BIỂU ĐỒ DOANH THU (Bar Gradient) ========
+    // ======== BIỂU ĐỒ DOANH THU ========
     const revenueChart = {
       series: [{
-        name: 'Doanh thu',
+        name: 'Doanh thu (₫)',
         data: revenues
       }],
       chart: {
@@ -522,30 +680,65 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
         height: 400,
         toolbar: {
           show: false
+        },
+        animations: {
+          enabled: true,
+          easing: 'easeInOutCubic',
+          speed: 900
         }
       },
-      colors: ['#FFB300'],
+      colors: ['#FFB74D'],
+      fill: {
+        type: 'gradient',
+        gradient: {
+          type: "vertical",
+          shadeIntensity: 0.4,
+          gradientToColors: ['#FF7043'],
+          opacityFrom: 0.95,
+          opacityTo: 0.85,
+          stops: [0, 90, 100]
+        }
+      },
       plotOptions: {
         bar: {
-          borderRadius: 8,
-          columnWidth: '45%',
-          endingShape: 'rounded'
+          borderRadius: 10,
+          columnWidth: '40%',
+          endingShape: 'rounded',
+          distributed: false,
+          colors: {
+            backgroundBarColors: ['#f9f9f9']
+          }
         }
       },
       dataLabels: {
-        enabled: false
+        enabled: true,
+        background: {
+          enabled: true,
+          foreColor: '#333',
+          borderRadius: 6,
+          padding: 4,
+          opacity: 0.8,
+          borderWidth: 0,
+        },
+        style: {
+          fontSize: '13px',
+          fontWeight: 600
+        },
+        formatter: val => val ? val.toLocaleString('vi-VN') : '0'
       },
       xaxis: {
         categories: months,
+        labels: {
+          style: {
+            fontSize: '13px',
+            colors: '#444'
+          }
+        },
         title: {
           text: 'Tháng',
           style: {
-            fontSize: '13px'
-          }
-        },
-        labels: {
-          style: {
-            fontSize: '13px'
+            fontSize: '13px',
+            fontWeight: 600
           }
         }
       },
@@ -553,69 +746,106 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
         title: {
           text: 'Doanh thu (VNĐ)',
           style: {
-            color: '#FFB300',
+            color: '#FF7043',
             fontSize: '14px',
             fontWeight: 600
           }
         },
         labels: {
-          formatter: val => Math.round(val).toLocaleString('vi-VN') + ' ₫'
+          formatter: val => val.toLocaleString('vi-VN') + ' ₫'
         }
       },
       tooltip: {
+        theme: 'light',
+        style: {
+          fontSize: '13px'
+        },
         y: {
           formatter: val => val.toLocaleString('vi-VN') + ' ₫'
         }
       },
+      grid: {
+        borderColor: '#f2f2f2',
+        row: {
+          colors: ['transparent'],
+          opacity: 0.1
+        }
+      },
       legend: {
         position: 'top',
-        horizontalAlign: 'center'
-      },
-      grid: {
-        borderColor: '#eef2f3',
-        row: {
-          colors: ['#fafafa', 'transparent'],
-          opacity: 0.6
+        horizontalAlign: 'center',
+        fontWeight: 600,
+        markers: {
+          width: 12,
+          height: 12,
+          radius: 12
         }
       }
     };
     new ApexCharts(document.querySelector("#revenueChart"), revenueChart).render();
 
-    // --- Biểu đồ 2: Đơn hàng ---
+
+    // ======== BIỂU ĐỒ ĐƠN HÀNG ========
     const orderChart = {
       series: [{
         name: 'Đơn hàng',
         data: orders
       }],
       chart: {
-        type: 'line',
+        type: 'area',
         height: 400,
         toolbar: {
           show: false
+        },
+        animations: {
+          enabled: true,
+          easing: 'easeOutCubic',
+          speed: 1000
         }
       },
-      colors: ['#1565C0'],
+      colors: ['#42A5F5'],
       stroke: {
         width: 3,
-        curve: 'smooth'
+        curve: 'smooth',
+        colors: ['#1E88E5']
+      },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shadeIntensity: 0.4,
+          gradientToColors: ['#5C6BC0'],
+          opacityFrom: 0.6,
+          opacityTo: 0.05,
+          stops: [0, 100]
+        }
       },
       markers: {
         size: 5,
-        colors: ['#1565C0'],
-        strokeColors: '#1565C0',
-        strokeWidth: 3
+        colors: ['#fff'],
+        strokeColors: '#1E88E5',
+        strokeWidth: 3,
+        hover: {
+          size: 8
+        },
+        discrete: [],
+        shape: "circle"
+      },
+      dataLabels: {
+        enabled: false
       },
       xaxis: {
         categories: months,
+        labels: {
+          style: {
+            fontSize: '13px',
+            colors: '#444'
+          }
+        },
         title: {
           text: 'Tháng',
           style: {
-            fontSize: '13px'
-          }
-        },
-        labels: {
-          style: {
-            fontSize: '13px'
+            fontSize: '13px',
+            fontWeight: 600
           }
         }
       },
@@ -623,7 +853,7 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
         title: {
           text: 'Số đơn hàng',
           style: {
-            color: '#1565C0',
+            color: '#1E88E5',
             fontSize: '14px',
             fontWeight: 600
           }
@@ -634,20 +864,31 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
         }
       },
       tooltip: {
+        theme: 'light',
+        style: {
+          fontSize: '13px'
+        },
+        marker: {
+          show: true
+        },
         y: {
           formatter: val => Math.round(val) + ' đơn'
+        },
+        x: {
+          show: true
+        }
+      },
+      grid: {
+        borderColor: '#f2f2f2',
+        row: {
+          colors: ['transparent'],
+          opacity: 0.1
         }
       },
       legend: {
         position: 'top',
-        horizontalAlign: 'center'
-      },
-      grid: {
-        borderColor: '#eef2f3',
-        row: {
-          colors: ['#fafafa', 'transparent'],
-          opacity: 0.6
-        }
+        horizontalAlign: 'center',
+        fontWeight: 600
       }
     };
     new ApexCharts(document.querySelector("#orderChart"), orderChart).render();
@@ -679,6 +920,7 @@ $year = $_GET['year_only'] ?? $_GET['year'] ?? date('Y');
 
     new ApexCharts(document.querySelector("#pieChart"), pieOptions).render();
   </script>
+
 
 </body>
 

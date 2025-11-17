@@ -90,7 +90,4 @@ trait CartModel
     {
         $_SESSION['cart'] = array();
     }
-    //=============
-    //checkout
-
 }

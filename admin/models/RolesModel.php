@@ -24,19 +24,29 @@ trait RolesModel
         return $query->fetch(PDO::FETCH_OBJ);
     }
 
-    public function createRole($name, $description = "")
+    public function createRole($name, $description = "", $status = "Active")
     {
         $conn = Connection::getInstance();
-        $query = $conn->prepare("INSERT INTO roles (name, description) VALUES (:name, :description)");
-        $query->execute(["name" => $name, "description" => $description]);
+        $query = $conn->prepare("INSERT INTO roles (name, description, status) VALUES (:name, :description, :status)");
+        $query->execute([
+            "name" => $name,
+            "description" => $description,
+            "status" => $status
+        ]);
     }
 
-    public function updateRole($id, $name, $description = "")
+    public function updateRole($id, $name, $description = "", $status = "Active")
     {
         $conn = Connection::getInstance();
-        $query = $conn->prepare("UPDATE roles SET name = :name, description = :description WHERE id = :id");
-        $query->execute(["name" => $name, "description" => $description, "id" => $id]);
+        $query = $conn->prepare("UPDATE roles SET name = :name, description = :description, status = :status WHERE id = :id");
+        $query->execute([
+            "name" => $name,
+            "description" => $description,
+            "status" => $status,
+            "id" => $id
+        ]);
     }
+
 
     public function deleteRole($id)
     {

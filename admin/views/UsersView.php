@@ -299,7 +299,12 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <th style="width:80px;">ID</th>
       <th>Họ và tên</th>
       <th>Email</th>
+      <th>Số điện thoại</th>
+      <th>Địa chỉ</th>
+      <th>Giới tính</th>
+
       <th>Mật khẩu</th>
+
       <th>Vai trò</th>
       <th style="width:120px; text-align:center;">Trạng thái</th>
 
@@ -312,6 +317,18 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
           <td><?php echo htmlspecialchars($rows->id); ?></td>
           <td><?php echo htmlspecialchars($rows->name); ?></td>
           <td><?php echo htmlspecialchars($rows->email); ?></td>
+          <td><?php echo htmlspecialchars($rows->phone ?? '—'); ?></td>
+          <td><?php echo htmlspecialchars($rows->address ?? '—'); ?></td>
+          <td>
+            <?php
+            if ($rows->gender == 'male') echo 'Nam';
+            elseif ($rows->gender == 'female') echo 'Nữ';
+            elseif ($rows->gender == 'other') echo 'Khác';
+            else echo '—';
+            ?>
+          </td>
+
+
           <td>********</td>
           <td><?php echo htmlspecialchars($rows->role_name ?? '—'); ?></td>
           <td style="text-align:center;">

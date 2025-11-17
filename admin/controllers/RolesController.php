@@ -17,44 +17,52 @@ class RolesController extends Controller
         $this->loadView("RolesView.php", ["roles" => $roles]);
     }
 
-    // Hiển thị form thêm
     public function create()
     {
-        $this->loadView("RolesCreateView.php");
+        $action = "index.php?controller=roles&action=store";
+        $this->loadView("RolesForm.php", ["action" => $action]);
     }
 
+    // Xử lý thêm
     // Xử lý thêm
     public function store()
     {
         $name = $_POST["name"] ?? "";
         $description = $_POST["description"] ?? "";
+        $status = $_POST["status"] ?? "Active"; // <-- thêm dòng này
 
         if ($name != "") {
-            $this->createRole($name, $description);
+            $this->createRole($name, $description, $status); // <-- truyền status vào model
         }
         header("location:index.php?controller=roles");
     }
+
+
 
     // Form sửa
     public function edit()
     {
         $id = $_GET["id"] ?? 0;
         $record = $this->getRole($id);
-        $this->loadView("RolesUpdateView.php", ["record" => $record]);
+        $action = "index.php?controller=roles&action=update&id=$id";
+        $this->loadView("RolesForm.php", ["record" => $record, "action" => $action]);
     }
 
+    // Xử lý sửa
     // Xử lý sửa
     public function update()
     {
         $id = $_GET["id"] ?? 0;
         $name = $_POST["name"] ?? "";
         $description = $_POST["description"] ?? "";
+        $status = $_POST["status"] ?? "Active"; // <-- thêm dòng này
 
         if ($id > 0 && $name != "") {
-            $this->updateRole($id, $name, $description);
+            $this->updateRole($id, $name, $description, $status); // <-- truyền status vào model
         }
         header("location:index.php?controller=roles");
     }
+
 
     // Xóa vai trò
     public function delete()
