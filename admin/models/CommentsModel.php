@@ -22,7 +22,6 @@ trait CommentsModel
             JOIN products ON comments.product_id = products.id
         ";
 
-        // Nếu có từ khóa, thêm điều kiện lọc
         if ($key !== "") {
             $sql .= " WHERE products.name LIKE :key OR customers.name LIKE :key ";
         }
@@ -31,7 +30,6 @@ trait CommentsModel
 
         $query = $conn->prepare($sql);
 
-        // Bind params
         if ($key !== "") {
             $query->bindValue(":key", "%$key%", PDO::PARAM_STR);
         }
@@ -88,17 +86,22 @@ trait CommentsModel
         ]);
     }
 
-    // 🔍 Lấy chi tiết 1 bình luận
+    // 🔍 Lấy chi tiết 1 bình luận (cập nhật nâng cao)
     public function getComment($id)
     {
         $conn = Connection::getInstance();
         $query = $conn->prepare("
             SELECT comments.*, 
                    customers.name AS customer_name, 
-                   products.name AS product_name 
+                   products.name AS product_name,
+                   products.photo,
+                   products.category_id,
+                   categories.name AS category_name,
+                   (SELECT COUNT(*) FROM comments c2 WHERE c2.product_id = comments.product_id) AS total_comments
             FROM comments
             JOIN customers ON comments.customer_id = customers.id
             JOIN products ON comments.product_id = products.id
+            LEFT JOIN categories ON products.category_id = categories.id
             WHERE comments.id = :id
         ");
         $query->execute([':id' => $id]);

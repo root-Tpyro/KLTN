@@ -226,6 +226,26 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
   a {
     text-decoration: none;
   }
+
+.rating-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    min-width: 38px;
+}
+
+/* Màu theo mức */
+.rating-5 { background: #F8E21C; }   /* vàng – sáng, nên dùng text đen */
+.rating-4 { background: #4CAF50; }               /* xanh lá */
+.rating-3 { background: #2196F3; }               /* xanh dương */
+.rating-2 { background: #FF9800; }               /* cam */
+.rating-1 { background: #F44336; }   
 </style>
 
 <div class="col-md-12">
@@ -256,7 +276,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       <th style="width: 90px; text-align:center;">Đánh giá</th>
       <th style="width: 160px;">Thời gian</th>
       <th style="width: 160px;">Phản hồi Admin</th>
-      <th style="width: 120px; text-align:center;">Trạng thái</th>
+      <th style="width: 120px; text-align:center;">Thao tác</th>
     </tr>
 
     <?php if (!empty($data)): ?>
@@ -266,18 +286,24 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
           <td><?php echo htmlspecialchars($rows->product_name); ?></td>
           <td><?php echo htmlspecialchars($rows->customer_name); ?></td>
           <td><?php echo htmlspecialchars($rows->comment); ?></td>
-          <td style="text-align:center;"><?php echo (int)$rows->rating; ?>/5</td>
+          <td style="text-align:center;">
+              <span class="rating-badge rating-<?php echo (int)$rows->rating; ?>">
+                  <?php echo (int)$rows->rating; ?> ★
+              </span>
+          </td>
           <td><?php echo htmlspecialchars($rows->created_at); ?></td>
           <td style="text-align:center;">
             <form method="post" action="index.php?controller=comments&action=reply" style="margin:0;">
               <input type="hidden" name="id" value="<?php echo $rows->id; ?>">
               <textarea name="admin_reply" rows="2"><?php echo htmlspecialchars($rows->admin_reply ?: ''); ?></textarea>
-              <button type="submit" class="btn-icon btn-send" title="Gửi phản hồi">
-                <i class="fas fa-paper-plane"></i>
-              </button>
             </form>
           </td>
           <td style="text-align:center;">
+            <!-- Nút Xem chi tiết thêm mới -->
+            <a href="index.php?controller=comments&action=detail&id=<?php echo $rows->id; ?>" 
+              class="btn-icon btn-send" title="Xem chi tiết">
+              <i class="fas fa-info-circle"></i>
+            </a>
             <?php if ($rows->visible == 1): ?>
               <a href="index.php?controller=comments&action=hide&id=<?php echo $rows->id; ?>" 
                  class="btn-icon btn-hide" title="Ẩn bình luận" onclick="return confirm('Ẩn bình luận này?')">
