@@ -6,6 +6,9 @@
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+<!-- CKEditor -->
+<script src="/KLTN/assets/ckeditor/ckeditor.js"></script>
+
 <style>
 :root {
   --primary: #F8E21C;
@@ -179,24 +182,28 @@ $categories = $this->modelListCategories();
           </div>
         </div>
 
-        <!-- Danh mục -->
-        <div class="row">
-          <div class="col-md-2" style="padding-bottom: 5px;">Danh mục</div>
-          <div class="col-md-10">
-            <select name="category_id" class="form-control" style="max-width:300px;">
-              <?php 
-                $categories = $this->modelListCategories();
-                foreach($categories as $rows): 
-              ?>
-                <option 
-                  <?php if(isset($record->category_id) && $record->category_id==$rows->id): ?> selected <?php endif; ?> 
-                  value="<?php echo $rows->id; ?>">
-                  <?php echo $rows->name; ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-          </div>
+      <!-- Danh mục -->
+      <div class="row">
+        <div class="col-md-2" style="padding-bottom: 5px;">Danh mục</div>
+        <div class="col-md-10">
+          <select name="category_id" class="form-control" style="max-width:300px;">
+            <?php
+              $categories = $this->modelListCategories();
+              foreach($categories as $category):
+                  // Nhóm danh mục con theo danh mục cha
+                  echo '<optgroup label="'.$category->name.'">';
+                  $subs = $this->modelListCategoriesSub($category->id);
+                  foreach($subs as $sub):
+                      $selected = isset($record->category_id) && $record->category_id == $sub->id ? "selected" : "";
+                      echo '<option value="'.$sub->id.'" '.$selected.'>'.$sub->name.'</option>';
+                  endforeach;
+                  echo '</optgroup>';
+              endforeach;
+            ?>
+          </select>
         </div>
+      </div>
+
         
         <!-- Thương hiệu -->
         <div class="row">
@@ -261,6 +268,20 @@ $categories = $this->modelListCategories();
                    placeholder="Nhập phần trăm giảm giá...">
           </div>
         </div>
+        
+        <!-- Giá nhập -->
+        <div class="row">
+          <div class="col-md-2" style="padding-bottom: 5px;">Giá nhập</div>
+          <div class="col-md-10">
+            <input type="number" 
+                  min="0"
+                  step="0.01"
+                  value="<?php echo (isset($record->import_price) && $record->import_price !== null) ? $record->import_price : ''; ?>" 
+                  name="import_price" 
+                  class="form-control" 
+                  placeholder="Nhập giá nhập của sản phẩm...">
+          </div>
+        </div>
 
         <!-- Ảnh sản phẩm -->
         <div class="row">
@@ -281,7 +302,15 @@ $categories = $this->modelListCategories();
         <div class="row">
           <div class="col-md-2" style="padding-bottom: 5px;">Mô tả</div>
           <div class="col-md-10">
-            <textarea name="description" class="form-control" rows="4" placeholder="Nhập mô tả sản phẩm..."><?php echo isset($record->description)?$record->description:''; ?></textarea>
+            <textarea name="description"  id="description" class="form-control" rows="4" placeholder="Nhập mô tả sản phẩm..."><?php echo isset($record->description)?$record->description:''; ?></textarea>
+          </div>
+        </div>
+
+        <!-- Nội dung chi tiết (CKEditor) -->
+        <div class="row">
+          <div class="col-md-2">Nội dung</div>
+          <div class="col-md-10">
+            <textarea name="content" id="content" class="form-control" rows="6" placeholder="Nhập nội dung chi tiết sản phẩm..."><?php echo isset($record->content)?$record->content:''; ?></textarea>
           </div>
         </div>
 
@@ -316,3 +345,9 @@ $categories = $this->modelListCategories();
     </div>
   </div>
 </div>
+
+<!-- Kích hoạt CKEditor -->
+<script>
+  CKEDITOR.replace('description');
+  CKEDITOR.replace('content');
+</script>

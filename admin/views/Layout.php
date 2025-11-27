@@ -37,24 +37,27 @@
     }
 
     /* SIDEBAR */
-    .sidebar {
+  .sidebar {
       position: fixed;
       top: 0;
       left: 0;
       height: 100vh;
       width: 250px;
       background: #111;
-      /* 👈 Màu đen */
       border-right: 1px solid #333;
-      /* Đậm vừa để không lộ ranh giới */
       display: flex;
       flex-direction: column;
       padding-top: 24px;
+      padding-bottom: 24px;  /* thêm khoảng cách dưới */
       box-shadow: var(--shadow);
       transition: var(--transition);
       color: #fff;
-      /* 👈 Chữ trắng */
+      
+      overflow-y: auto; /* cho phép cuộn dọc khi nội dung dài */
+      scrollbar-width: thin;       /* Firefox */
+      scrollbar-color: #cbd5e1 #111; /* Firefox: màu thumb / track */
     }
+
 
     .sidebar a {
       color: #ccc;
@@ -216,9 +219,16 @@
       <i class="bi bi-box-seam"></i> Sản phẩm
     </a>
 
+
     <a href="index.php?controller=brands" class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'brands') ? 'active' : ''; ?>">
       <i class="bi bi-star"></i> Thương hiệu
     </a>
+
+    <a href="index.php?controller=flashsales"
+      class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'flashsales') ? 'active' : ''; ?>">
+      <i class="bi bi-lightning-charge"></i> Flash Sales
+    </a>
+
 
     <a href="index.php?controller=suppliers"
       class="<?php echo (isset($_GET['controller']) && $_GET['controller'] == 'suppliers') ? 'active' : ''; ?>">

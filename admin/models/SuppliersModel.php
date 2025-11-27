@@ -23,10 +23,9 @@ trait SuppliersModel
     public function modelCreate()
     {
         $supplier_name = $_POST["supplier_name"] ?? "";
-        $brand_name    = $_POST["brand_name"] ?? "";
         $phone         = $_POST["phone"] ?? "";
         $email         = $_POST["email"] ?? "";
-        $status        = $_POST["status"] ?? "active";
+        $status        = isset($_POST["status"]) ? 1 : 0;
 
         // Xử lý upload logo
         $logo = "";
@@ -39,12 +38,11 @@ trait SuppliersModel
 
         $conn = Connection::getInstance();
         $query = $conn->prepare("
-            INSERT INTO suppliers(supplier_name, brand_name, phone, email, status, logo, created_at, updated_at)
-            VALUES(:supplier_name, :brand_name, :phone, :email, :status, :logo, NOW(), NOW())
+            INSERT INTO suppliers(supplier_name, phone, email, status, logo)
+            VALUES(:supplier_name, :phone, :email, :status, :logo)
         ");
         $query->execute([
             "supplier_name" => $supplier_name,
-            "brand_name"    => $brand_name,
             "phone"         => $phone,
             "email"         => $email,
             "status"        => $status,
@@ -65,10 +63,9 @@ trait SuppliersModel
     public function modelUpdate($id)
     {
         $supplier_name = $_POST["supplier_name"] ?? "";
-        $brand_name    = $_POST["brand_name"] ?? "";
         $phone         = $_POST["phone"] ?? "";
         $email         = $_POST["email"] ?? "";
-        $status        = $_POST["status"] ?? "active";
+        $status        = isset($_POST["status"]) ? 1 : 0;
 
         $record = $this->modelGetRecord($id);
 
@@ -79,23 +76,25 @@ trait SuppliersModel
             if(!file_exists($dir)) mkdir($dir, 0777, true);
             $logo = time() . "_" . $_FILES["logo"]["name"];
             move_uploaded_file($_FILES["logo"]["tmp_name"], $dir.$logo);
+
+            // Xóa logo cũ nếu có
+            if(!empty($record->logo) && file_exists($dir.$record->logo)){
+                unlink($dir.$record->logo);
+            }
         }
 
         $conn = Connection::getInstance();
         $query = $conn->prepare("
             UPDATE suppliers 
             SET supplier_name = :supplier_name, 
-                brand_name = :brand_name, 
                 phone = :phone, 
                 email = :email, 
                 status = :status,
-                logo = :logo,
-                updated_at = NOW() 
+                logo = :logo
             WHERE id = :id
         ");
         $query->execute([
             "supplier_name" => $supplier_name,
-            "brand_name"    => $brand_name,
             "phone"         => $phone,
             "email"         => $email,
             "status"        => $status,
@@ -108,9 +107,11 @@ trait SuppliersModel
     public function modelDelete($id)
     {
         $record = $this->modelGetRecord($id);
+        $dir = "../assets/upload/suppliers/";
+
         // Xóa file logo cũ nếu tồn tại
-        if(!empty($record->logo) && file_exists("../assets/upload/suppliers/".$record->logo)){
-            unlink("../assets/upload/suppliers/".$record->logo);
+        if(!empty($record->logo) && file_exists($dir.$record->logo)){
+            unlink($dir.$record->logo);
         }
 
         $conn = Connection::getInstance();

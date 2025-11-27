@@ -9,90 +9,61 @@
 :root {
   --primary: #F8E21C;
   --primary-hover: #e0cb12;
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
   --bg: #F9FAFB;
   --surface: #FFFFFF;
   --border: #E5E7EB;
   --text: #1E293B;
-  --muted: #6B7280;
   --radius: 12px;
   --shadow: 0 4px 12px rgba(0,0,0,0.05);
   --transition: all 0.25s ease;
 }
 
-body {
-  font-family: "Quicksand", sans-serif;
-  background: var(--bg);
-  color: var(--text);
-}
+body { font-family: "Quicksand", sans-serif; background: var(--bg); color: var(--text); }
 
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  margin-top: 20px;
-  transition: var(--transition);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden; margin-top: 20px; transition: var(--transition);
 }
 .panel:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
 
 .panel-heading {
-  background: var(--primary);
-  color: #111;
-  font-weight: 700;
-  padding: 14px 20px;
-  font-size: 18px;
-  border-bottom: 1px solid var(--border);
-  letter-spacing: 0.3px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  background: var(--primary); color: #111; font-weight: 700;
+  padding: 14px 20px; font-size: 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
 }
 
 .panel-body { padding: 24px; }
 
-.form-control, input[type="file"], textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  transition: var(--transition);
-  font-size: 15px;
+.form-control, input[type="file"] {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface); color: var(--text);
+  transition: var(--transition); font-size: 15px;
 }
-
-.form-control:focus, input:focus, textarea:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(248,226,28,0.3);
-  transform: scale(1.01);
+.form-control:focus, input:focus {
+  outline: none; border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(248,226,28,0.3); transform: scale(1.01);
 }
 
 .row .col-md-2 { font-weight: 600; display: flex; align-items: center; }
 .btn-primary, .btn-back {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 8px; padding: 10px 20px; border-radius: var(--radius);
-  font-weight: 600; cursor: pointer; text-decoration: none;
-  transition: var(--transition); height: 42px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 20px; border-radius: var(--radius); font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: var(--transition); height: 42px;
 }
 .btn-primary { background: var(--primary); color: #111; border: none; }
 .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
-.btn-back { background: var(--danger); color: #fff; }
-.btn-back:hover { background: var(--danger-hover); transform: translateY(-1px); }
-.row { margin-bottom: 18px; }
+.btn-back { background: #ef4444; color: #fff; }
+.btn-back:hover { background: #dc2626; transform: translateY(-1px); }
+
+.preview-img {
+  margin-top: 10px; max-width: 150px;
+  border-radius: 8px; border: 1px solid var(--border);
+}
 
 @media (max-width: 768px) {
   .row { flex-direction: column; }
   .col-md-2, .col-md-10 { width: 100%; }
-}
-.preview-img {
-  margin-top: 10px;
-  max-width: 150px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
 }
 </style>
 
@@ -106,8 +77,7 @@ body {
         <div class="row">
           <div class="col-md-2">Tên thương hiệu</div>
           <div class="col-md-10">
-            <input type="text" name="name" id="name"
-                   class="form-control" required
+            <input type="text" name="name" id="name" class="form-control" required
                    placeholder="Nhập tên thương hiệu..."
                    value="<?php echo isset($record->name)?$record->name:''; ?>">
           </div>
@@ -117,8 +87,7 @@ body {
         <div class="row">
           <div class="col-md-2">Slug (URL)</div>
           <div class="col-md-10">
-            <input type="text" name="slug" id="slug" 
-                   class="form-control"
+            <input type="text" name="slug" id="slug" class="form-control"
                    placeholder="Tự động tạo từ tên..." 
                    value="<?php echo isset($record->slug)?$record->slug:''; ?>">
           </div>
@@ -164,43 +133,6 @@ body {
             <input type="email" name="email" class="form-control"
                    placeholder="example@mail.com"
                    value="<?php echo isset($record->email)?$record->email:''; ?>">
-          </div>
-        </div>
-
-        <!-- Số điện thoại -->
-        <div class="row">
-          <div class="col-md-2">Số điện thoại</div>
-          <div class="col-md-10">
-            <input type="text" name="phone" class="form-control"
-                   placeholder="Nhập số điện thoại..."
-                   value="<?php echo isset($record->phone)?$record->phone:''; ?>">
-          </div>
-        </div>
-
-        <!-- Mô tả -->
-        <div class="row">
-          <div class="col-md-2">Mô tả</div>
-          <div class="col-md-10">
-            <textarea name="description" rows="4" class="form-control"
-                      placeholder="Nhập mô tả thương hiệu..."><?php echo isset($record->description)?$record->description:''; ?></textarea>
-          </div>
-        </div>
-
-        <!-- Trạng thái & Nổi bật -->
-        <div class="row">
-          <div class="col-md-2">Tùy chọn</div>
-          <div class="col-md-10" style="display:flex; gap:25px; align-items:center;">
-            <label><input type="checkbox" name="status" <?php if(isset($record->status)&&$record->status==1) echo "checked"; ?>> Hiển thị</label>
-            <label><input type="checkbox" name="featured" <?php if(isset($record->featured)&&$record->featured==1) echo "checked"; ?>> Nổi bật</label>
-          </div>
-        </div>
-
-        <!-- Thứ tự hiển thị -->
-        <div class="row">
-          <div class="col-md-2">Thứ tự</div>
-          <div class="col-md-10">
-            <input type="number" name="order_index" class="form-control" min="0"
-                   value="<?php echo isset($record->order_index)?$record->order_index:0; ?>">
           </div>
         </div>
 
