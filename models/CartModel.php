@@ -1,8 +1,11 @@
 <?php
 trait CartModel
 {
+
     public function cartAdd($id)
     {
+
+
         if (isset($_SESSION['cart'][$id])) {
             // Nếu đã có sp trong giỏ hàng thì tăng số lượng lên 1
             $_SESSION['cart'][$id]['number']++;

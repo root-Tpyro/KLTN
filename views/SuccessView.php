@@ -1,6 +1,16 @@
 <?php
-// load LayoutTrangTrong.php
 $this->layoutPath = "LayoutTTrong.php";
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$status = strtoupper($_GET['status'] ?? '');
+$code   = $_GET['code'] ?? '';
+
+if ($status === 'PAID' || $code === '00') {
+    unset($_SESSION['cart']);
+}
 ?>
 
 <style>

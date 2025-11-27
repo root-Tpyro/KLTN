@@ -85,7 +85,7 @@
   <script>
   (async () => {
     // Lấy user info từ localhost (API PHP chạy trên XAMPP)
-    const res = await fetch("http://localhost/MediaMart/api/get-session.php", {
+    const res = await fetch("http://localhost/KLTN/api/get-session.php", {
       credentials: "include"
     });
     const data = await res.json();
@@ -112,7 +112,7 @@ function getCookie(name) {
 
 let guest_id = getCookie('guest_id');
 if (!guest_id) {
-  const resGuest = await fetch("http://localhost/MediaMart/api/get-guest-id.php");
+  const resGuest = await fetch("http://localhost/KLTN/api/get-guest-id.php");
   const dataGuest = await resGuest.json();
   guest_id = dataGuest.guest_id;
   setCookie('guest_id', guest_id, 30); // lưu 30 ngày
