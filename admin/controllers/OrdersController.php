@@ -4,6 +4,33 @@ include "models/OrdersModel.php"; // ✅ Quan trọng: nạp model
 class OrdersController extends Controller
 {
     use OrdersModel;
+    // =======================
+    // DUYỆT YÊU CẦU HOÀN HÀNG
+    // =======================
+    public function approveReturn()
+    {
+        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+
+        if ($id > 0) {
+            $this->modelApproveReturn($id);
+        }
+
+        echo json_encode(["success" => true]);
+    }
+
+    // ========================
+    // TỪ CHỐI YÊU CẦU HOÀN HÀNG
+    // ========================
+    public function rejectReturn()
+    {
+        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+
+        if ($id > 0) {
+            $this->modelRejectReturn($id);
+        }
+
+        echo json_encode(["success" => true]);
+    }
 
     // ✅ Trang danh sách đơn hàng
     public function index()

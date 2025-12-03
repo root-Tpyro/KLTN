@@ -1,0 +1,23 @@
+{
+    "customer_id": 0,
+    "cart": {
+        "71": {
+            "id": "71",
+            "name": "Tẩy Tế Bào Chết Hương Oải Hương (Natural Exfoliating Sugar Scrub - Lavender Harvest).",
+            "photo": "1757239913_t_huong_oai_huong__natural_exfoliating_sugar_scrub_-_lavender_harvest__6332cef63cd043bd9216bb5ce2b4c09c_master.jpg",
+            "number": 1,
+            "price": 87500,
+            "old_price": 175000
+        },
+        "69": {
+            "id": "69",
+            "name": "Gel Rửa Mặt Tràm Trà 0.5% BHA Có Độ pH Thấp Cosrx Low pH Good Morning Gel Cleanser.",
+            "photo": "1757239749_8809416470511-back_4803797258414d04947fd70ab7a65090_master.jpg",
+            "number": 1,
+            "price": 39240,
+            "old_price": 109000
+        }
+    },
+    "total": 126740,
+    "coupon": null
+}

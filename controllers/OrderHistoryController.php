@@ -55,4 +55,22 @@ class OrderHistoryController extends Controller
         header("location:index.php?controller=orderhistory");
         exit;
     }
+    public function returnRequest()
+    {
+        if (!isset($_SESSION["customer_id"])) {
+            echo "not_logged_in";
+            return;
+        }
+
+        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+        $reason = isset($_POST["return_reason"]) ? trim($_POST["return_reason"]) : "";
+
+        if ($id > 0 && $reason != "") {
+            $this->model->saveReturnRequest($id, $reason);
+            echo "success";
+            return;
+        }
+
+        echo "error";
+    }
 }

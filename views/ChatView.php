@@ -615,7 +615,7 @@
 
 
     (async () => {
-        const res = await fetch("http://localhost/MediaMart/api/get-session.php", {
+        const res = await fetch("http://localhost/KLTN/api/get-session.php", {
             credentials: "include"
         });
         const data = await res.json();
@@ -649,7 +649,7 @@
         let guest_id = localStorage.getItem("guest_id");
 
         if (!guest_id) {
-            const resGuest = await fetch("http://localhost/MediaMart/api/get-guest-id.php");
+            const resGuest = await fetch("http://localhost/KLTN/api/get-guest-id.php");
             const dataGuest = await resGuest.json();
             guest_id = dataGuest.guest_id;
             localStorage.setItem("guest_id", guest_id); // lưu vĩnh viễn
@@ -694,7 +694,7 @@
             params.append("guest_id", guest_id);
         }
 
-        fetch("http://localhost/MediaMart/api/get-chat-history.php?" + params.toString(), {
+        fetch("http://localhost/KLTN/api/get-chat-history.php?" + params.toString(), {
                 credentials: "include"
             })
             .then(res => res.json())

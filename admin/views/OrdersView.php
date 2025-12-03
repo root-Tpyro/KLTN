@@ -318,34 +318,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     margin-left: 2px;
   }
 
-  .status-pending {
-    background: #f39c12;
-  }
 
-  /* vàng */
-  .status-processing {
-    background: #3498db;
-  }
-
-  /* xanh dương */
-  .status-shipping {
-    background: #8e44ad;
-  }
-
-  /* tím */
-  .status-completed {
-    background: #2ecc71;
-  }
-
-  /* xanh lá */
-  .status-canceled {
-    background: #e74c3c;
-  }
-
-  /* đỏ */
-  .status-returned {
-    background: #7f8c8d;
-  }
 
   <style>
 
@@ -357,6 +330,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
     border-radius: 6px;
     background-color: #fff;
     font-family: 'Inter', sans-serif;
+
     font-size: 14px;
     color: #333;
     appearance: none;
@@ -415,35 +389,57 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
   }
 
   /* màu cho từng trạng thái */
+  /* ===============================
+   🎨 MÀU TRẠNG THÁI ĐƠN HÀNG CHUẨN
+   =============================== */
+
+  /* Chờ xác nhận – VÀNG */
   .order-status.pending {
     background: #fff8e1;
     color: #d68910;
+    border: 1px solid #d68910;
   }
 
   .order-status.processing {
     background: #e3f2fd;
     color: #1976d2;
+    border: 1px solid #1976d2;
+  }
+
+  .order-status.packing {
+    background: #f3e5f5;
+    color: #6a1b9a;
+    border: 1px solid #6a1b9a;
   }
 
   .order-status.shipping {
-    background: #e8f5e9;
-    color: #2e7d32;
+    background: #e0f7fa;
+    color: #00838f;
+    border: 1px solid #00838f;
   }
 
   .order-status.completed {
-    background: #e0f7fa;
-    color: #00796b;
-
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #2e7d32;
   }
 
-  .order-status.canceled {
+  .order-status.return_requested {
     background: #ffebee;
     color: #c62828;
+    border: 1px solid #c62828;
   }
 
   .order-status.returned {
-    background: #f3e5f5;
-    color: #6a1b9a;
+    background: #fbe9e7;
+    color: #b45309;
+    border: 1px solid #b45309;
+  }
+
+  .order-status.canceled {
+    background: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid #4b5563;
   }
 
   /* Container ô trạng thái (dùng relative để cho dropdown absolute) */
@@ -605,10 +601,12 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
       "all" => "Tất cả",
       "pending" => "Chờ xác nhận",
       "processing" => "Đã xác nhận",
+      "packing" => "Đang đóng gói",
       "shipping" => "Vận chuyển",
       "completed" => "Thành công",
-      "cancelled" => "Đã hủy",
-      "returned" => "Hoàn hàng"
+      "canceled" => "Đã hủy",
+      "returned" => "Hoàn hàng",
+      "return_requested" => "Yêu cầu hoàn hàng"
     ];
     foreach ($labels as $key => $label):
     ?>
@@ -653,26 +651,44 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
         <td><?php echo htmlspecialchars($rows->payment_method); ?></td>
         <td>
           <div class="status-wrapper">
-            <span class="order-status <?php echo $rows->status; ?>">
-              <?php
-              $statuses = [
-                'pending' => 'Chờ xác nhận',
-                'processing' => 'Đã xác nhận',
-                'shipping' => 'Đang giao',
-                'completed' => 'Thành công',
-                'canceled' => 'Đã hủy',
-                'returned' => 'Hoàn hàng'
-              ];
-              echo $statuses[$rows->status] ?? 'Không rõ';
-              ?>
+            <?php
+            // Nếu đơn có yêu cầu hoàn hàng → ép status hiển thị thành return_requested
+            $displayStatus = $rows->status;
+
+            if (!empty($rows->return_status)) {
+              if ($rows->return_status == 'pending') {
+                $displayStatus = 'return_requested';
+              } elseif ($rows->return_status == 'approved') {
+                $displayStatus = 'returned'; // sau khi admin duyệt hoàn hàng
+              }
+            }
+
+            $statuses = [
+              'pending'           => 'Chờ xác nhận',
+              'processing'        => 'Đã xác nhận',
+              'packing'           => 'Đang đóng gói',
+              'shipping'          => 'Đang giao',
+              'canceled'          => 'Đã hủy',
+              'completed'         => 'Đã giao',
+              'return_requested'  => 'Yêu cầu hoàn hàng',
+              'returned'          => 'Hoàn hàng'
+            ];
+            ?>
+            <span class="order-status <?php echo $displayStatus; ?>">
+              <?php echo $statuses[$displayStatus] ?? 'Không rõ'; ?>
             </span>
 
-            <?php if ($rows->status != 'completed'): ?>
-              <button type="button" class="dropdown-toggle">▼</button>
 
+            <?php
+            $editableStatuses = ['pending', 'processing', 'packing', 'shipping'];
+            $nextStatuses = ['pending', 'processing', 'packing', 'shipping', 'completed']; // trạng thái có thể chuyển tới
+
+            if (in_array($rows->status, $editableStatuses)):
+            ?>
+              <button type="button" class="dropdown-toggle">▼</button>
               <div class="dropdown-menu">
                 <?php foreach ($statuses as $key => $label): ?>
-                  <?php if ($rows->status != $key): ?>
+                  <?php if ($rows->status != $key && in_array($key, $nextStatuses)): ?>
                     <form method="post" action="index.php?controller=orders&action=updateStatus" class="dropdown-item">
                       <input type="hidden" name="id" value="<?php echo $rows->id; ?>">
                       <input type="hidden" name="status" value="<?php echo $key; ?>">
@@ -682,6 +698,7 @@ $key = isset($_GET["key"]) ? trim($_GET["key"]) : "";
                 <?php endforeach; ?>
               </div>
             <?php endif; ?>
+
           </div>
         </td>
 

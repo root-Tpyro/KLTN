@@ -64,4 +64,17 @@ class OrderHistoryModel
             $conn->query("UPDATE orders SET status = 'canceled' WHERE id = $id");
         }
     }
+
+    public function saveReturnRequest($id, $reason)
+    {
+        $conn = Connection::getInstance();
+        $query = $conn->prepare("
+        UPDATE orders
+        SET
+            return_reason = :reason,
+            return_status = 'pending'
+        WHERE id = :id
+    ");
+        $query->execute([":reason" => $reason, ":id" => $id]);
+    }
 }

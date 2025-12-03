@@ -157,4 +157,32 @@ trait OrdersModel
         $result = $query->fetch();
         return isset($result->total) ? $result->total : 0;
     }
+    // Duyệt yêu cầu hoàn hàng
+    public function modelApproveReturn($id)
+    {
+        $conn = Connection::getInstance();
+        $stmt = $conn->prepare("
+        UPDATE orders 
+        SET 
+            return_status = 'approved',
+            status = 'returned'
+        WHERE id = :id
+    ");
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    // Từ chối yêu cầu hoàn hàng
+    public function modelRejectReturn($id)
+    {
+        $conn = Connection::getInstance();
+        $stmt = $conn->prepare("
+        UPDATE orders 
+        SET 
+            return_status = 'rejected'
+        WHERE id = :id
+    ");
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
 }

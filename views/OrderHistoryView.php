@@ -56,6 +56,23 @@ $this->layoutPath = "LayoutTTrong.php";
     }
 
 
+    .order-header {
+        display: flex;
+        align-items: center;
+    }
+
+    .order-header .view-btn {
+        margin-left: auto;
+        background: #ff8a00;
+        padding: 8px 16px;
+        border-radius: 20px;
+        color: #fff;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
 
 
 
@@ -103,7 +120,7 @@ $this->layoutPath = "LayoutTTrong.php";
 
     .order-header {
         display: flex;
-        justify-content: space-between;
+
         padding: 12px 18px;
         background: #fafafa;
         border-bottom: 1px solid var(--border);
@@ -113,40 +130,57 @@ $this->layoutPath = "LayoutTTrong.php";
     /* --- STATUS BADGE --- */
 
     .status {
-        background: none !important;
-        border: none !important;
-        padding: 5px !important;
-        border-radius: 0 !important;
-        min-width: unset !important;
-        font-weight: 700 !important;
-        font-size: 15px !important;
-
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: none !important;
+        margin-left: 10px;
+        margin-bottom: 25px;
+        margin-right: 10px;
     }
+
+
 
     /* Giữ lại màu chữ theo trạng thái */
+    /* Pending */
     .status.yellow {
-        color: #b8860b !important;
+        background: #fff5c8;
+        border: 1px solid #ffd97a;
+        color: #8a6b00;
     }
 
+    /* Đã xác nhận */
     .status.blue {
-        color: #0d6efd !important;
+        background: #e6f0ff;
+        border: 1px solid #99baff;
+        color: #004fa3;
     }
 
+    /* Đang giao */
     .status.green {
-        color: #1e7e34 !important;
+        background: #e8ffe8;
+        border: 1px solid #9beb9b;
+        color: #0a6c1e;
     }
 
+    /* Đã giao */
     .status.teal {
-        color: #6f42c1 !important;
+        background: #f3e8ff;
+        border: 1px solid #c5a8ff;
+        color: #5e1db8;
     }
 
+    /* Đã hủy */
     .status.gray {
-        color: #555 !important;
+        background: #eee;
+        border: 1px solid #bbb;
+        color: #555;
     }
 
-    .status.neutral {
-        color: #555 !important;
-    }
 
 
     /* Nếu có nút hủy, giữ cho layout không xô lệch */
@@ -477,25 +511,29 @@ $this->layoutPath = "LayoutTTrong.php";
                     <?php
                     switch ($o->status) {
                         case 'pending':
-                            echo 'CHỜ XÁC NHẬN';
+                            echo 'Chờ xác nhận';
                             break;
                         case 'processing':
-                            echo 'ĐÃ XÁC NHẬN';
+                            echo 'Đã xác nhận';
                             break;
                         case 'shipping':
-                            echo 'ĐANG GIAO HÀNG';
+                            echo 'Đang giao hàng';
                             break;
                         case 'completed':
-                            echo 'ĐÃ GIAO';
+                            echo 'Đã giao';
                             break;
                         case 'canceled':
-                            echo 'ĐÃ HỦY';
+                            echo 'Đã hủy';
                             break;
                         default:
-                            echo 'KHÁC';
+                            echo 'Khác';
                     }
+
                     ?>
                 </div>
+                <a href="index.php?controller=orderdetail&id=<?php echo $o->id; ?>" class="view-btn">
+                    <i class="fa-regular fa-eye"></i> Xem chi tiết
+                </a>
             </div>
 
             <div class="order-body">
