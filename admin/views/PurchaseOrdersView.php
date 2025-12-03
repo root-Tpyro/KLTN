@@ -132,6 +132,10 @@ a { text-decoration: none; }
       <button type="submit" class="icon-btn" title="Tìm kiếm"><i class="fas fa-search"></i></button>
       <a href="index.php?controller=purchaseorders" class="icon-btn" title="Làm mới"><i class="fas fa-rotate-right"></i></a>
     </form>
+    <a href="index.php?controller=stock" class="btn-primary">
+      <i class="fa fa-warehouse"></i> Xem tồn kho
+    </a>
+
     <a href="index.php?controller=purchaseorders&action=create" class="btn-primary"><i class="fa fa-plus"></i> Tạo phiếu nhập</a>
   </div>
 

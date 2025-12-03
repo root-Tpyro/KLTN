@@ -154,17 +154,6 @@ body {
           </div>
         </div>
 
-        <!-- Thương hiệu -->
-        <div class="row">
-          <div class="col-md-2">Thương hiệu</div>
-          <div class="col-md-10">
-            <input type="text"
-                   name="brand_name"
-                   value="<?php echo isset($record->brand_name) ? $record->brand_name : ''; ?>"
-                   class="form-control"
-                   placeholder="Nhập tên thương hiệu...">
-          </div>
-        </div>
 
         <!-- Số điện thoại -->
         <div class="row">

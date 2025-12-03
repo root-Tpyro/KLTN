@@ -1119,34 +1119,40 @@ $this->layoutPath = "LayoutTChu.php";
 .product-rating {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
 }
 
-.star-wrap {
+.stars-container {
+    display: inline-flex;
+    gap: 2px;
+    position: relative;
+}
+
+.star-item {
     width: 16px;
     height: 16px;
     position: relative;
     display: inline-block;
 }
 
-.star-wrap svg {
-    position: absolute;
-    top: 0;
-    left: 0;
+.star-item svg {
+    width: 100%;
+    height: 100%;
+    display: block;
 }
 
-.star-outline {
-    z-index: 1;
+.star-bg {
+    fill: #e0e0e0; /* không cần nữa, dùng trực tiếp trong SVG */
 }
 
-.star-fill {
-    z-index: 2;
-    overflow: hidden;
+.star-fg {
+    fill: #ffc107; /* không cần nữa, dùng trực tiếp trong SVG */
 }
 
 .rating-count {
     font-size: 13px;
     color: #777;
+    margin-left: 4px;
 }
 
 
@@ -1410,31 +1416,43 @@ foreach ($categories as $rowsCategories):
                     <?php echo htmlspecialchars($rows->name); ?>
                 </a>
             </h3>
+            <!-- RATING -->
+            <?php 
+            $rating = $this->modelGetRating($rows->id);
+            $avg = floatval($rating->avg_rating);
+            $count = intval($rating->total_reviews);
+            ?>
 
-                          <?php 
-                $rating = $this->modelGetRating($rows->id);
-                $avg = floatval($rating->avg_rating);
-                $count = intval($rating->total_reviews);
-              ?>
-
-              <?php if ($count > 0): ?>
+            <?php if ($count > 0): ?>
                 <div class="product-rating">
-                    <?php for ($i = 1; $i <= 5; $i++):
-                        $fill = min(max($avg - ($i - 1), 0), 1) * 100;
-                    ?>
-                        <div class="star-wrap">
-                            <svg viewBox="0 0 20 20" class="star-outline">
-                                <path fill="#ccc" d="M10 1.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L10 15.5l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9L10 1.5z"/>
-                            </svg>
-                            <svg viewBox="0 0 20 20" class="star-fill" style="width:<?php echo $fill; ?>%">
-                                <path fill="#ffcc00" d="M10 1.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L10 15.5l-5.8 3 1.1-6.5-4.7-4.6 6.5-.9L10 1.5z"/>
-                            </svg>
-                        </div>
-                    <?php endfor; ?>
-                    <span class="rating-count"> | <?php echo $count; ?></span>
+                    <div class="stars-container">
+                        <?php for ($i = 1; $i <= 5; $i++): 
+                            // Tính % fill cho mỗi ngôi sao
+                            $fill_percent = max(0, min(100, ($avg - ($i - 1)) * 100));
+                        ?>
+                            <div class="star-item">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <!-- Gradient riêng cho mỗi sao với ID unique -->
+                                        <linearGradient id="star-gradient-<?php echo $rows->id; ?>-<?php echo $i; ?>">
+                                            <stop offset="<?php echo $fill_percent; ?>%" stop-color="#ffc107"/>
+                                            <stop offset="<?php echo $fill_percent; ?>%" stop-color="#e0e0e0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Star path -->
+                                    <path 
+                                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" 
+                                        fill="url(#star-gradient-<?php echo $rows->id; ?>-<?php echo $i; ?>)"
+                                        stroke="#ddd" 
+                                        stroke-width="0.5"
+                                    />
+                                </svg>
+                            </div>
+                        <?php endfor; ?>
+                    </div>
+                    <span class="rating-count"><?php echo number_format($avg, 1); ?> (<?php echo $count; ?>)</span>
                 </div>
-              <?php endif; ?>
-
+            <?php endif; ?>
             <!-- PRICE NEW -->
             <div class="price-row">
                 <div class="price-new">
